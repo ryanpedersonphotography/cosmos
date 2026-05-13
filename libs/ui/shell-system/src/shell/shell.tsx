@@ -1,0 +1,389 @@
+import * as React from 'react';
+import { cx } from '../internal/cx';
+import { useSplitter, type SplitterAxis } from '../splitter/use-splitter';
+
+export type ShellRegion = 'top' | 'left' | 'right' | 'bottom' | 'footer';
+export type ShellResizableRegion = 'top' | 'left' | 'right' | 'bottom';
+
+export interface ShellSizes {
+  top: number;
+  left: number;
+  right: number;
+  bottom: number;
+  footer: number;
+}
+
+export interface ShellCollapsed {
+  top: boolean;
+  left: boolean;
+  right: boolean;
+  bottom: boolean;
+  footer: boolean;
+}
+
+export interface UseShellResult {
+  /** Current pixel sizes (0 when collapsed or unconfigured). */
+  sizes: ShellSizes;
+  /** Per-region collapsed state. */
+  collapsed: ShellCollapsed;
+  /** Imperatively resize a resizable region. Ignored for 'footer'. */
+  setSize: (region: ShellRegion, value: number) => void;
+  /** Set the collapsed state of a region. */
+  setCollapsed: (region: ShellRegion, value: boolean) => void;
+  /** Convenience: flip the collapsed state of a region. */
+  toggle: (region: ShellRegion) => void;
+}
+
+interface InternalShellContext extends UseShellResult {
+  edgeProps: Record<ShellResizableRegion, React.ComponentPropsWithoutRef<'hr'>>;
+  edgeDragging: Record<ShellResizableRegion, boolean>;
+}
+
+const ShellContext = React.createContext<InternalShellContext | null>(null);
+
+function useShellContext(): InternalShellContext {
+  const ctx = React.useContext(ShellContext);
+  if (!ctx) {
+    throw new Error('useShell / Shell.* must be used inside <Shell>');
+  }
+  return ctx;
+}
+
+/**
+ * useShell — read the current Shell's sizes, collapsed state, and setters.
+ *
+ * Must be called inside a `<Shell>` subtree. Common patterns:
+ * - Sidebar toggle: `useShell().toggle('left')`
+ * - Programmatic resize: `useShell().setSize('left', 320)`
+ * - Conditional rendering based on layout: `if (useShell().collapsed.right) ...`
+ */
+export function useShell(): UseShellResult {
+  const { sizes, collapsed, setSize, setCollapsed, toggle } = useShellContext();
+  return { sizes, collapsed, setSize, setCollapsed, toggle };
+}
+
+const DEFAULT_SIZES: ShellSizes = {
+  top: 0,
+  left: 240,
+  right: 280,
+  bottom: 0,
+  footer: 22,
+};
+
+const DEFAULT_COLLAPSED: ShellCollapsed = {
+  top: false,
+  left: false,
+  right: false,
+  bottom: false,
+  footer: false,
+};
+
+export interface ShellProps extends React.HTMLAttributes<HTMLDivElement> {
+  /** Initial pixel sizes for each region. Omitted regions default to 0. */
+  defaultSizes?: Partial<ShellSizes>;
+  /** Initial collapsed state per region. */
+  defaultCollapsed?: Partial<ShellCollapsed>;
+  /** Min size for the left region's drag range. */
+  minLeft?: number;
+  /** Max size for the left region's drag range. */
+  maxLeft?: number;
+  /** Min size for the right region's drag range. */
+  minRight?: number;
+  /** Max size for the right region's drag range. */
+  maxRight?: number;
+  /** Min size for the top region's drag range. */
+  minTop?: number;
+  /** Max size for the top region's drag range. */
+  maxTop?: number;
+  /** Min size for the bottom region's drag range. */
+  minBottom?: number;
+  /** Max size for the bottom region's drag range. */
+  maxBottom?: number;
+}
+
+/**
+ * Shell — CSS Grid scaffold with named regions (top, left, center, right,
+ * bottom, footer). Compose with `Shell.Top`, `Shell.Left`, etc. Each region
+ * collapses to 0 width/height when its size is 0 or its collapsed state is
+ * true. Edge resizers between resizable regions are wired through
+ * `useSplitter` for keyboard a11y.
+ *
+ * @example
+ *   <Shell defaultSizes={{ top: 32, left: 240, right: 280, bottom: 200 }}>
+ *     <Shell.Top><Toolbar>...</Toolbar></Shell.Top>
+ *     <Shell.Left><Panel>{filetree}</Panel></Shell.Left>
+ *     <Shell.Center>{editor}</Shell.Center>
+ *     <Shell.Right><Panel>{inspector}</Panel></Shell.Right>
+ *     <Shell.Bottom><Panel>{console}</Panel></Shell.Bottom>
+ *     <Shell.Footer><StatusBar /></Shell.Footer>
+ *   </Shell>
+ */
+function ShellRoot({
+  defaultSizes,
+  defaultCollapsed,
+  minTop = 0,
+  maxTop = 400,
+  minLeft = 120,
+  maxLeft = 600,
+  minRight = 120,
+  maxRight = 600,
+  minBottom = 0,
+  maxBottom = 600,
+  className,
+  style,
+  children,
+  ...props
+}: ShellProps) {
+  const initialSizes: ShellSizes = { ...DEFAULT_SIZES, ...defaultSizes };
+  const initialCollapsed: ShellCollapsed = { ...DEFAULT_COLLAPSED, ...defaultCollapsed };
+
+  const [collapsed, setCollapsedState] = React.useState<ShellCollapsed>(initialCollapsed);
+
+  // One useSplitter per resizable edge. `reverse: true` on right + bottom
+  // measures the position from the opposite edge so dragging toward the
+  // center always means "shrink this region."
+  const topEdge = useSplitter({
+    axis: 'y',
+    initial: initialSizes.top,
+    min: minTop,
+    max: maxTop,
+  });
+  const leftEdge = useSplitter({
+    axis: 'x',
+    initial: initialSizes.left,
+    min: minLeft,
+    max: maxLeft,
+  });
+  const rightEdge = useSplitter({
+    axis: 'x',
+    initial: initialSizes.right,
+    min: minRight,
+    max: maxRight,
+    reverse: true,
+  });
+  const bottomEdge = useSplitter({
+    axis: 'y',
+    initial: initialSizes.bottom,
+    min: minBottom,
+    max: maxBottom,
+    reverse: true,
+  });
+
+  const footerSize = collapsed.footer ? 0 : initialSizes.footer;
+
+  // Derived sizes — collapsed regions render at 0.
+  const sizes: ShellSizes = {
+    top: collapsed.top ? 0 : topEdge.position,
+    left: collapsed.left ? 0 : leftEdge.position,
+    right: collapsed.right ? 0 : rightEdge.position,
+    bottom: collapsed.bottom ? 0 : bottomEdge.position,
+    footer: footerSize,
+  };
+
+  const setSize = React.useCallback(
+    (region: ShellRegion, value: number) => {
+      switch (region) {
+        case 'top':
+          topEdge.setPosition(value);
+          break;
+        case 'left':
+          leftEdge.setPosition(value);
+          break;
+        case 'right':
+          rightEdge.setPosition(value);
+          break;
+        case 'bottom':
+          bottomEdge.setPosition(value);
+          break;
+        case 'footer':
+          // Footer height is fixed by design.
+          break;
+      }
+    },
+    [topEdge, leftEdge, rightEdge, bottomEdge],
+  );
+
+  const setCollapsed = React.useCallback((region: ShellRegion, value: boolean) => {
+    setCollapsedState((c) => ({ ...c, [region]: value }));
+  }, []);
+
+  const toggle = React.useCallback((region: ShellRegion) => {
+    setCollapsedState((c) => ({ ...c, [region]: !c[region] }));
+  }, []);
+
+  const ctx: InternalShellContext = React.useMemo(
+    () => ({
+      sizes,
+      collapsed,
+      setSize,
+      setCollapsed,
+      toggle,
+      edgeProps: {
+        top: topEdge.separatorProps,
+        left: leftEdge.separatorProps,
+        right: rightEdge.separatorProps,
+        bottom: bottomEdge.separatorProps,
+      },
+      edgeDragging: {
+        top: topEdge.isDragging,
+        left: leftEdge.isDragging,
+        right: rightEdge.isDragging,
+        bottom: bottomEdge.isDragging,
+      },
+    }),
+    [
+      sizes.top,
+      sizes.left,
+      sizes.right,
+      sizes.bottom,
+      sizes.footer,
+      collapsed,
+      setSize,
+      setCollapsed,
+      toggle,
+      topEdge.separatorProps,
+      leftEdge.separatorProps,
+      rightEdge.separatorProps,
+      bottomEdge.separatorProps,
+      topEdge.isDragging,
+      leftEdge.isDragging,
+      rightEdge.isDragging,
+      bottomEdge.isDragging,
+    ],
+  );
+
+  const gridTemplateColumns = `${sizes.left}px 1fr ${sizes.right}px`;
+  const gridTemplateRows = `${sizes.top}px 1fr ${sizes.bottom}px ${sizes.footer}px`;
+
+  return (
+    <ShellContext.Provider value={ctx}>
+      <div
+        className={cx('shell', className)}
+        style={{ gridTemplateColumns, gridTemplateRows, ...style }}
+        {...props}
+      >
+        {children}
+      </div>
+    </ShellContext.Provider>
+  );
+}
+
+interface ShellEdgeProps {
+  region: ShellResizableRegion;
+}
+
+function ShellEdge({ region }: ShellEdgeProps) {
+  const { edgeProps, edgeDragging } = useShellContext();
+  const axis: SplitterAxis = region === 'left' || region === 'right' ? 'x' : 'y';
+  const ariaOrientation = axis === 'x' ? 'vertical' : 'horizontal';
+  const props = edgeProps[region];
+  return (
+    <div
+      role="separator"
+      aria-orientation={ariaOrientation}
+      data-axis={axis}
+      data-region={region}
+      data-dragging={edgeDragging[region] ? 'true' : undefined}
+      tabIndex={0}
+      className="shell-edge"
+      {...props}
+    />
+  );
+}
+
+type ShellRegionDivProps = React.HTMLAttributes<HTMLDivElement>;
+
+function ShellTop({ className, children, ...props }: ShellRegionDivProps) {
+  const { sizes } = useShellContext();
+  if (sizes.top === 0) return null;
+  return (
+    <div
+      data-region="top"
+      className={cx('shell-region', 'shell-region-top', className)}
+      {...props}
+    >
+      {children}
+      <ShellEdge region="top" />
+    </div>
+  );
+}
+
+function ShellLeft({ className, children, ...props }: ShellRegionDivProps) {
+  const { sizes } = useShellContext();
+  if (sizes.left === 0) return null;
+  return (
+    <div
+      data-region="left"
+      className={cx('shell-region', 'shell-region-left', className)}
+      {...props}
+    >
+      {children}
+      <ShellEdge region="left" />
+    </div>
+  );
+}
+
+function ShellRight({ className, children, ...props }: ShellRegionDivProps) {
+  const { sizes } = useShellContext();
+  if (sizes.right === 0) return null;
+  return (
+    <div
+      data-region="right"
+      className={cx('shell-region', 'shell-region-right', className)}
+      {...props}
+    >
+      {children}
+      <ShellEdge region="right" />
+    </div>
+  );
+}
+
+function ShellCenter({ className, children, ...props }: ShellRegionDivProps) {
+  return (
+    <div
+      data-region="center"
+      className={cx('shell-region', 'shell-region-center', className)}
+      {...props}
+    >
+      {children}
+    </div>
+  );
+}
+
+function ShellBottom({ className, children, ...props }: ShellRegionDivProps) {
+  const { sizes } = useShellContext();
+  if (sizes.bottom === 0) return null;
+  return (
+    <div
+      data-region="bottom"
+      className={cx('shell-region', 'shell-region-bottom', className)}
+      {...props}
+    >
+      {children}
+      <ShellEdge region="bottom" />
+    </div>
+  );
+}
+
+function ShellFooter({ className, children, ...props }: ShellRegionDivProps) {
+  const { sizes } = useShellContext();
+  if (sizes.footer === 0) return null;
+  return (
+    <div
+      data-region="footer"
+      className={cx('shell-region', 'shell-region-footer', className)}
+      {...props}
+    >
+      {children}
+    </div>
+  );
+}
+
+export const Shell = Object.assign(ShellRoot, {
+  Top: ShellTop,
+  Left: ShellLeft,
+  Center: ShellCenter,
+  Right: ShellRight,
+  Bottom: ShellBottom,
+  Footer: ShellFooter,
+});

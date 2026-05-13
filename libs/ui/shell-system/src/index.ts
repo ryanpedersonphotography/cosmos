@@ -4,6 +4,16 @@
  * Internal helpers in `src/internal/` are NOT exported.
  */
 
+export { Shell, useShell } from './shell';
+export type {
+  ShellProps,
+  ShellSizes,
+  ShellCollapsed,
+  ShellRegion,
+  ShellResizableRegion,
+  UseShellResult,
+} from './shell';
+
 export { Panel, PanelAction } from './panel';
 export type {
   PanelProps,
