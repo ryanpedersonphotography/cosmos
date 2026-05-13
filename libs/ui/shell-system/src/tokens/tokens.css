@@ -7,14 +7,27 @@
  */
 
 :root {
-  --shell-pad-2xs: 2px;
-  --shell-pad-xs: 4px;
-  --shell-pad-sm: 6px;
-  --shell-pad-md: 10px;
-  --shell-pad-lg: 14px;
-  --shell-pad-xl: 20px;
-  --shell-pad-chip: 2px 8px;
-  --shell-pad-divider-cross: 8px;
+  --shell-space-0: 0;
+  --shell-space-1: 1px;
+  --shell-space-2: 2px;
+  --shell-space-4: 4px;
+  --shell-space-6: 6px;
+  --shell-space-8: 8px;
+  --shell-space-10: 10px;
+  --shell-space-12: 12px;
+  --shell-space-14: 14px;
+  --shell-space-16: 16px;
+  --shell-space-20: 20px;
+  --shell-space-24: 24px;
+  --shell-space-28: 28px;
+  --shell-space-32: 32px;
+  --shell-space-40: 40px;
+  --shell-space-48: 48px;
+  --shell-space-56: 56px;
+  --shell-space-64: 64px;
+  --shell-space-80: 80px;
+  --shell-space-96: 96px;
+  --shell-pad-chip: 2px 8px; /** Tab-group chip padding (composite) */
   --shell-size-handle: 1px;
   --shell-size-handle-hit: 7px;
   --shell-size-header: 28px;
@@ -89,6 +102,15 @@
   --shell-tab-group-purple-color: hsl(var(--shell-tab-group-purple));
   --shell-tab-group-cyan-color: hsl(var(--shell-tab-group-cyan));
   --shell-shadow-float: 0 6px 24px hsl(0 0% 0% / 0.5); /** Floating group shadow — color stays neutral across themes */
+  --shell-pad-2xs: var(--shell-space-2); /** Backward-compat alias; prefer --shell-space-2 (deprecated in v0.2) */
+  --shell-pad-xs: var(--shell-space-4); /** Backward-compat alias; prefer --shell-space-4 */
+  --shell-pad-sm: var(--shell-space-6); /** Backward-compat alias; prefer --shell-space-6 */
+  --shell-pad-md: var(--shell-space-10); /** Backward-compat alias; prefer --shell-space-10 */
+  --shell-pad-lg: var(--shell-space-14); /** Backward-compat alias; prefer --shell-space-14 */
+  --shell-pad-xl: var(--shell-space-20); /** Backward-compat alias; prefer --shell-space-20 */
+  --shell-pad-divider-cross: var(--shell-space-8); /** Cross-axis margin of a 1px divider */
+  --shell-pad-panel-header: var(--shell-space-10); /** Panel.Header padding */
+  --shell-pad-toolbar-item: var(--shell-space-6); /** Toolbar.Item horizontal padding */
   --shell-tone-default-bg: var(--shell-bg-2-color);
   --shell-tone-default-fg: var(--shell-fg-color);
   --shell-tone-muted-bg: var(--shell-bg-1-color);
