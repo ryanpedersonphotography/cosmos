@@ -1,0 +1,29 @@
+/**
+ * shell-system tokens — generated from tokens/*.json by style-dictionary.
+ * Do NOT hand-edit. Run `pnpm tokens` to regenerate after changing JSON sources.
+ * 
+ * Ocean theme — light mode. Requires BOTH `.shell-theme-ocean` AND `.shell-light` classes.
+ */
+
+.shell-theme-ocean.shell-light {
+  --shell-bg-0: 210 43% 97%;
+  --shell-bg-1: 213 35% 94%;
+  --shell-bg-2: 212 36% 91%;
+  --shell-bg-3: 216 38% 87%;
+  --shell-bg-4: 216 36% 83%;
+  --shell-fg: 210 42% 9%;
+  --shell-fg-muted: 215 20% 36%;
+  --shell-fg-dim: 215 20% 56%;
+  --shell-fg-faint: 213 26% 73%;
+  --shell-border: 216 38% 87%;
+  --shell-border-strong: 213 37% 76%;
+  --shell-border-bright: 213 32% 64%;
+  --shell-accent: 208 66% 44%;
+  --shell-status-info: 203 60% 41%;
+  --shell-status-warn: 40 69% 39%;
+  --shell-status-err: 0 40% 45%;
+  --shell-status-ok: 144 33% 36%;
+  --shell-tab-group-pink: 325 33% 50%;
+  --shell-tab-group-purple: 258 26% 48%;
+  --shell-tab-group-cyan: 177 63% 33%;
+}

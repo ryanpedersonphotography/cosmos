@@ -3,8 +3,17 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from
 import { dirname } from 'node:path';
 
 const TOKEN_CSS: Array<[string, string]> = [
+  // Baseline — default style + default theme + dark mode @ :root.
   ['src/tokens/tokens.css', 'dist/tokens.css'],
+  // Dockview theme bridge.
   ['src/tokens/dockview-theme.css', 'dist/dockview-theme.css'],
+  // Default theme — light mode @ .shell-light.
+  ['src/tokens/light.css', 'dist/light.css'],
+  // Alternative themes.
+  ['src/tokens/themes/ocean.css', 'dist/themes/ocean.css'],
+  ['src/tokens/themes/ocean-light.css', 'dist/themes/ocean-light.css'],
+  // Alternative styles.
+  ['src/tokens/styles/manhattan.css', 'dist/styles/manhattan.css'],
 ];
 
 const PRIMITIVE_CSS: string[] = [

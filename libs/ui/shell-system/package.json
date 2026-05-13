@@ -20,13 +20,17 @@
     },
     "./styles.css": "./dist/styles.css",
     "./tokens.css": "./dist/tokens.css",
-    "./dockview-theme.css": "./dist/dockview-theme.css"
+    "./light.css": "./dist/light.css",
+    "./dockview-theme.css": "./dist/dockview-theme.css",
+    "./themes/ocean.css": "./dist/themes/ocean.css",
+    "./themes/ocean-light.css": "./dist/themes/ocean-light.css",
+    "./styles/manhattan.css": "./dist/styles/manhattan.css"
   },
   "sideEffects": [
     "**/*.css"
   ],
   "scripts": {
-    "tokens": "style-dictionary build --config ./style-dictionary.config.mjs",
+    "tokens": "node scripts/build-tokens.mjs",
     "prebuild": "pnpm tokens",
     "predev": "pnpm tokens",
     "build": "tsup",

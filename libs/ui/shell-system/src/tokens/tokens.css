@@ -2,8 +2,8 @@
  * shell-system tokens — generated from tokens/*.json by style-dictionary.
  * Do NOT hand-edit. Run `pnpm tokens` to regenerate after changing JSON sources.
  * 
- * The default token palette is dark-themed. Override at :root or any scope to re-theme.
- * There is no theme provider — these CSS variables ARE the theme system.
+ * Baseline: default style + default theme + dark mode.
+ * Override at :root or any scope to re-theme.
  */
 
 :root {
@@ -27,10 +27,6 @@
   --shell-size-action: 22px;
   --shell-size-icon: 14px;
   --shell-size-icon-sm: 12px;
-  --shell-radius-surface: 0;
-  --shell-radius-input: 3px;
-  --shell-radius-chip: 4px;
-  --shell-radius-pill: 9999px;
   --shell-font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --shell-font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --shell-text-xs: 10.5px;
@@ -46,49 +42,53 @@
   --shell-z-handle: 20;
   --shell-z-popup: 100;
   --shell-z-modal: 1000;
+  --shell-radius-surface: 0; /** Outer surfaces — Shell + Region edges stay sharp */
+  --shell-radius-input: 3px; /** Input/button rounding */
+  --shell-radius-chip: 4px; /** Chip / tab-group / badge rounding */
+  --shell-radius-pill: 9999px; /** Pill shape — independent of style */
   --shell-bg-0: 20 9% 7%; /** App background — outermost surface */
-  --shell-bg-0-color: hsl(var(--shell-bg-0));
   --shell-bg-1: 30 13% 9%; /** Recessed surface — region bg */
-  --shell-bg-1-color: hsl(var(--shell-bg-1));
   --shell-bg-2: 30 13% 12%; /** Default surface — panel body */
-  --shell-bg-2-color: hsl(var(--shell-bg-2));
   --shell-bg-3: 30 14% 15%; /** Raised surface — panel header, hover */
-  --shell-bg-3-color: hsl(var(--shell-bg-3));
   --shell-bg-4: 30 13% 18%; /** Elevated surface — active, focus */
-  --shell-bg-4-color: hsl(var(--shell-bg-4));
   --shell-fg: 41 24% 87%; /** Primary text */
-  --shell-fg-color: hsl(var(--shell-fg));
   --shell-fg-muted: 41 11% 60%; /** Secondary text */
-  --shell-fg-muted-color: hsl(var(--shell-fg-muted));
   --shell-fg-dim: 34 8% 38%; /** Tertiary text */
-  --shell-fg-dim-color: hsl(var(--shell-fg-dim));
   --shell-fg-faint: 32 11% 24%; /** Disabled / barely-there text */
-  --shell-fg-faint-color: hsl(var(--shell-fg-faint));
   --shell-border: 30 14% 15%; /** Default border / separator */
-  --shell-border-color: hsl(var(--shell-border));
   --shell-border-strong: 30 14% 20%; /** Emphasized border */
-  --shell-border-strong-color: hsl(var(--shell-border-strong));
   --shell-border-bright: 32 13% 26%; /** Hover / active border */
-  --shell-border-bright-color: hsl(var(--shell-border-bright));
   --shell-accent: 25 71% 58%; /** Primary accent (orange) — channels for hsl() composition */
+  --shell-status-info: 202 45% 61%;
+  --shell-status-warn: 41 64% 53%;
+  --shell-status-err: 0 45% 61%;
+  --shell-status-ok: 102 25% 54%;
+  --shell-tab-group-pink: 326 41% 64%;
+  --shell-tab-group-purple: 256 35% 67%;
+  --shell-tab-group-cyan: 175 45% 61%;
+  --shell-bg-0-color: hsl(var(--shell-bg-0));
+  --shell-bg-1-color: hsl(var(--shell-bg-1));
+  --shell-bg-2-color: hsl(var(--shell-bg-2));
+  --shell-bg-3-color: hsl(var(--shell-bg-3));
+  --shell-bg-4-color: hsl(var(--shell-bg-4));
+  --shell-fg-color: hsl(var(--shell-fg));
+  --shell-fg-muted-color: hsl(var(--shell-fg-muted));
+  --shell-fg-dim-color: hsl(var(--shell-fg-dim));
+  --shell-fg-faint-color: hsl(var(--shell-fg-faint));
+  --shell-border-color: hsl(var(--shell-border));
+  --shell-border-strong-color: hsl(var(--shell-border-strong));
+  --shell-border-bright-color: hsl(var(--shell-border-bright));
   --shell-accent-color: hsl(var(--shell-accent));
   --shell-accent-soft: hsl(var(--shell-accent) / 0.14); /** Accent at 14% opacity — tracks --shell-accent overrides */
   --shell-accent-line: hsl(var(--shell-accent) / 0.45); /** Accent at 45% opacity — tracks --shell-accent overrides */
-  --shell-status-info: 202 45% 61%;
   --shell-status-info-color: hsl(var(--shell-status-info));
-  --shell-status-warn: 41 64% 53%;
   --shell-status-warn-color: hsl(var(--shell-status-warn));
-  --shell-status-err: 0 45% 61%;
   --shell-status-err-color: hsl(var(--shell-status-err));
-  --shell-status-ok: 102 25% 54%;
   --shell-status-ok-color: hsl(var(--shell-status-ok));
-  --shell-tab-group-pink: 326 41% 64%;
   --shell-tab-group-pink-color: hsl(var(--shell-tab-group-pink));
-  --shell-tab-group-purple: 256 35% 67%;
   --shell-tab-group-purple-color: hsl(var(--shell-tab-group-purple));
-  --shell-tab-group-cyan: 175 45% 61%;
   --shell-tab-group-cyan-color: hsl(var(--shell-tab-group-cyan));
-  --shell-shadow-float: 0 6px 24px hsl(0 0% 0% / 0.5); /** Floating group shadow */
+  --shell-shadow-float: 0 6px 24px hsl(0 0% 0% / 0.5); /** Floating group shadow — color stays neutral across themes */
   --shell-tone-default-bg: var(--shell-bg-2-color);
   --shell-tone-default-fg: var(--shell-fg-color);
   --shell-tone-muted-bg: var(--shell-bg-1-color);

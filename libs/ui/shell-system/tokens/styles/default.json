@@ -1,0 +1,6 @@
+{
+  "radius-surface": { "value": "0",      "type": "dimension", "comment": "Outer surfaces — Shell + Region edges stay sharp" },
+  "radius-input":   { "value": "3px",    "type": "dimension", "comment": "Input/button rounding" },
+  "radius-chip":    { "value": "4px",    "type": "dimension", "comment": "Chip / tab-group / badge rounding" },
+  "radius-pill":    { "value": "9999px", "type": "dimension", "comment": "Pill shape — independent of style" }
+}

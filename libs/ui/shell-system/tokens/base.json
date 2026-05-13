@@ -21,11 +21,6 @@
   "size-icon":           { "value": "14px", "type": "dimension" },
   "size-icon-sm":        { "value": "12px", "type": "dimension" },
 
-  "radius-surface": { "value": "0",      "type": "dimension" },
-  "radius-input":   { "value": "3px",    "type": "dimension" },
-  "radius-chip":    { "value": "4px",    "type": "dimension" },
-  "radius-pill":    { "value": "9999px", "type": "dimension" },
-
   "font-sans": {
     "value": "ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Helvetica Neue\", Arial, sans-serif",
     "type": "fontFamily"
