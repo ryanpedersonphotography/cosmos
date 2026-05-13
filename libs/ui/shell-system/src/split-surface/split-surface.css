@@ -3,8 +3,8 @@
 /* The Group sets `display`, `flex-direction`, `flex-wrap`, `overflow`, and
    `height: 100%` inline; do not try to override those. */
 .shell-split-surface {
-  background: var(--shell-bg-1);
-  color: var(--shell-fg);
+  background: var(--shell-bg-1-color);
+  color: var(--shell-fg-color);
 }
 
 /* The Pane class applies to the nested inner div the library renders inside
@@ -14,7 +14,7 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  background: var(--shell-bg-1);
+  background: var(--shell-bg-1-color);
 }
 
 /* Separator — the library renders a div with role="separator" and exposes
@@ -65,7 +65,7 @@
 /* Active states use data-separator (broader pointer proximity than :hover). */
 .shell-split-surface-separator[data-separator='hover']::after,
 .shell-split-surface-separator[data-separator='focus']::after {
-  background: var(--shell-accent);
+  background: var(--shell-accent-color);
 }
 
 .shell-split-surface-separator[data-disabled]::after {

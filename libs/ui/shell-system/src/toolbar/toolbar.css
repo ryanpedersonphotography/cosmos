@@ -3,8 +3,8 @@
 .shell-toolbar {
   display: flex;
   align-items: stretch;
-  background: var(--shell-bg-2);
-  color: var(--shell-fg-muted);
+  background: var(--shell-bg-2-color);
+  color: var(--shell-fg-muted-color);
   font-size: var(--shell-text-sm);
 }
 
@@ -37,7 +37,7 @@
 /* Tones */
 
 .shell-toolbar[data-tone='elevated'] {
-  background: var(--shell-bg-3);
+  background: var(--shell-bg-3-color);
 }
 
 .shell-toolbar[data-tone='accent'] {
@@ -57,7 +57,7 @@
   background: transparent;
   border: 0;
   border-radius: var(--shell-radius-input);
-  color: var(--shell-fg-muted);
+  color: var(--shell-fg-muted-color);
   font: inherit;
   cursor: pointer;
   transition:
@@ -71,12 +71,12 @@
 }
 
 .shell-toolbar-item:hover {
-  color: var(--shell-fg);
-  background: var(--shell-bg-3);
+  color: var(--shell-fg-color);
+  background: var(--shell-bg-3-color);
 }
 
 .shell-toolbar-item[data-active='true'] {
-  color: var(--shell-accent);
+  color: var(--shell-accent-color);
   background: var(--shell-accent-soft);
 }
 
@@ -86,7 +86,7 @@
 }
 
 .shell-toolbar-item:focus-visible {
-  outline: 1px solid var(--shell-accent);
+  outline: 1px solid var(--shell-accent-color);
   outline-offset: -1px;
 }
 
@@ -107,7 +107,7 @@
   flex: 0 0 1px;
   align-self: stretch;
   margin: var(--shell-pad-sm) var(--shell-pad-sm);
-  background: var(--shell-border-strong);
+  background: var(--shell-border-strong-color);
 }
 
 .shell-toolbar[data-orientation='vertical'] .shell-toolbar-divider {
@@ -123,7 +123,7 @@
   display: inline-flex;
   align-items: center;
   padding: 0 var(--shell-pad-sm);
-  color: var(--shell-fg-dim);
+  color: var(--shell-fg-dim-color);
   font-size: var(--shell-text-xs);
   letter-spacing: 0.06em;
   text-transform: uppercase;

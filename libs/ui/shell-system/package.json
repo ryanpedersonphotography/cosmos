@@ -5,7 +5,10 @@
   "license": "UNLICENSED",
   "private": true,
   "type": "module",
-  "files": ["dist", "src"],
+  "files": [
+    "dist",
+    "src"
+  ],
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -19,8 +22,13 @@
     "./tokens.css": "./dist/tokens.css",
     "./dockview-theme.css": "./dist/dockview-theme.css"
   },
-  "sideEffects": ["**/*.css"],
+  "sideEffects": [
+    "**/*.css"
+  ],
   "scripts": {
+    "tokens": "style-dictionary build --config ./style-dictionary.config.mjs",
+    "prebuild": "pnpm tokens",
+    "predev": "pnpm tokens",
     "build": "tsup",
     "dev": "tsup --watch",
     "test": "vitest run",
@@ -47,6 +55,7 @@
     "jsdom": "^26.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "style-dictionary": "^5.4.0",
     "tsup": "^8.5.1",
     "typescript": "^5.7.0",
     "vitest": "^3.2.0"
