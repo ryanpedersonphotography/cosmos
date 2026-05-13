@@ -64,4 +64,34 @@ describe('Toolbar', () => {
     await user.click(screen.getByRole('button', { name: 'Press me' }));
     expect(onClick).toHaveBeenCalledTimes(1);
   });
+
+  describe('asChild composition', () => {
+    it('renders the child element (e.g. <a>) instead of <button> when asChild', () => {
+      render(
+        <Toolbar>
+          <Toolbar.Item asChild active>
+            <a href="/dashboard">Dashboard</a>
+          </Toolbar.Item>
+        </Toolbar>,
+      );
+      const link = screen.getByRole('link', { name: 'Dashboard' });
+      expect(link.tagName).toBe('A');
+      expect(link).toHaveClass('shell-toolbar-item');
+      expect(link).toHaveAttribute('data-active', 'true');
+      expect(link).toHaveAttribute('href', '/dashboard');
+    });
+
+    it('preserves child className and merges in shell-toolbar-item', () => {
+      render(
+        <Toolbar>
+          <Toolbar.Item asChild>
+            <a className="custom-link" href="/x">x</a>
+          </Toolbar.Item>
+        </Toolbar>,
+      );
+      const link = screen.getByRole('link', { name: 'x' });
+      expect(link).toHaveClass('shell-toolbar-item');
+      expect(link).toHaveClass('custom-link');
+    });
+  });
 });

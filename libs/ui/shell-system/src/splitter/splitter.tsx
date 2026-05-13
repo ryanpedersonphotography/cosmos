@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { cx } from '../internal/cx';
+import { Slot } from '../internal/slot';
 import {
   useSplitter,
   type SplitterAxis,
@@ -13,6 +14,13 @@ export interface SplitterHandleProps
   axis: SplitterAxis;
   /** True while a pointer drag is in progress (drives the active visual). */
   isDragging?: boolean;
+  /**
+   * When true, render the single child element (with handle classes +
+   * ARIA / data attributes merged) instead of a default `<div>`. Pass to
+   * compose with a custom drag handle element while inheriting the
+   * splitter wiring.
+   */
+  asChild?: boolean;
 }
 
 /**
@@ -29,22 +37,29 @@ export interface SplitterHandleProps
  * default by passing an explicit `tabIndex` prop.
  */
 export const SplitterHandle = React.forwardRef<HTMLDivElement, SplitterHandleProps>(
-  function SplitterHandle({ axis, isDragging, className, ...props }, ref) {
+  function SplitterHandle({ asChild, axis, isDragging, className, ...props }, ref) {
     const isDisabled = props['aria-disabled'] === 'true' || props['aria-disabled'] === true;
     const defaultTabIndex = isDisabled ? -1 : 0;
-    // Explicit consumer tabIndex (if provided) wins via the spread below.
-    return (
-      <div
-        ref={ref}
-        role="separator"
-        aria-orientation={axis === 'x' ? 'vertical' : 'horizontal'}
-        data-axis={axis}
-        data-dragging={isDragging ? 'true' : undefined}
-        className={cx('shell-splitter-handle', className)}
-        tabIndex={defaultTabIndex}
-        {...props}
-      />
-    );
+    const commonProps = {
+      role: 'separator' as const,
+      'aria-orientation': (axis === 'x' ? 'vertical' : 'horizontal') as
+        | 'vertical'
+        | 'horizontal',
+      'data-axis': axis,
+      'data-dragging': isDragging ? 'true' : undefined,
+      className: cx('shell-splitter-handle', className),
+      tabIndex: defaultTabIndex,
+      ...props,
+    };
+    if (asChild) {
+      return (
+        <Slot
+          ref={ref as React.Ref<HTMLElement>}
+          {...(commonProps as unknown as React.HTMLAttributes<HTMLElement>)}
+        />
+      );
+    }
+    return <div ref={ref} {...commonProps} />;
   },
 );
 
