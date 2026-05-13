@@ -254,6 +254,42 @@ describe('Shell — edge resizers (keyboard a11y via useSplitter)', () => {
 });
 
 describe('Shell — omitted regions default to 0 (no reserved tracks)', () => {
+  it('coerces undefined size values to 0 (does not let them overwrite the 0 default)', () => {
+    // Common pattern: defaultSizes built from persisted state where some keys
+    // may be undefined. The pre-fix spread would have left initialSizes.left
+    // as `undefined`, the `=== 0` min coercion would have failed, and the
+    // left track would have snapped to minLeft (120).
+    const savedLayout: { left?: number; right?: number; bottom?: number } = {};
+    const { container } = render(
+      <Shell
+        defaultSizes={{
+          left: savedLayout.left,
+          right: savedLayout.right,
+          bottom: savedLayout.bottom,
+        }}
+      >
+        <Shell.Center>c</Shell.Center>
+      </Shell>,
+    );
+    const shell = container.querySelector('.shell') as HTMLElement;
+    expect(shell.style.gridTemplateColumns).toBe('0px 1fr 0px');
+    expect(shell.style.gridTemplateRows).toBe('0px 1fr 0px 0px');
+    expect(container.querySelector('.shell-region-left')).toBeNull();
+    expect(container.querySelector('.shell-region-right')).toBeNull();
+    expect(container.querySelector('.shell-region-bottom')).toBeNull();
+  });
+
+  it('respects an explicit 0 the same as omitting the key', () => {
+    const { container } = render(
+      <Shell defaultSizes={{ left: 0, right: 0, footer: 0 }}>
+        <Shell.Center>c</Shell.Center>
+      </Shell>,
+    );
+    const shell = container.querySelector('.shell') as HTMLElement;
+    expect(shell.style.gridTemplateColumns).toBe('0px 1fr 0px');
+    expect(shell.style.gridTemplateRows).toBe('0px 1fr 0px 0px');
+  });
+
   it('renders only the center region when no defaultSizes are provided', () => {
     const { container } = render(
       <Shell>

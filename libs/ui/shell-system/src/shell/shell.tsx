@@ -146,8 +146,23 @@ function ShellRoot({
   children,
   ...props
 }: ShellProps) {
-  const initialSizes: ShellSizes = { ...DEFAULT_SIZES, ...defaultSizes };
-  const initialCollapsed: ShellCollapsed = { ...DEFAULT_COLLAPSED, ...defaultCollapsed };
+  // Nullish-coalesce per key so that a consumer passing `{ left: undefined }`
+  // (typical when restoring from optional/persisted state) does not overwrite
+  // the 0 default with `undefined` and bypass the min-coercion check below.
+  const initialSizes: ShellSizes = {
+    top: defaultSizes?.top ?? DEFAULT_SIZES.top,
+    left: defaultSizes?.left ?? DEFAULT_SIZES.left,
+    right: defaultSizes?.right ?? DEFAULT_SIZES.right,
+    bottom: defaultSizes?.bottom ?? DEFAULT_SIZES.bottom,
+    footer: defaultSizes?.footer ?? DEFAULT_SIZES.footer,
+  };
+  const initialCollapsed: ShellCollapsed = {
+    top: defaultCollapsed?.top ?? DEFAULT_COLLAPSED.top,
+    left: defaultCollapsed?.left ?? DEFAULT_COLLAPSED.left,
+    right: defaultCollapsed?.right ?? DEFAULT_COLLAPSED.right,
+    bottom: defaultCollapsed?.bottom ?? DEFAULT_COLLAPSED.bottom,
+    footer: defaultCollapsed?.footer ?? DEFAULT_COLLAPSED.footer,
+  };
 
   const [collapsed, setCollapsedState] = React.useState<ShellCollapsed>(initialCollapsed);
 
