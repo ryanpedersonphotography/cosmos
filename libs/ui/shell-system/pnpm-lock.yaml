@@ -58,6 +58,37 @@ importers:
         specifier: ^3.2.0
         version: 3.2.4(@types/node@22.19.19)(jsdom@26.1.0)
 
+  examples/db-explorer:
+    dependencies:
+      dockview-react:
+        specifier: ^6.2.2
+        version: 6.2.2(react@19.2.6)
+      react:
+        specifier: ^19.0.0
+        version: 19.2.6
+      react-dom:
+        specifier: ^19.0.0
+        version: 19.2.6(react@19.2.6)
+      shell-system:
+        specifier: workspace:*
+        version: link:../..
+    devDependencies:
+      '@types/react':
+        specifier: ^19.0.0
+        version: 19.2.14
+      '@types/react-dom':
+        specifier: ^19.0.0
+        version: 19.2.3(@types/react@19.2.14)
+      '@vitejs/plugin-react':
+        specifier: ^5.0.0
+        version: 5.2.0(vite@6.4.2(@types/node@22.19.19))
+      typescript:
+        specifier: ^5.7.0
+        version: 5.9.3
+      vite:
+        specifier: ^6.0.0
+        version: 6.4.2(@types/node@22.19.19)
+
   examples/ide-demo:
     dependencies:
       dockview-react:
@@ -76,6 +107,37 @@ importers:
       '@playwright/test':
         specifier: ^1.60.0
         version: 1.60.0
+      '@types/react':
+        specifier: ^19.0.0
+        version: 19.2.14
+      '@types/react-dom':
+        specifier: ^19.0.0
+        version: 19.2.3(@types/react@19.2.14)
+      '@vitejs/plugin-react':
+        specifier: ^5.0.0
+        version: 5.2.0(vite@6.4.2(@types/node@22.19.19))
+      typescript:
+        specifier: ^5.7.0
+        version: 5.9.3
+      vite:
+        specifier: ^6.0.0
+        version: 6.4.2(@types/node@22.19.19)
+
+  examples/story-workspace:
+    dependencies:
+      dockview-react:
+        specifier: ^6.2.2
+        version: 6.2.2(react@19.2.6)
+      react:
+        specifier: ^19.0.0
+        version: 19.2.6
+      react-dom:
+        specifier: ^19.0.0
+        version: 19.2.6(react@19.2.6)
+      shell-system:
+        specifier: workspace:*
+        version: link:../..
+    devDependencies:
       '@types/react':
         specifier: ^19.0.0
         version: 19.2.14

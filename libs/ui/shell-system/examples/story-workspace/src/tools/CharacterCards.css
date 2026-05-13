@@ -1,0 +1,44 @@
+.char-cards {
+  list-style: none;
+  margin: 0;
+  padding: var(--shell-space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--shell-space-8);
+  height: 100%;
+  overflow-y: auto;
+  font-family: var(--shell-font-sans);
+}
+
+.char-card {
+  padding: var(--shell-space-10);
+  background: var(--shell-bg-2-color);
+  border: 1px solid var(--shell-border-color);
+  border-radius: var(--shell-radius-input);
+}
+
+.char-card header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: var(--shell-space-6);
+}
+
+.char-name {
+  font-weight: 600;
+  color: var(--shell-fg-color);
+}
+
+.char-role {
+  font-size: var(--shell-text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: hsl(var(--shell-accent));
+}
+
+.char-note {
+  margin: 0;
+  font-size: var(--shell-text-sm);
+  color: var(--shell-fg-muted-color);
+  line-height: 1.5;
+}

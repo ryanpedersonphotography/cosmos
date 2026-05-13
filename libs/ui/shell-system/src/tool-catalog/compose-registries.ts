@@ -23,6 +23,27 @@ import type {
  * an equivalent (but freshly allocated) registry; the identity is NOT
  * preserved.
  *
+ * **WARNING — silent type-shape mismatch under config-id collisions.**
+ * When two systems contribute the same `toolId` with a same-`configId`
+ * configuration, the LATER configuration wins for the params payload BUT
+ * the earlier system's `Component` may still be active (depending on
+ * registry order). Since `params` is type-erased at the registry boundary
+ * (`Record<string, DockTool<any>>`), TypeScript will NOT catch a mismatch
+ * like `{ filename }` vs `{ path }`. The dev warn is the only protection
+ * and it's silent in production. To avoid this:
+ *   - Namespace `configuration.id` per system (e.g. `editor:main`,
+ *     `brainstorm:force`) so collisions become visible.
+ *   - Treat duplicate `toolId`s as a design smell — prefer separate ids
+ *     for different concepts (a "node-map" with `{ layout }` and a
+ *     "graph-editor" with `{ schema }` are different tools).
+ *
+ * `composeRegistries` does NOT preserve provenance — there is no
+ * `getSource(toolId): ToolRegistry` method on the returned registry. This
+ * is intentional: a single composed registry behaves identically to a
+ * freshly-created one. For plugin-system UIs that need "this tool is
+ * from the brainstorm pack" introspection, build a parallel
+ * `Record<string, systemName>` alongside your `composeRegistries` call.
+ *
  * @example
  *   const core      = createToolRegistry(coreCatalog);
  *   const brainstorm = createToolRegistry(brainstormCatalog);

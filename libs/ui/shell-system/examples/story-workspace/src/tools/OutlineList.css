@@ -1,0 +1,54 @@
+.outline-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow-y: auto;
+  font-family: var(--shell-font-sans);
+  background: var(--shell-bg-1-color);
+}
+
+.outline-row {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  gap: var(--shell-space-8);
+  align-items: center;
+  padding: var(--shell-space-8) var(--shell-space-12);
+  border-bottom: 1px solid var(--shell-border-color);
+  color: var(--shell-fg-color);
+  font-size: var(--shell-text-sm);
+}
+
+.outline-act {
+  font-family: var(--shell-font-mono);
+  font-size: var(--shell-text-xs);
+  color: var(--shell-fg-dim-color);
+}
+
+.outline-label {
+  line-height: 1.4;
+}
+
+.outline-status {
+  font-family: var(--shell-font-mono);
+  font-size: var(--shell-text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: var(--shell-space-2) var(--shell-space-6);
+  border-radius: var(--shell-radius-chip);
+}
+
+.outline-row[data-status='done'] .outline-status {
+  color: var(--shell-status-ok);
+  background: var(--shell-accent-soft);
+}
+
+.outline-row[data-status='draft'] .outline-status {
+  color: hsl(var(--shell-accent));
+  background: var(--shell-accent-soft);
+}
+
+.outline-row[data-status='todo'] .outline-status {
+  color: var(--shell-fg-muted-color);
+  background: var(--shell-bg-3-color);
+}

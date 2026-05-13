@@ -48,6 +48,20 @@ describe('AddToolMenu', () => {
     );
   });
 
+  it('collapsed-mode click emits configSource="auto" with the first built-in config', () => {
+    const r = createToolRegistry(catalog);
+    const onPick = vi.fn();
+    const { getByText } = render(
+      <AddToolMenu registry={r} onPick={onPick} />,
+    );
+    act(() => fireEvent.click(getByText(/Editor/)));
+    expect(onPick).toHaveBeenCalledWith({
+      toolId: 'editor',
+      configId: 'main',
+      configSource: 'auto',
+    });
+  });
+
   it('expands configurations into individual menuitems when expandConfigurations is true', () => {
     const r = createToolRegistry(catalog);
     const onPick = vi.fn();

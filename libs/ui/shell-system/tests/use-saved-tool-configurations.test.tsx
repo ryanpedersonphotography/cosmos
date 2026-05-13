@@ -101,17 +101,52 @@ describe('useSavedToolConfigurations — default localStorage adapter', () => {
     ]);
   });
 
-  it('configurations proxy lazily hydrates a previously-unread toolId from storage', async () => {
+  it('hydrates declared toolIds from storage on mount via useEffect', () => {
     window.localStorage.setItem(
       `${PREFIX}editor`,
       JSON.stringify([{ id: 's', label: 'Stored', params: {}, source: 'saved' }]),
     );
-    const { result, rerender } = renderHook(() => useSavedToolConfigurations());
-    // First read returns [] but schedules a hydrate microtask.
-    expect(result.current.configurations.editor).toEqual([]);
-    await new Promise<void>((r) => queueMicrotask(r));
-    rerender();
+    const { result } = renderHook(() =>
+      useSavedToolConfigurations({ toolIds: ['editor'] }),
+    );
     expect((result.current.configurations.editor ?? []).map((c) => c.id)).toEqual(['s']);
+  });
+
+  it('preload(toolId) hydrates a single toolId on demand', () => {
+    window.localStorage.setItem(
+      `${PREFIX}editor`,
+      JSON.stringify([{ id: 'p', label: 'Preloaded', params: {}, source: 'saved' }]),
+    );
+    const { result } = renderHook(() => useSavedToolConfigurations());
+    expect(result.current.configurations.editor).toBeUndefined();
+    act(() => result.current.preload('editor'));
+    expect((result.current.configurations.editor ?? []).map((c) => c.id)).toEqual(['p']);
+  });
+
+  it('update(toolId, configId, patch) patches a saved configuration in place', () => {
+    const { result } = renderHook(() => useSavedToolConfigurations());
+    act(() =>
+      result.current.save('editor', {
+        id: 'a',
+        label: 'Old label',
+        params: { v: 1 },
+      }),
+    );
+    act(() =>
+      result.current.update('editor', 'a', {
+        label: 'New label',
+        description: 'patched',
+      }),
+    );
+    expect(result.current.configurations.editor).toEqual([
+      {
+        id: 'a',
+        label: 'New label',
+        description: 'patched',
+        params: { v: 1 },
+        source: 'saved',
+      },
+    ]);
   });
 
   it('clear wipes every saved configuration for every touched tool', () => {

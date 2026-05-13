@@ -39,7 +39,7 @@ export function ToolHost<TParams = unknown>({
   configId,
   params,
   fallback = null,
-}: ToolHostProps<TParams>): React.ReactElement | null {
+}: ToolHostProps<TParams>): React.ReactNode {
   const descriptor = registry.getDescriptor(toolId);
 
   if (!descriptor) {
@@ -51,7 +51,7 @@ export function ToolHost<TParams = unknown>({
           .join(', ') || '(none)'}.`,
       );
     }
-    return <>{fallback}</>;
+    return fallback ?? null;
   }
 
   let resolved: unknown = params;
@@ -63,7 +63,7 @@ export function ToolHost<TParams = unknown>({
           `[shell-system] ToolHost: tool '${toolId}' has no configuration '${configId}'.`,
         );
       }
-      return <>{fallback}</>;
+      return fallback ?? null;
     }
     resolved = config.params;
   }

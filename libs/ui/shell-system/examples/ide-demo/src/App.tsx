@@ -194,8 +194,14 @@ function AppInner() {
   }, [activeMode]);
 
   // Saved configurations seam — surfaces alongside the catalog's built-ins
-  // in the AddToolMenu. Persists under localStorage by default.
-  const savedConfigs = useSavedToolConfigurations();
+  // in the AddToolMenu. Persists under localStorage by default. `toolIds`
+  // hydrates all catalog tools' saved configs on mount via a useEffect
+  // (no in-render side effects).
+  const catalogToolIds = useMemo(
+    () => registry.listTools().map((t) => t.id),
+    [],
+  );
+  const savedConfigs = useSavedToolConfigurations({ toolIds: catalogToolIds });
 
   const [pickerOpen, setPickerOpen] = useState(false);
   const [extraPanels, setExtraPanels] = useState<DockPanelSpec[]>([]);
@@ -231,6 +237,11 @@ function AppInner() {
 
   const handleActiveModeChange = (next: string) => {
     setActiveMode(next);
+    // Reset extra (user-added) panels on mode change. Each mode's
+    // DockSurface remounts with its own initialLayout — keeping the
+    // accumulated extras would (a) leak forever and (b) revive panels
+    // the user already closed in a previous mode session.
+    setExtraPanels([]);
     // Apply the new mode's preset layout as the persisted starting point.
     // Function-updater form keeps callbacks immune to stale closures when
     // multiple updates land in the same tick.

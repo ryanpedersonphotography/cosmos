@@ -4,10 +4,18 @@ import type { ToolConfiguration, ToolRegistry } from './types';
 
 export interface ToolPick {
   toolId: string;
-  /** Set when the user picked a specific configuration. */
+  /** Set when the user picked (or was auto-selected into) a specific configuration. */
   configId?: string;
-  /** Source of the picked configuration, when applicable. */
-  configSource?: 'builtin' | 'saved';
+  /**
+   * Source of the picked configuration:
+   *   - `'builtin'` — explicitly clicked a built-in entry (only set when
+   *     `expandConfigurations` is true and the user clicked a config row)
+   *   - `'saved'`   — explicitly clicked a user-saved entry
+   *   - `'auto'`    — `expandConfigurations: false` and the menu picked
+   *     the FIRST built-in (or saved) configuration silently. Useful for
+   *     opening the most-recent-saved-as-default flow.
+   */
+  configSource?: 'builtin' | 'saved' | 'auto';
 }
 
 export interface AddToolMenuProps {
@@ -140,10 +148,15 @@ export function AddToolMenu({
                   onClick={() =>
                     onPick({
                       toolId,
+                      // Collapsed mode auto-picks the first configuration
+                      // (builtin preferred, saved as fallback). The
+                      // 'auto' source signals this was NOT an explicit
+                      // user pick — consumers can use it to open a
+                      // "choose a configuration" sub-flow if desired.
                       ...(builtin[0]
-                        ? { configId: builtin[0].id, configSource: 'builtin' as const }
+                        ? { configId: builtin[0].id, configSource: 'auto' as const }
                         : saved[0]
-                          ? { configId: saved[0].id, configSource: 'saved' as const }
+                          ? { configId: saved[0].id, configSource: 'auto' as const }
                           : {}),
                     })
                   }

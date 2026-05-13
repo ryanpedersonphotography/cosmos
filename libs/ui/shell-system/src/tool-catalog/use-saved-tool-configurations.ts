@@ -12,6 +12,13 @@ export interface UseSavedToolConfigurationsOptions {
   storage?: SavedConfigurationsStorage;
   /** Prefix for default-storage keys. Defaults to `'shell-system.tool-config.'`. */
   localStoragePrefix?: string;
+  /**
+   * Tool ids to hydrate from storage on mount. The typical pattern is
+   * `toolIds: registry.listTools().map((t) => t.id)` so every tool's
+   * saved configurations are available the first time AddToolMenu renders.
+   * Tools NOT in this list are still readable via `preload(toolId)`.
+   */
+  toolIds?: readonly string[];
 }
 
 export interface UseSavedToolConfigurationsResult {
@@ -19,12 +26,23 @@ export interface UseSavedToolConfigurationsResult {
   configurations: Record<string, ToolConfiguration<unknown>[]>;
   /** Persist a new (or replacement) configuration for a tool. */
   save: (toolId: string, configuration: ToolConfiguration<unknown>) => void;
+  /** Patch a single field of a configuration by (toolId, configId). */
+  update: (
+    toolId: string,
+    configId: string,
+    patch: Partial<ToolConfiguration<unknown>>,
+  ) => void;
   /** Remove a configuration by id. */
   remove: (toolId: string, configId: string) => void;
   /** Replace the full saved-config array for a tool. */
   replaceAll: (toolId: string, configurations: ToolConfiguration<unknown>[]) => void;
   /** Wipe every saved configuration for every tool. */
   clear: () => void;
+  /**
+   * Hydrate a toolId's configurations from storage on demand. Safe to
+   * call from inside an effect; returns the loaded array via state.
+   */
+  preload: (toolId: string) => void;
 }
 
 /**
@@ -68,16 +86,30 @@ export function useSavedToolConfigurations(
     Record<string, ToolConfiguration<unknown>[]>
   >({});
 
-  const ensureLoaded = React.useCallback(
+  // Stable string key so the preload effect only re-runs when the actual
+  // set of toolIds changes — not on every parent render.
+  const toolIdsKey = (options.toolIds ?? []).join('|');
+
+  const preload = React.useCallback(
     (toolId: string) => {
-      setConfigurations((prev) => {
-        if (toolId in prev) return prev;
-        const loaded = storage.read(toolId).map(stamp);
-        return { ...prev, [toolId]: loaded };
-      });
+      const loaded = storage.read(toolId).map(stamp);
+      setConfigurations((prev) =>
+        toolId in prev ? prev : { ...prev, [toolId]: loaded },
+      );
     },
     [storage],
   );
+
+  // Preload all declared toolIds on mount + when the toolIds set changes.
+  // No proxy / no in-render side effects: explicit, predictable hydration.
+  React.useEffect(() => {
+    if (!toolIdsKey) return;
+    const initial: Record<string, ToolConfiguration<unknown>[]> = {};
+    for (const toolId of toolIdsKey.split('|')) {
+      initial[toolId] = storage.read(toolId).map(stamp);
+    }
+    setConfigurations((prev) => ({ ...initial, ...prev }));
+  }, [toolIdsKey, storage]);
 
   const save = React.useCallback(
     (toolId: string, configuration: ToolConfiguration<unknown>) => {
@@ -89,6 +121,24 @@ export function useSavedToolConfigurations(
           existing >= 0
             ? list.map((c, i) => (i === existing ? stamped : c))
             : [...list, stamped];
+        storage.write(toolId, next);
+        return { ...prev, [toolId]: next };
+      });
+    },
+    [storage],
+  );
+
+  const update = React.useCallback(
+    (
+      toolId: string,
+      configId: string,
+      patch: Partial<ToolConfiguration<unknown>>,
+    ) => {
+      setConfigurations((prev) => {
+        const list = prev[toolId] ?? storage.read(toolId).map(stamp);
+        const next = list.map((c) =>
+          c.id === configId ? stamp({ ...c, ...patch, id: c.id }) : c,
+        );
         storage.write(toolId, next);
         return { ...prev, [toolId]: next };
       });
@@ -124,33 +174,14 @@ export function useSavedToolConfigurations(
     });
   }, [storage]);
 
-  // Convenience: expose `ensureLoaded` indirectly via `configurations[toolId]
-  // ?? []` in consumer code. Most consumers iterate keys they care about, so
-  // we attach a stable getter that lazily hydrates on first read.
-  const proxied = React.useMemo<Record<string, ToolConfiguration<unknown>[]>>(
-    () =>
-      new Proxy(configurations, {
-        get: (target, prop: string | symbol) => {
-          if (typeof prop === 'string' && !(prop in target)) {
-            // Side-effect on first read: schedule a hydrate.
-            queueMicrotask(() => ensureLoaded(prop));
-            return [];
-          }
-          return Reflect.get(target, prop);
-        },
-        ownKeys: (target) => Reflect.ownKeys(target),
-        getOwnPropertyDescriptor: (target, prop) =>
-          Reflect.getOwnPropertyDescriptor(target, prop),
-      }),
-    [configurations, ensureLoaded],
-  );
-
   return {
-    configurations: proxied,
+    configurations,
     save,
+    update,
     remove,
     replaceAll,
     clear,
+    preload,
   };
 }
 
