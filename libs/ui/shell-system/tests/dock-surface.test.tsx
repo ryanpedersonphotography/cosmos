@@ -65,10 +65,11 @@ describe('DockSurface', () => {
       />,
     );
     await waitFor(() => expect(onReady).toHaveBeenCalledTimes(1));
-    const api = onReady.mock.calls[0][0] as DockviewApi;
+    const api = onReady.mock.calls[0]?.[0] as DockviewApi | undefined;
+    expect(api).toBeDefined();
     // Each spec corresponds to a panel in the API after onReady fires.
-    expect(api.getPanel('tree')).toBeDefined();
-    expect(api.getPanel('insp')).toBeDefined();
+    expect(api?.getPanel('tree')).toBeDefined();
+    expect(api?.getPanel('insp')).toBeDefined();
   });
 
   it('forwards arbitrary div attributes to the wrapper', () => {

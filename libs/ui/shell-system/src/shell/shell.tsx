@@ -64,10 +64,10 @@ export function useShell(): UseShellResult {
 
 const DEFAULT_SIZES: ShellSizes = {
   top: 0,
-  left: 240,
-  right: 280,
+  left: 0,
+  right: 0,
   bottom: 0,
-  footer: 22,
+  footer: 0,
 };
 
 const DEFAULT_COLLAPSED: ShellCollapsed = {
@@ -99,6 +99,17 @@ export interface ShellProps extends React.HTMLAttributes<HTMLDivElement> {
   minBottom?: number;
   /** Max size for the bottom region's drag range. */
   maxBottom?: number;
+  /**
+   * Optional ref to the underlying Shell root `<div>`. Forwarded alongside
+   * the internal ref used to bound edge-resizer drag math so consumers can
+   * measure or scroll the root themselves.
+   */
+  elementRef?: React.Ref<HTMLDivElement>;
+}
+
+function setRef<T>(ref: React.Ref<T> | undefined, value: T | null): void {
+  if (typeof ref === 'function') ref(value);
+  else if (ref) (ref as React.MutableRefObject<T | null>).current = value;
 }
 
 /**
@@ -131,6 +142,7 @@ function ShellRoot({
   maxBottom = 600,
   className,
   style,
+  elementRef,
   children,
   ...props
 }: ShellProps) {
@@ -139,32 +151,54 @@ function ShellRoot({
 
   const [collapsed, setCollapsedState] = React.useState<ShellCollapsed>(initialCollapsed);
 
+  // Ref to the Shell root <div>. Passed as containerRef to every edge's
+  // useSplitter so drag math is shell-relative, not viewport-relative.
+  // Also forwarded to consumers via the optional elementRef prop.
+  const rootRef = React.useRef<HTMLDivElement | null>(null);
+  const callbackRef = React.useCallback(
+    (el: HTMLDivElement | null) => {
+      rootRef.current = el;
+      setRef(elementRef, el);
+    },
+    [elementRef],
+  );
+
   // One useSplitter per resizable edge. `reverse: true` on right + bottom
   // measures the position from the opposite edge so dragging toward the
   // center always means "shrink this region."
+  //
+  // When a region's initial size is 0 (omitted by the consumer), we clamp the
+  // splitter's `min` to 0 too. Otherwise react-resizable-layout's internal
+  // `Math.min(Math.max(initial, min), max)` would snap the clamped initial up
+  // to `min` and reserve a track in the grid for a region the consumer never
+  // asked to render.
   const topEdge = useSplitter({
     axis: 'y',
+    containerRef: rootRef,
     initial: initialSizes.top,
-    min: minTop,
+    min: initialSizes.top === 0 ? 0 : minTop,
     max: maxTop,
   });
   const leftEdge = useSplitter({
     axis: 'x',
+    containerRef: rootRef,
     initial: initialSizes.left,
-    min: minLeft,
+    min: initialSizes.left === 0 ? 0 : minLeft,
     max: maxLeft,
   });
   const rightEdge = useSplitter({
     axis: 'x',
+    containerRef: rootRef,
     initial: initialSizes.right,
-    min: minRight,
+    min: initialSizes.right === 0 ? 0 : minRight,
     max: maxRight,
     reverse: true,
   });
   const bottomEdge = useSplitter({
     axis: 'y',
+    containerRef: rootRef,
     initial: initialSizes.bottom,
-    min: minBottom,
+    min: initialSizes.bottom === 0 ? 0 : minBottom,
     max: maxBottom,
     reverse: true,
   });
@@ -258,6 +292,7 @@ function ShellRoot({
   return (
     <ShellContext.Provider value={ctx}>
       <div
+        ref={callbackRef}
         className={cx('shell', className)}
         style={{ gridTemplateColumns, gridTemplateRows, ...style }}
         {...props}

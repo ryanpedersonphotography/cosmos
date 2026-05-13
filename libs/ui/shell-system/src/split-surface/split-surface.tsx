@@ -68,6 +68,58 @@ function SplitSurfacePane({ className, ...props }: SplitSurfacePaneProps) {
  *     </SplitSurface.Pane>
  *   </SplitSurface>
  */
+/**
+ * Recursively flattens React fragments so that fragment-wrapped (or
+ * conditionally-grouped) `<SplitSurface.Pane>` children are still discovered.
+ * Without this, `React.Children.forEach` reports a Fragment as a single child
+ * whose `.type` is the Fragment Symbol, and any panes inside it are silently
+ * dropped.
+ *
+ * - null / false / true / undefined are skipped (preserves existing behavior).
+ * - Pane elements are pushed onto `out`.
+ * - Fragments are descended into recursively.
+ * - Any other valid element triggers a clear dev-only error; in production we
+ *   silently drop it to avoid crashing render.
+ */
+function flattenPanes(
+  children: React.ReactNode,
+  out: React.ReactElement[],
+): void {
+  React.Children.forEach(children, (child) => {
+    if (child == null || typeof child === 'boolean') return;
+    if (!React.isValidElement(child)) {
+      if (process.env.NODE_ENV !== 'production') {
+        throw new Error(
+          `<SplitSurface> only accepts <SplitSurface.Pane> children (or Fragments thereof). Got: ${typeof child}`,
+        );
+      }
+      return;
+    }
+    if (child.type === SplitSurfacePane) {
+      out.push(child);
+      return;
+    }
+    if (child.type === React.Fragment) {
+      flattenPanes(
+        (child.props as { children?: React.ReactNode }).children,
+        out,
+      );
+      return;
+    }
+    if (process.env.NODE_ENV !== 'production') {
+      const name =
+        typeof child.type === 'string'
+          ? child.type
+          : ((child.type as { displayName?: string; name?: string })?.displayName ??
+            (child.type as { name?: string })?.name ??
+            'unknown');
+      throw new Error(
+        `<SplitSurface> only accepts <SplitSurface.Pane> children (or Fragments thereof). Got: <${name}>`,
+      );
+    }
+  });
+}
+
 function SplitSurfaceRoot({
   orientation,
   className,
@@ -75,11 +127,7 @@ function SplitSurfaceRoot({
   ...groupProps
 }: SplitSurfaceProps) {
   const paneElements: React.ReactElement[] = [];
-  React.Children.forEach(children, (child) => {
-    if (React.isValidElement(child) && child.type === SplitSurfacePane) {
-      paneElements.push(child);
-    }
-  });
+  flattenPanes(children, paneElements);
 
   const interleaved: React.ReactNode[] = [];
   paneElements.forEach((pane, idx) => {

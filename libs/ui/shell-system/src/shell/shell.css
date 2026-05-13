@@ -10,8 +10,6 @@
   font-family: var(--shell-font-sans);
   font-size: var(--shell-text-md);
   line-height: var(--shell-leading-base);
-  user-select: none;
-  -webkit-user-select: none;
   grid-template-areas:
     'top top top'
     'left center right'
@@ -69,6 +67,8 @@
   background: transparent;
   border: 0;
   outline: none;
+  user-select: none;
+  -webkit-user-select: none;
   z-index: var(--shell-z-handle);
 }
 

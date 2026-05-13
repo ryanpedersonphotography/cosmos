@@ -1,4 +1,6 @@
 import * as React from 'react';
+import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import { describe, it, expect } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -248,5 +250,63 @@ describe('Shell — edge resizers (keyboard a11y via useSplitter)', () => {
     // Axis-orthogonal keys (ArrowUp/ArrowDown) are NOT consumed
     expect(fireEvent.keyDown(leftEdge, { key: 'ArrowUp' })).toBe(true);
     expect(fireEvent.keyDown(leftEdge, { key: 'ArrowDown' })).toBe(true);
+  });
+});
+
+describe('Shell — omitted regions default to 0 (no reserved tracks)', () => {
+  it('renders only the center region when no defaultSizes are provided', () => {
+    const { container } = render(
+      <Shell>
+        <Shell.Center>c</Shell.Center>
+      </Shell>,
+    );
+    const shell = container.querySelector('.shell') as HTMLElement;
+    expect(shell.style.gridTemplateColumns).toBe('0px 1fr 0px');
+    expect(shell.style.gridTemplateRows).toBe('0px 1fr 0px 0px');
+    expect(container.querySelector('.shell-region-top')).toBeNull();
+    expect(container.querySelector('.shell-region-left')).toBeNull();
+    expect(container.querySelector('.shell-region-right')).toBeNull();
+    expect(container.querySelector('.shell-region-bottom')).toBeNull();
+    expect(container.querySelector('.shell-region-footer')).toBeNull();
+  });
+});
+
+describe('Shell — elementRef forwarding', () => {
+  it('forwards elementRef to the .shell root div', () => {
+    const ref = React.createRef<HTMLDivElement>();
+    render(
+      <Shell elementRef={ref} defaultSizes={{ left: 240 }}>
+        <Shell.Left>l</Shell.Left>
+        <Shell.Center>c</Shell.Center>
+      </Shell>,
+    );
+    expect(ref.current).toBeInstanceOf(HTMLDivElement);
+    expect(ref.current).toHaveClass('shell');
+  });
+});
+
+describe('Shell — text selection', () => {
+  it('does not disable user-select on the shell root via inline style', () => {
+    render(
+      <Shell defaultSizes={{ left: 240 }}>
+        <Shell.Left>l</Shell.Left>
+        <Shell.Center>c</Shell.Center>
+      </Shell>,
+    );
+    const shell = document.querySelector('.shell') as HTMLElement;
+    // Inline style is what Shell sets directly (grid template), not user-select.
+    expect(shell.style.userSelect).toBe('');
+  });
+
+  it('shell.css does not declare user-select on .shell', async () => {
+    const css = await readFile(
+      resolve(__dirname, '../src/shell/shell.css'),
+      'utf8',
+    );
+    // Match the .shell { ... } block (not .shell-edge / .shell-region / etc.).
+    const shellBlock = css.match(/\.shell\s*\{[^}]*\}/);
+    expect(shellBlock).not.toBeNull();
+    expect(shellBlock![0]).not.toMatch(/user-select/);
+    expect(shellBlock![0]).not.toMatch(/-webkit-user-select/);
   });
 });
