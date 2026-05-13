@@ -113,7 +113,7 @@
 .shell-toolbar[data-orientation='vertical'] .shell-toolbar-divider {
   width: auto;
   height: 1px;
-  margin: var(--shell-pad-sm) 8px;
+  margin: var(--shell-pad-sm) var(--shell-pad-divider-cross);
   flex-basis: 1px;
 }
 

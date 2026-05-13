@@ -62,6 +62,8 @@
   --shell-pad-md: 10px;
   --shell-pad-lg: 14px;
   --shell-pad-xl: 20px;
+  --shell-pad-chip: 2px 8px;         /* Tab-group chip padding (composite)  */
+  --shell-pad-divider-cross: 8px;    /* Cross-axis margin of a 1px divider  */
 
   /* ─────────────────────────────── Sizes ─────────────────────────────── */
   --shell-size-handle: 1px;          /* Visible handle thickness            */
@@ -71,6 +73,7 @@
   --shell-size-toolbar-thin: 24px;   /* Thin toolbar height                 */
   --shell-size-toolbar-item: 28px;   /* Vertical toolbar item height        */
   --shell-size-toolbar-icon: 26px;   /* Icon-only toolbar item width        */
+  --shell-size-tab-height: 26px;     /* Dockview tabs/actions row height    */
   --shell-size-status: 22px;         /* Footer / status bar height          */
   --shell-size-action: 22px;         /* PanelAction icon-button size        */
   --shell-size-icon: 14px;           /* Default icon size                   */

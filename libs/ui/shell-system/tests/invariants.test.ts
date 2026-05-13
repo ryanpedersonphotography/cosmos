@@ -1,0 +1,212 @@
+import { describe, it, expect } from 'vitest';
+import * as ts from 'typescript';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { resolve, join, relative } from 'node:path';
+
+const REPO = resolve(__dirname, '..');
+
+const PRIMITIVES = [
+  'shell',
+  'panel',
+  'toolbar',
+  'splitter',
+  'split-surface',
+  'dock-surface',
+] as const;
+
+const RUNTIME_DEPS_ALLOWLIST = new Set([
+  'dockview-react',
+  'react-resizable-layout',
+  'react-resizable-panels',
+]);
+
+const UI_LIB_BAN = [
+  '@radix-ui',
+  '@base-ui/react',
+  'styled-components',
+  '@emotion/react',
+  '@emotion/styled',
+  '@mui/material',
+  '@chakra-ui/react',
+  '@mantine/core',
+  '@headlessui/react',
+];
+
+function walk(dir: string, predicate: (path: string) => boolean): string[] {
+  const out: string[] = [];
+  for (const entry of readdirSync(dir)) {
+    if (entry === 'node_modules' || entry === 'dist') continue;
+    const full = join(dir, entry);
+    if (statSync(full).isDirectory()) {
+      out.push(...walk(full, predicate));
+    } else if (predicate(full)) {
+      out.push(full);
+    }
+  }
+  return out;
+}
+
+function getStaticImports(filePath: string): string[] {
+  const source = readFileSync(filePath, 'utf8');
+  const sf = ts.createSourceFile(filePath, source, ts.ScriptTarget.Latest, true);
+  const out: string[] = [];
+  ts.forEachChild(sf, (node) => {
+    if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
+      out.push(node.moduleSpecifier.text);
+    }
+  });
+  return out;
+}
+
+function rel(p: string): string {
+  return relative(REPO, p);
+}
+
+describe('library invariants', () => {
+  describe('tool zero-imports', () => {
+    it('files under examples/ide-demo/src/tools/ have zero shell-system imports', () => {
+      const toolsDir = resolve(REPO, 'examples/ide-demo/src/tools');
+      const files = walk(toolsDir, (p) => /\.(ts|tsx)$/.test(p));
+      const violations: string[] = [];
+      for (const f of files) {
+        const offending = getStaticImports(f).filter(
+          (spec) => spec === 'shell-system' || spec.startsWith('shell-system/'),
+        );
+        if (offending.length > 0) {
+          violations.push(`${rel(f)}: ${offending.join(', ')}`);
+        }
+      }
+      expect(
+        violations,
+        'tools must have ZERO shell-system imports — type-only counts',
+      ).toEqual([]);
+    });
+  });
+
+  describe('primitive isolation', () => {
+    it('no primitive directory imports from a sibling primitive directory', () => {
+      const violations: string[] = [];
+      for (const primitive of PRIMITIVES) {
+        const dir = resolve(REPO, 'src', primitive);
+        const files = walk(dir, (p) => /\.(ts|tsx)$/.test(p));
+        for (const f of files) {
+          for (const spec of getStaticImports(f)) {
+            for (const other of PRIMITIVES) {
+              if (other === primitive) continue;
+              const looksLikeSibling =
+                spec === `../${other}` ||
+                spec.startsWith(`../${other}/`) ||
+                spec === `./${other}` ||
+                spec.startsWith(`./${other}/`);
+              if (looksLikeSibling) {
+                violations.push(`${rel(f)} → ${spec} (sibling primitive '${other}')`);
+              }
+            }
+          }
+        }
+      }
+      expect(
+        violations,
+        'primitives must be independently liftable — share via src/internal/ only',
+      ).toEqual([]);
+    });
+  });
+
+  describe('public/private boundary', () => {
+    it('src/index.ts does not import from src/internal/', () => {
+      const imports = getStaticImports(resolve(REPO, 'src/index.ts'));
+      const leaked = imports.filter(
+        (spec) => spec === './internal' || spec.startsWith('./internal/'),
+      );
+      expect(
+        leaked,
+        'src/index.ts must export through primitive barrels, not directly from internal/',
+      ).toEqual([]);
+    });
+  });
+
+  describe('CSS tokenization', () => {
+    function tokenizedCssFiles(): string[] {
+      const out: string[] = [];
+      for (const p of PRIMITIVES) {
+        out.push(
+          ...walk(resolve(REPO, 'src', p), (f) => f.endsWith('.css')),
+        );
+      }
+      out.push(resolve(REPO, 'src/tokens/dockview-theme.css'));
+      return out;
+    }
+
+    it('CSS files contain no bare hex literals (tokens.css is the only place)', () => {
+      const violations: string[] = [];
+      for (const f of tokenizedCssFiles()) {
+        const lines = readFileSync(f, 'utf8').split('\n');
+        lines.forEach((line, i) => {
+          const stripped = line.replace(/\/\*[\s\S]*?\*\//g, '');
+          for (const m of stripped.matchAll(/#[0-9a-fA-F]{3,8}\b/g)) {
+            violations.push(`${rel(f)}:${i + 1} bare hex ${m[0]}`);
+          }
+        });
+      }
+      expect(
+        violations,
+        'hex literals must live only in src/tokens/tokens.css',
+      ).toEqual([]);
+    });
+
+    it('CSS files contain no bare px sizes except the 1px outline idiom', () => {
+      const violations: string[] = [];
+      for (const f of tokenizedCssFiles()) {
+        const lines = readFileSync(f, 'utf8').split('\n');
+        lines.forEach((line, i) => {
+          const stripped = line.replace(/\/\*[\s\S]*?\*\//g, '');
+          for (const m of stripped.matchAll(/\b\d+px\b/g)) {
+            if (m[0] === '1px') continue;
+            violations.push(`${rel(f)}:${i + 1} bare ${m[0]}`);
+          }
+        });
+      }
+      expect(
+        violations,
+        'bare px sizes (except 1px outline idiom) must use var(--shell-*) tokens',
+      ).toEqual([]);
+    });
+  });
+
+  describe('dependency closure', () => {
+    function pkg(path: string): {
+      dependencies?: Record<string, string>;
+      devDependencies?: Record<string, string>;
+      peerDependencies?: Record<string, string>;
+    } {
+      return JSON.parse(readFileSync(path, 'utf8'));
+    }
+
+    it('library runtime dependencies are the approved closed set', () => {
+      const root = pkg(resolve(REPO, 'package.json'));
+      const extra = Object.keys(root.dependencies ?? {}).filter(
+        (d) => !RUNTIME_DEPS_ALLOWLIST.has(d),
+      );
+      expect(
+        extra,
+        'only the three approved external libs may be runtime deps of shell-system',
+      ).toEqual([]);
+    });
+
+    it('no banned UI libs appear in any dep section of the library', () => {
+      const root = pkg(resolve(REPO, 'package.json'));
+      const all = {
+        ...root.dependencies,
+        ...root.devDependencies,
+        ...root.peerDependencies,
+      };
+      const found = Object.keys(all).filter((dep) =>
+        UI_LIB_BAN.some((b) => dep === b || dep.startsWith(`${b}/`)),
+      );
+      expect(
+        found,
+        'shell-system is UI-lib-free — no Radix, Base UI, MUI, Chakra, Mantine, Headless UI, Emotion, styled-components',
+      ).toEqual([]);
+    });
+  });
+});

@@ -41,7 +41,7 @@ export function App() {
 `,
 };
 
-export function Editor({ params }: { params: EditorParams }) {
+export function Editor({ params = {} }: { params?: EditorParams }) {
   const filename = params.filename ?? 'main.tsx';
   const source = SAMPLES[filename] ?? `// ${filename}\n\n(no preview)\n`;
   const lines = source.split('\n');
