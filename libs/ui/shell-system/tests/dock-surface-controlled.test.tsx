@@ -79,7 +79,23 @@ describe('DockSurface — controlled `layout`', () => {
     await waitFor(() => expect(onReady).toHaveBeenCalledTimes(1));
     const fromJSONSpy = vi.spyOn(api()!, 'fromJSON');
     rerender(<DockSurface tools={tools} layout={snapshot} onReady={onReady} />);
-    // Give effects a tick to flush.
+    await new Promise((r) => setTimeout(r, 0));
+    expect(fromJSONSpy).not.toHaveBeenCalled();
+  });
+
+  it('does not re-apply a structurally-equal layout passed as a fresh object', async () => {
+    // The common consumer pattern is `onLayoutChange={(l) => setLayout(l)}`
+    // where every emission is a fresh object reference. Reference-equality
+    // dedup would loop forever; structural (JSON) dedup must break the cycle.
+    const snapshot = await captureSnapshot({ id: 'seed', toolId: 'note' });
+    const { onReady, api } = captureApi();
+    const { rerender } = render(
+      <DockSurface tools={tools} layout={snapshot} onReady={onReady} />,
+    );
+    await waitFor(() => expect(onReady).toHaveBeenCalledTimes(1));
+    const fromJSONSpy = vi.spyOn(api()!, 'fromJSON');
+    const echo = JSON.parse(JSON.stringify(snapshot));
+    rerender(<DockSurface tools={tools} layout={echo} onReady={onReady} />);
     await new Promise((r) => setTimeout(r, 0));
     expect(fromJSONSpy).not.toHaveBeenCalled();
   });

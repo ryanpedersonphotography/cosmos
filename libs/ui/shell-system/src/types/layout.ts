@@ -12,22 +12,26 @@ export type SerializedDockLayout = ReturnType<DockviewApi['toJSON']>;
  * Serializable snapshot of a Shell's layout. All fields are optional so
  * consumers can persist whichever subset matters for their app.
  *
- * Keys inside `splitters`, `splitSurfaces`, and `docks` are the `id`
- * props passed to those primitives. Without an `id`, a primitive cannot
- * participate in persistence.
+ * Only `shell` and `activeMode` are written/read by the library itself.
+ * The `splitters`, `splitSurfaces`, and `docks` maps are advisory: the
+ * library does NOT auto-populate them. They exist as a documented shape
+ * for consumers tracking multiple primitive instances — wire your own
+ * keys (the HTML `id` attribute is a natural choice) and store layouts
+ * under those keys yourself.
  */
 export interface SerializedShellLayout {
+  /** Shell-level sizes + collapsed flags. Auto-populated when Shell is controlled. */
   shell?: {
     sizes?: Partial<ShellSizes>;
     collapsed?: Partial<ShellCollapsed>;
   };
-  /** Splitter `id` → committed position. */
+  /** Advisory: consumer-keyed Splitter positions. Not auto-populated. */
   splitters?: Record<string, number>;
-  /** SplitSurface `id` → pane-index-keyed fractions (length matches pane count). */
-  splitSurfaces?: Record<string, number[]>;
-  /** DockSurface `id` → dockview-core layout JSON. */
+  /** Advisory: consumer-keyed SplitSurface layouts (panel-id → flexGrow). Not auto-populated. */
+  splitSurfaces?: Record<string, Record<string, number>>;
+  /** Advisory: consumer-keyed DockSurface JSON snapshots. Not auto-populated. */
   docks?: Record<string, SerializedDockLayout>;
-  /** Last active mode at time of serialization. */
+  /** Last active mode at time of serialization. Auto-populated when Shell modes are wired. */
   activeMode?: string;
 }
 

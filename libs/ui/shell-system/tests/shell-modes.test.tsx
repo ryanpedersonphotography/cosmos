@@ -105,6 +105,23 @@ describe('Shell — modes', () => {
     expect(getByTestId('active-mode').textContent).toBe('a');
   });
 
+  it('warns once in dev when activeMode references an unknown mode id', () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const modes: Record<string, ModeConfig> = { code: {} };
+    render(
+      <Shell modes={modes} activeMode="ghost" onActiveModeChange={() => {}}>
+        <Shell.Center>
+          <ActiveModeReporter />
+        </Shell.Center>
+      </Shell>,
+    );
+    const calls = warnSpy.mock.calls
+      .map((c) => String(c[0] ?? ''))
+      .filter((m) => m.includes("activeMode 'ghost'"));
+    expect(calls.length).toBeGreaterThanOrEqual(1);
+    warnSpy.mockRestore();
+  });
+
   it('useMode outside a Shell returns a safe no-op shape', () => {
     function Standalone() {
       const { activeMode, actions } = useMode();

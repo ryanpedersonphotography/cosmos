@@ -20,22 +20,32 @@ export interface UseModeResult {
 
 export const ShellModeContext = React.createContext<UseModeResult | null>(null);
 
+const NOOP_RESULT: UseModeResult = {
+  activeMode: undefined,
+  setActiveMode: () => {},
+  actions: {},
+  mode: undefined,
+};
+
+let warnedNoShell = false;
+
 /**
  * useMode — read + control the Shell's active mode.
  *
- * Must be called inside a `<Shell>` subtree that has `modes` configured. If
- * no Shell ancestor has modes, this hook returns a no-op shape with
- * `activeMode: undefined` and an empty actions registry.
+ * Must be called inside a `<Shell>` subtree. If no Shell ancestor is found,
+ * this hook returns a stable no-op shape (`activeMode: undefined`, empty
+ * actions) and emits a single dev-mode `console.warn` so the mismatch is
+ * visible during development without crashing production.
  */
 export function useMode(): UseModeResult {
   const ctx = React.useContext(ShellModeContext);
   if (ctx) return ctx;
-  // No mode-enabled Shell ancestor — return a safe no-op shape so consumer
-  // code does not crash when used in mode-less contexts.
-  return {
-    activeMode: undefined,
-    setActiveMode: () => {},
-    actions: {},
-    mode: undefined,
-  };
+  if (process.env.NODE_ENV !== 'production' && !warnedNoShell) {
+    warnedNoShell = true;
+    console.warn(
+      '[shell-system] useMode() was called outside a <Shell> tree. ' +
+        'Returning a no-op { activeMode: undefined, actions: {} } shape.',
+    );
+  }
+  return NOOP_RESULT;
 }

@@ -50,12 +50,6 @@ export const SplitterHandle = React.forwardRef<HTMLDivElement, SplitterHandlePro
 
 export interface SplitterProps extends UseSplitterOptions {
   /**
-   * Stable identifier used as the key when serializing this splitter into a
-   * `SerializedShellLayout.splitters` map. Optional — only required if the
-   * consumer participates in layout persistence.
-   */
-  id?: string;
-  /**
    * Called with the current pixel position whenever it changes. Equivalent
    * to passing `onPositionChange` through `UseSplitterOptions`; both fire on
    * the same trigger, so prefer one or the other (not both).
@@ -95,7 +89,6 @@ export interface SplitterProps extends UseSplitterOptions {
  *   );
  */
 function SplitterRoot({
-  id: _id,
   onChange,
   className,
   'aria-label': ariaLabel,

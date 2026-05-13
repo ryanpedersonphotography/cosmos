@@ -41,6 +41,38 @@ describe('useLocalStorageLayout', () => {
     expect(result.current[0]).toEqual(fallback);
   });
 
+  it('writer accepts a (prev) => next function-updater', () => {
+    const { result } = renderHook(() => useLocalStorageLayout(KEY));
+    act(() => result.current[1]({ activeMode: 'a' }));
+    act(() =>
+      result.current[1]((prev) => ({
+        ...prev,
+        shell: { sizes: { left: 200 } as never },
+      })),
+    );
+    expect(result.current[0]).toEqual({
+      activeMode: 'a',
+      shell: { sizes: { left: 200 } },
+    });
+    // Persisted snapshot matches the in-memory value.
+    expect(JSON.parse(window.localStorage.getItem(KEY)!)).toEqual({
+      activeMode: 'a',
+      shell: { sizes: { left: 200 } },
+    });
+  });
+
+  it('re-reads from localStorage when the key changes between renders', () => {
+    window.localStorage.setItem('k1', JSON.stringify({ activeMode: 'first' }));
+    window.localStorage.setItem('k2', JSON.stringify({ activeMode: 'second' }));
+    const { result, rerender } = renderHook(
+      ({ key }: { key: string }) => useLocalStorageLayout(key),
+      { initialProps: { key: 'k1' } },
+    );
+    expect(result.current[0]).toEqual({ activeMode: 'first' });
+    rerender({ key: 'k2' });
+    expect(result.current[0]).toEqual({ activeMode: 'second' });
+  });
+
   it('swallows write errors (quota exceeded etc.) without throwing', () => {
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const setItemSpy = vi

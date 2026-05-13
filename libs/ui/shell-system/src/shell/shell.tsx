@@ -415,12 +415,16 @@ function ShellRoot({
   onActiveModeChangeRef.current = onActiveModeChange;
   const modesRef = React.useRef(modes);
   modesRef.current = modes;
-  const prevActiveModeRef = React.useRef<string | undefined>(activeMode);
+  // Seed with `undefined` so the change-detection effect below fires the
+  // initial mode's onEnter on first run. This is a single effect — no
+  // separate once-effect — so StrictMode's double-mount cannot fire
+  // onEnter twice (refs persist across the dev remount cycle).
+  const prevActiveModeRef = React.useRef<string | undefined>(undefined);
 
   // Fire lifecycle hooks when the active mode changes. The previous mode's
   // onExit fires BEFORE the next mode's onEnter, exactly once each per
-  // transition. On initial mount (prevActiveModeRef === activeMode), only
-  // the initial mode's onEnter fires (no prior exit).
+  // transition. On the very first run (prev === undefined), only the
+  // initial mode's onEnter fires (no prior exit).
   React.useEffect(() => {
     const prev = prevActiveModeRef.current;
     if (prev === activeMode) return;
@@ -434,14 +438,21 @@ function ShellRoot({
     }
   }, [activeMode]);
 
-  // Fire the INITIAL mode's onEnter on mount, after prevActiveModeRef has
-  // been seeded above. This effect runs once.
-  React.useEffect(() => {
-    const initial = prevActiveModeRef.current;
-    if (initial === undefined) return;
-    modesRef.current?.[initial]?.onEnter?.();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // Dev-mode safety net: warn when `activeMode` references a mode id that
+  // is missing from the `modes` registry. Silently producing `undefined`
+  // actions is exactly the kind of contract drift that consumers hit late.
+  if (process.env.NODE_ENV !== 'production') {
+    if (
+      activeMode !== undefined &&
+      modes !== undefined &&
+      !(activeMode in modes)
+    ) {
+      console.warn(
+        `[shell-system] Shell: activeMode '${activeMode}' is not in modes. ` +
+          `Registered modes: ${Object.keys(modes).join(', ') || '(none)'}`,
+      );
+    }
+  }
 
   const setActiveMode = React.useCallback(
     (modeId: string) => {

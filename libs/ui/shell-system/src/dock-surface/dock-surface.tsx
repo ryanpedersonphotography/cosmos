@@ -42,13 +42,7 @@ export interface DockPanelSpec<TParams = unknown> {
 }
 
 export interface DockSurfaceProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children' | 'id'> {
-  /**
-   * Stable identifier used as the key when serializing this surface into a
-   * `SerializedShellLayout.docks` map. Optional — only required for layout
-   * persistence.
-   */
-  id?: string;
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children'> {
   /**
    * Registry of tool components keyed by id. Each tool receives a
    * `params` prop matching `DockTool<TParams>`. Tools are wrapped in an
@@ -67,7 +61,9 @@ export interface DockSurfaceProps
    * provided:
    *   - `initialLayout` is ignored
    *   - the layout is applied via `api.fromJSON(layout)` on ready and on
-   *     every change to this prop
+   *     every change to this prop (dedupe is structural — `JSON.stringify`-
+   *     based — so consumers echoing fresh objects back via `onLayoutChange`
+   *     do not produce an infinite re-apply loop)
    *   - layout deltas (drag, tab reorder, group split) are reported via
    *     `onLayoutChange(api.toJSON())`
    * Consumer responsibility: ensure persisted layouts reference valid
@@ -76,9 +72,10 @@ export interface DockSurfaceProps
    */
   layout?: SerializedDockLayout;
   /**
-   * Fires on every layout change (drag, tab reorder, group split, floating
-   * group move, panel close, panel add). Receives the current full layout
-   * snapshot — use directly to persist.
+   * Fires on every structural layout change (drag, tab reorder, group split,
+   * floating group move, panel close, panel add). Suppressed when the
+   * resulting snapshot would be byte-equal to the previously applied or
+   * emitted snapshot.
    */
   onLayoutChange?: (layout: SerializedDockLayout) => void;
   /** Imperative escape hatch — receives the live `DockviewApi`. */
@@ -117,7 +114,6 @@ export interface DockSurfaceProps
  *   />
  */
 export function DockSurface({
-  id: _id,
   tools,
   initialLayout,
   layout,
@@ -135,74 +131,95 @@ export function DockSurface({
   }, [tools]);
 
   const [api, setApi] = React.useState<DockviewApi | null>(null);
+
+  // All values captured by handleReady + the layout-change subscription live
+  // in refs so identity churn (e.g., a consumer recreating `tools` /
+  // `initialLayout` on every render) does NOT remount Dockview or refire the
+  // ready callback. handleReady stays identity-stable across renders.
+  const toolsRef = React.useRef(tools);
+  toolsRef.current = tools;
+  const initialLayoutRef = React.useRef(initialLayout);
+  initialLayoutRef.current = initialLayout;
+  const layoutRef = React.useRef(layout);
+  layoutRef.current = layout;
+  const onReadyRef = React.useRef(onReady);
+  onReadyRef.current = onReady;
   const onLayoutChangeRef = React.useRef(onLayoutChange);
   onLayoutChangeRef.current = onLayoutChange;
-  // Track the layout we most recently applied via fromJSON so we can skip
-  // redundant re-applies when the consumer echoes the same snapshot back.
-  const lastAppliedLayoutRef = React.useRef<SerializedDockLayout | undefined>(
-    undefined,
-  );
 
-  const handleReady = React.useCallback(
-    (event: DockviewReadyEvent) => {
-      const { api: nextApi } = event;
-      if (layout !== undefined) {
-        lastAppliedLayoutRef.current = layout;
-        nextApi.fromJSON(layout);
-      } else if (initialLayout) {
-        const warnedToolIds = new Set<string>();
-        for (const spec of initialLayout) {
-          if (!(spec.toolId in tools)) {
-            if (
-              process.env.NODE_ENV !== 'production' &&
-              !warnedToolIds.has(spec.toolId)
-            ) {
-              warnedToolIds.add(spec.toolId);
-              console.warn(
-                `[shell-system] DockSurface: panel '${spec.id}' references unknown toolId '${spec.toolId}'. ` +
-                  `Registered tools: ${Object.keys(tools).join(', ') || '(none)'}`,
-              );
-            }
-            continue;
+  // Structural dedup: stores the JSON.stringify of the last snapshot we
+  // either applied (via fromJSON) or emitted (via onLayoutChange). Used to
+  // break the consumer's `onLayoutChange={(l) => setLayout(l)}` echo loop
+  // even when `l` is a fresh object reference every time.
+  const lastSyncedJsonRef = React.useRef<string | undefined>(undefined);
+
+  const handleReady = React.useCallback((event: DockviewReadyEvent) => {
+    const { api: nextApi } = event;
+    const currentLayout = layoutRef.current;
+    const currentTools = toolsRef.current;
+    if (currentLayout !== undefined) {
+      lastSyncedJsonRef.current = JSON.stringify(currentLayout);
+      nextApi.fromJSON(currentLayout);
+    } else if (initialLayoutRef.current) {
+      const warnedToolIds = new Set<string>();
+      for (const spec of initialLayoutRef.current) {
+        if (!(spec.toolId in currentTools)) {
+          if (
+            process.env.NODE_ENV !== 'production' &&
+            !warnedToolIds.has(spec.toolId)
+          ) {
+            warnedToolIds.add(spec.toolId);
+            console.warn(
+              `[shell-system] DockSurface: panel '${spec.id}' references unknown toolId '${spec.toolId}'. ` +
+                `Registered tools: ${Object.keys(currentTools).join(', ') || '(none)'}`,
+            );
           }
-          const options: Parameters<DockviewApi['addPanel']>[0] = {
-            id: spec.id,
-            component: spec.toolId,
-            ...(spec.title !== undefined ? { title: spec.title } : { title: spec.id }),
-            ...(spec.params !== undefined ? { params: spec.params as never } : {}),
-            ...(spec.position
-              ? {
-                  position: {
-                    referencePanel: spec.position.referencePanel,
-                    direction: spec.position.direction ?? 'within',
-                  },
-                }
-              : {}),
-          };
-          nextApi.addPanel(options);
+          continue;
         }
+        const options: Parameters<DockviewApi['addPanel']>[0] = {
+          id: spec.id,
+          component: spec.toolId,
+          ...(spec.title !== undefined ? { title: spec.title } : { title: spec.id }),
+          ...(spec.params !== undefined ? { params: spec.params as never } : {}),
+          ...(spec.position
+            ? {
+                position: {
+                  referencePanel: spec.position.referencePanel,
+                  direction: spec.position.direction ?? 'within',
+                },
+              }
+            : {}),
+        };
+        nextApi.addPanel(options);
       }
-      setApi(nextApi);
-      onReady?.(nextApi);
-    },
-    [initialLayout, layout, onReady, tools],
-  );
+    }
+    setApi(nextApi);
+    onReadyRef.current?.(nextApi);
+  }, []);
 
   // Live-controlled mode: re-apply the layout when the prop changes after
-  // mount. Identity-compare so the consumer echoing onLayoutChange back into
-  // this prop does not produce a fromJSON ⇒ onLayoutChange ⇒ fromJSON loop.
+  // mount. Structural compare (JSON.stringify) so the consumer echoing
+  // onLayoutChange back into this prop does NOT produce a fromJSON ⇒
+  // onDidLayoutChange ⇒ onLayoutChange ⇒ fromJSON loop.
   React.useEffect(() => {
     if (!api || layout === undefined) return;
-    if (lastAppliedLayoutRef.current === layout) return;
-    lastAppliedLayoutRef.current = layout;
+    const next = JSON.stringify(layout);
+    if (next === lastSyncedJsonRef.current) return;
+    lastSyncedJsonRef.current = next;
     api.fromJSON(layout);
   }, [api, layout]);
 
-  // Forward layout deltas. Disposed on unmount or when the api swaps.
+  // Forward layout deltas. Suppress emissions whose snapshot matches the
+  // last applied/emitted snapshot — that is the dockview-internal echo
+  // produced by our own fromJSON call above.
   React.useEffect(() => {
     if (!api) return;
     const disposable = api.onDidLayoutChange(() => {
-      onLayoutChangeRef.current?.(api.toJSON());
+      const snap = api.toJSON();
+      const snapStr = JSON.stringify(snap);
+      if (snapStr === lastSyncedJsonRef.current) return;
+      lastSyncedJsonRef.current = snapStr;
+      onLayoutChangeRef.current?.(snap);
     });
     return () => disposable.dispose();
   }, [api]);

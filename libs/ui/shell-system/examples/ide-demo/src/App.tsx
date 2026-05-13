@@ -17,7 +17,6 @@ import {
   type DockTool,
   type DockPanelSpec,
   type ModeConfig,
-  type SerializedShellLayout,
 } from 'shell-system';
 
 import { FileTree } from './tools/FileTree';
@@ -27,6 +26,7 @@ import { Outline } from './tools/Outline';
 import { Editor } from './tools/Editor';
 import { Welcome } from './tools/Welcome';
 import { Pomodoro } from './tools/Pomodoro';
+import { PomodoroBusProvider, usePomodoroBus } from './PomodoroBus';
 
 const dockTools: Record<string, DockTool<any>> = {
   welcome: Welcome,
@@ -56,58 +56,31 @@ const pomodoroLayout: DockPanelSpec[] = [
   { id: 'pomodoro', toolId: 'pomodoro', title: 'Pomodoro' },
 ];
 
-interface PomodoroBus {
-  __pomodoroDispatch?: (a: { type: 'start' | 'pause' | 'reset' }) => void;
-}
-function bus(): PomodoroBus {
-  return window as unknown as PomodoroBus;
-}
-
 /**
- * Three modes shared with `<Shell>` — each defines a Shell sizes/collapsed
- * preset under `layout.shell` plus per-mode lifecycle and actions.
- *
- * - `code`     — full IDE chrome (default).
- * - `focus`    — sidebars collapsed, just the editor.
- * - `pomodoro` — sidebars collapsed; tab swaps to the Pomodoro tool.
- *                onEnter starts the timer via the shared dispatch bus.
+ * Mode definitions that don't depend on runtime state (just Shell layouts).
+ * The full `modes` map is built inside the component body so `pomodoro`'s
+ * actions and lifecycle hooks can close over the React-context bus.
  */
-const modes: Record<string, ModeConfig> = {
+const staticModeLayouts = {
   code: {
-    layout: {
-      shell: {
-        sizes: { top: 32, left: 240, right: 280, bottom: 200, footer: 22 },
-        collapsed: { top: false, left: false, right: false, bottom: false, footer: false },
-      },
+    shell: {
+      sizes: { top: 32, left: 240, right: 280, bottom: 200, footer: 22 },
+      collapsed: { top: false, left: false, right: false, bottom: false, footer: false },
     },
   },
   focus: {
-    layout: {
-      shell: {
-        sizes: { top: 32, left: 0, right: 0, bottom: 0, footer: 22 },
-        collapsed: { top: false, left: true, right: true, bottom: true, footer: false },
-      },
+    shell: {
+      sizes: { top: 32, left: 0, right: 0, bottom: 0, footer: 22 },
+      collapsed: { top: false, left: true, right: true, bottom: true, footer: false },
     },
   },
   pomodoro: {
-    layout: {
-      shell: {
-        sizes: { top: 32, left: 0, right: 0, bottom: 0, footer: 22 },
-        collapsed: { top: false, left: true, right: true, bottom: true, footer: false },
-      },
-    },
-    actions: {
-      start: () => bus().__pomodoroDispatch?.({ type: 'start' }),
-      pause: () => bus().__pomodoroDispatch?.({ type: 'pause' }),
-      reset: () => bus().__pomodoroDispatch?.({ type: 'reset' }),
-    },
-    onEnter: () => bus().__pomodoroDispatch?.({ type: 'start' }),
-    onExit: () => {
-      bus().__pomodoroDispatch?.({ type: 'pause' });
-      bus().__pomodoroDispatch?.({ type: 'reset' });
+    shell: {
+      sizes: { top: 32, left: 0, right: 0, bottom: 0, footer: 22 },
+      collapsed: { top: false, left: true, right: true, bottom: true, footer: false },
     },
   },
-};
+} as const;
 
 const PERSIST_KEY = 'ide-demo.layout';
 
@@ -142,9 +115,18 @@ function PomodoroActions() {
 }
 
 export function App() {
+  return (
+    <PomodoroBusProvider>
+      <AppInner />
+    </PomodoroBusProvider>
+  );
+}
+
+function AppInner() {
+  const bus = usePomodoroBus();
   const [storedLayout, setStoredLayout] = useLocalStorageLayout(PERSIST_KEY, {
     activeMode: 'code',
-    shell: modes.code!.layout!.shell,
+    shell: staticModeLayouts.code.shell,
   });
 
   const [activeMode, setActiveMode] = useState<string>(
@@ -156,15 +138,43 @@ export function App() {
     [activeMode],
   );
 
+  // Stable `modes` reference: depends only on the bus identity (stable for
+  // the lifetime of the provider). All mode actions read through bus.dispatch
+  // — no module-globals, no window attachments.
+  const modes = useMemo<Record<string, ModeConfig>>(() => {
+    const fire = (type: 'start' | 'pause' | 'reset') => {
+      bus.dispatch.current?.({ type });
+    };
+    return {
+      code: { layout: staticModeLayouts.code },
+      focus: { layout: staticModeLayouts.focus },
+      pomodoro: {
+        layout: staticModeLayouts.pomodoro,
+        actions: {
+          start: () => fire('start'),
+          pause: () => fire('pause'),
+          reset: () => fire('reset'),
+        },
+        onEnter: () => fire('start'),
+        onExit: () => {
+          fire('pause');
+          fire('reset');
+        },
+      },
+    };
+  }, [bus]);
+
   const handleActiveModeChange = (next: string) => {
     setActiveMode(next);
     // Apply the new mode's preset layout as the persisted starting point.
+    // Function-updater form keeps callbacks immune to stale closures when
+    // multiple updates land in the same tick.
     const preset = modes[next]?.layout ?? {};
-    setStoredLayout({
-      ...storedLayout,
+    setStoredLayout((prev) => ({
+      ...prev,
       ...preset,
       activeMode: next,
-    });
+    }));
   };
 
   const persistedSizes = storedLayout?.shell?.sizes;
@@ -172,25 +182,25 @@ export function App() {
 
   return (
     <Shell
-      defaultSizes={modes.code!.layout!.shell!.sizes}
+      defaultSizes={staticModeLayouts.code.shell.sizes}
       modes={modes}
       activeMode={activeMode}
       onActiveModeChange={handleActiveModeChange}
       sizes={persistedSizes}
       onSizesChange={(sizes) =>
-        setStoredLayout({
-          ...storedLayout,
-          shell: { ...storedLayout?.shell, sizes },
+        setStoredLayout((prev) => ({
+          ...prev,
+          shell: { ...prev?.shell, sizes },
           activeMode,
-        })
+        }))
       }
       collapsed={persistedCollapsed}
       onCollapsedChange={(collapsed) =>
-        setStoredLayout({
-          ...storedLayout,
-          shell: { ...storedLayout?.shell, collapsed },
+        setStoredLayout((prev) => ({
+          ...prev,
+          shell: { ...prev?.shell, collapsed },
           activeMode,
-        })
+        }))
       }
     >
       <Shell.Top>

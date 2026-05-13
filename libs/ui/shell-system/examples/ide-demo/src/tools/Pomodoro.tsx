@@ -1,4 +1,5 @@
 import { useEffect, useReducer, useRef } from 'react';
+import { usePomodoroBus } from '../PomodoroBus';
 import './Pomodoro.css';
 
 type PomodoroPhase = 'focus' | 'break' | 'idle';
@@ -70,29 +71,35 @@ export function Pomodoro() {
     running: false,
   });
   const lastTickRef = useRef<number>(performance.now());
+  const bus = usePomodoroBus();
 
+  // Register this instance's dispatcher into the shared bus ref. The bus
+  // is provided by <PomodoroBusProvider> in App.tsx; mode actions read
+  // through it. StrictMode-safe (set on mount, clear on unmount in
+  // declaration order). Multiple instances clobber each other by design
+  // here — this is demo-scope; a production library would use an
+  // instance-keyed registry.
   useEffect(() => {
-    const target = window as unknown as {
-      __pomodoroDispatch?: (a: Action) => void;
-    };
-    target.__pomodoroDispatch = dispatch;
+    bus.dispatch.current = dispatch;
     return () => {
-      delete target.__pomodoroDispatch;
+      if (bus.dispatch.current === dispatch) {
+        bus.dispatch.current = null;
+      }
     };
-  }, []);
+  }, [bus]);
 
   useEffect(() => {
     if (!state.running) return;
-    let raf: number;
-    const loop = (now: number) => {
+    // 500ms tick — enough granularity for 1-second display, cheap on the
+    // event loop, no rAF drain.
+    const id = window.setInterval(() => {
+      const now = performance.now();
       const delta = now - lastTickRef.current;
       lastTickRef.current = now;
       dispatch({ type: 'tick', deltaMs: delta });
-      raf = requestAnimationFrame(loop);
-    };
+    }, 500);
     lastTickRef.current = performance.now();
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
+    return () => window.clearInterval(id);
   }, [state.running]);
 
   const label =

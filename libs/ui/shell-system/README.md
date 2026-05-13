@@ -52,14 +52,16 @@ A full annotated example lives at `examples/ide-demo/` — runnable with `pnpm -
 
 ## Primitive cheat sheet
 
-| Primitive | Owns | Controlled props | Persistence id |
-|---|---|---|---|
-| `Shell` | Six-region CSS-grid scaffold; edge resizers; mode state | `sizes` / `onSizesChange`, `collapsed` / `onCollapsedChange`, `activeMode` / `onActiveModeChange` | (region keys) |
-| `Panel` | Header + body shell — no state | — | — |
-| `Toolbar` | Item + Spacer + Divider + Label — no state | — | — |
-| `Splitter` | Single resizable divider | `position` / `onPositionChange` | `id` |
-| `SplitSurface` | N-pane resizable group | `layout` / `onLayoutChange` (settle-time) | `id`, plus per-Pane `id` |
-| `DockSurface` | Tabbed/dockable area | `layout` (full dockview JSON) / `onLayoutChange` | `id` |
+| Primitive | Owns | Controlled props |
+|---|---|---|
+| `Shell` | Six-region CSS-grid scaffold; edge resizers; mode state | `sizes` / `onSizesChange`, `collapsed` / `onCollapsedChange`, `activeMode` / `onActiveModeChange` |
+| `Panel` | Header + body shell — no state | — |
+| `Toolbar` | Item + Spacer + Divider + Label — no state | — |
+| `Splitter` | Single resizable divider | `position` / `onPositionChange` |
+| `SplitSurface` | N-pane resizable group | `layout` / `onLayoutChange` (settle-time); `id` on each `SplitSurface.Pane` |
+| `DockSurface` | Tabbed/dockable area | `layout` (full dockview JSON) / `onLayoutChange` |
+
+`DockSurface` dedup is **structural** (`JSON.stringify`-based) — the standard consumer pattern `onLayoutChange={(l) => setLayout(l)}` is safe; passing fresh equivalent objects does not loop.
 
 JSDoc on every export is the authoritative API reference; `pnpm typecheck` should be your first stop when in doubt.
 
@@ -112,7 +114,9 @@ const modes: Record<string, ModeConfig> = {
 </Shell>
 ```
 
-Lifecycle is deterministic: previous mode's `onExit` fires *before* the next mode's `onEnter`, exactly once each per transition.
+Lifecycle is deterministic: previous mode's `onExit` fires *before* the next mode's `onEnter`, exactly once each per transition. StrictMode is safe — refs persist across the dev double-mount cycle so initial `onEnter` does not double-fire.
+
+`useMode()` outside a `<Shell>` returns a stable no-op shape (`activeMode: undefined`, empty `actions`) and emits a single dev-mode `console.warn`. Setting `activeMode` to an id missing from `modes` also dev-warns rather than silently producing `undefined` actions.
 
 ## Persistence
 
@@ -125,13 +129,19 @@ const [layout, setLayout] = useLocalStorageLayout('my-app.layout');
 
 <Shell
   sizes={layout?.shell?.sizes}
-  onSizesChange={(sizes) => setLayout({ ...layout, shell: { ...layout?.shell, sizes } })}
+  onSizesChange={(sizes) =>
+    setLayout((prev) => ({ ...prev, shell: { ...prev?.shell, sizes } }))
+  }
 >
   …
 </Shell>
 ```
 
-The adapter is SSR-safe (`typeof window` guard) and silently falls back when JSON is corrupted or `setItem` throws (quota errors are dev-warned, in-memory state still updates).
+Use the `(prev) => next` form when multiple updates land in the same tick (e.g. `onSizesChange` + `onActiveModeChange` together) — closure-captured `layout` references can be stale.
+
+The adapter is SSR-safe (`typeof window` guard), silently falls back when JSON is corrupted, and dev-warns on `setItem` errors (quota etc.) without breaking in-memory state. The hook re-reads from `localStorage` if the `key` arg changes between renders.
+
+`SerializedShellLayout.shell` and `activeMode` are auto-populated by Shell when controlled. The `splitters` / `splitSurfaces` / `docks` maps are **advisory** — the library does not auto-populate them, but they exist so consumers tracking multiple primitive instances can key their own state by HTML `id`.
 
 For other backends — IndexedDB, server sync, file write — wire the controlled props directly; the library doesn't care where bytes go.
 
@@ -169,10 +179,10 @@ Enforced mechanically by `tests/invariants.test.ts`:
 
 ```sh
 pnpm typecheck                          # strict TS, no emit
-pnpm test --run                         # vitest unit suite (140 tests)
+pnpm test --run                         # vitest unit suite (144 tests)
 pnpm build                              # dual ESM + CJS + .d.ts via tsup
 pnpm --filter ide-demo build            # demo Vite build
-pnpm --filter ide-demo e2e              # Playwright Chromium smoke (6 tests, ~7s)
+pnpm --filter ide-demo e2e              # Playwright Chromium smoke (6 tests)
 pnpm --filter ide-demo e2e:ui           # Playwright trace viewer
 ```
 
