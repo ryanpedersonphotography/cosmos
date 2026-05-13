@@ -16,9 +16,10 @@ import {
   Toolbar,
   SplitSurface,
   DockSurface,
+  AddToolMenu,
   useMode,
   useLocalStorageLayout,
-  type DockTool,
+  useSavedToolConfigurations,
   type DockPanelSpec,
   type ModeConfig,
 } from 'shell-system';
@@ -27,37 +28,58 @@ import { FileTree } from './tools/FileTree';
 import { Inspector } from './tools/Inspector';
 import { Console } from './tools/Console';
 import { Outline } from './tools/Outline';
-import { Editor } from './tools/Editor';
-import { Welcome } from './tools/Welcome';
-import { Pomodoro } from './tools/Pomodoro';
 import { PomodoroBusProvider, usePomodoroBus } from './PomodoroBus';
+import { demoRegistry } from './catalog';
 
-const dockTools: Record<string, DockTool<any>> = {
-  welcome: Welcome,
-  editor: Editor,
-  pomodoro: Pomodoro,
-};
+// Pre-composed registry from per-system catalogs (see catalog.tsx for the
+// composeRegistries pattern; ARCHITECTURE.md §3.1 for the rationale).
+const registry = demoRegistry;
 
 const codeLayout: DockPanelSpec[] = [
-  { id: 'welcome', toolId: 'welcome', title: 'Welcome' },
+  registry.makePanelSpec({ id: 'welcome', toolId: 'welcome' }),
   {
-    id: 'main.tsx',
-    toolId: 'editor',
-    title: 'main.tsx',
-    params: { filename: 'main.tsx' },
+    ...registry.makePanelSpec({
+      id: 'main.tsx',
+      toolId: 'editor',
+      configId: 'main',
+    }),
     position: { referencePanel: 'welcome', direction: 'within' },
   },
   {
-    id: 'App.tsx',
-    toolId: 'editor',
-    title: 'App.tsx',
-    params: { filename: 'App.tsx' },
+    ...registry.makePanelSpec({
+      id: 'App.tsx',
+      toolId: 'editor',
+      configId: 'app',
+    }),
     position: { referencePanel: 'main.tsx', direction: 'within' },
   },
 ];
 
 const pomodoroLayout: DockPanelSpec[] = [
-  { id: 'pomodoro', toolId: 'pomodoro', title: 'Pomodoro' },
+  registry.makePanelSpec({ id: 'pomodoro', toolId: 'pomodoro' }),
+];
+
+/**
+ * Brainstorm mode opens the Node Map Editor preconfigured with the
+ * "force-directed" preset and attached to the current story. In a real
+ * app, `attachment` would be threaded from the user's current selection
+ * (e.g., the open story id from a router or app store).
+ */
+const brainstormLayout: DockPanelSpec[] = [
+  {
+    ...registry.makePanelSpec({
+      id: 'brainstorm-nodemap',
+      toolId: 'node-map',
+      configId: 'force',
+    }),
+    params: {
+      // Override the catalog preset with a runtime-attached context. This
+      // is the documented "params override wins over configId" path —
+      // makePanelSpec built the baseline; we layer attachment on top.
+      ...registry.resolveParams('node-map', 'force') as object,
+      attachment: { kind: 'story', id: 'story-123' },
+    },
+  },
 ];
 
 /**
@@ -84,6 +106,12 @@ const staticModeLayouts = {
       collapsed: { top: false, left: true, right: true, bottom: true, footer: false },
     },
   },
+  brainstorm: {
+    shell: {
+      sizes: { top: 32, left: 0, right: 280, bottom: 0, footer: 22 },
+      collapsed: { top: false, left: true, right: false, bottom: true, footer: false },
+    },
+  },
 } as const;
 
 const PERSIST_KEY = 'ide-demo.layout';
@@ -92,13 +120,19 @@ function ModeSwitcher() {
   const { activeMode, setActiveMode } = useMode();
   return (
     <>
-      {(['code', 'focus', 'pomodoro'] as const).map((m) => (
+      {(['code', 'focus', 'pomodoro', 'brainstorm'] as const).map((m) => (
         <Toolbar.Item
           key={m}
           active={activeMode === m}
           onClick={() => setActiveMode(m)}
         >
-          {m === 'code' ? 'Code' : m === 'focus' ? 'Focus' : 'Pomodoro'}
+          {m === 'code'
+            ? 'Code'
+            : m === 'focus'
+              ? 'Focus'
+              : m === 'pomodoro'
+                ? 'Pomodoro'
+                : '✦ Brainstorm'}
         </Toolbar.Item>
       ))}
     </>
@@ -153,10 +187,18 @@ function AppInner() {
     root.classList.toggle('shell-light', colorMode === 'light');
   }, [theme, style, colorMode]);
 
-  const dockLayout = useMemo(
-    () => (activeMode === 'pomodoro' ? pomodoroLayout : codeLayout),
-    [activeMode],
-  );
+  const dockLayout = useMemo(() => {
+    if (activeMode === 'pomodoro') return pomodoroLayout;
+    if (activeMode === 'brainstorm') return brainstormLayout;
+    return codeLayout;
+  }, [activeMode]);
+
+  // Saved configurations seam — surfaces alongside the catalog's built-ins
+  // in the AddToolMenu. Persists under localStorage by default.
+  const savedConfigs = useSavedToolConfigurations();
+
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [extraPanels, setExtraPanels] = useState<DockPanelSpec[]>([]);
 
   // Stable `modes` reference: depends only on the bus identity (stable for
   // the lifetime of the provider). All mode actions read through bus.dispatch
@@ -180,6 +222,9 @@ function AppInner() {
           fire('pause');
           fire('reset');
         },
+      },
+      brainstorm: {
+        layout: staticModeLayouts.brainstorm,
       },
     };
   }, [bus]);
@@ -229,6 +274,14 @@ function AppInner() {
           <Toolbar.Divider />
           <ModeSwitcher />
           <PomodoroActions />
+          <Toolbar.Divider />
+          <Toolbar.Item
+            active={pickerOpen}
+            onClick={() => setPickerOpen((v) => !v)}
+            aria-label="Add tool"
+          >
+            + Add
+          </Toolbar.Item>
           <Toolbar.Spacer />
           <Toolbar.Item
             active={theme === 'ocean'}
@@ -277,14 +330,42 @@ function AppInner() {
       </Shell.Left>
 
       <Shell.Center>
-        {/* Remount DockSurface when the mode changes so the layout reflects
-            the active mode's panel set. Pomodoro mode replaces editors with
-            the Pomodoro tool; code/focus share the editor layout. */}
-        <DockSurface
-          key={dockLayout === pomodoroLayout ? 'pomodoro' : 'code'}
-          tools={dockTools}
-          initialLayout={dockLayout}
-        />
+        <div className="ide-center-wrap">
+          {/* Remount DockSurface when the mode changes so the layout reflects
+              the active mode's panel set. Pomodoro / brainstorm modes
+              replace editors with their own tool layouts. */}
+          <DockSurface
+            // Remount on mode change AND on extra-panel additions — the
+            // demo uses `initialLayout` (uncontrolled) so adding panels
+            // means re-mounting with the new spec list. A controlled-
+            // layout flow (api.fromJSON) would avoid the remount; see
+            // ARCHITECTURE.md §3.3.
+            key={`${activeMode}:${extraPanels.length}`}
+            tools={registry.tools}
+            initialLayout={[...dockLayout, ...extraPanels]}
+          />
+          {pickerOpen && (
+            <div className="ide-picker">
+              <AddToolMenu
+                label="Add a tool"
+                registry={registry}
+                savedConfigurations={savedConfigs.configurations}
+                expandConfigurations
+                onPick={({ toolId, configId }) => {
+                  setExtraPanels((prev) => [
+                    ...prev,
+                    registry.makePanelSpec({
+                      id: `${toolId}-${configId ?? 'default'}-${Date.now()}`,
+                      toolId,
+                      ...(configId !== undefined ? { configId } : {}),
+                    }),
+                  ]);
+                  setPickerOpen(false);
+                }}
+              />
+            </div>
+          )}
+        </div>
       </Shell.Center>
 
       <Shell.Right>

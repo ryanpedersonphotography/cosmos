@@ -81,3 +81,25 @@ export type {
   DockviewReadyEvent,
   IDockviewPanelProps,
 } from './dock-surface';
+
+export {
+  createToolRegistry,
+  composeRegistries,
+  defineTool,
+  defineConfiguration,
+  ToolHost,
+  AddToolMenu,
+  useSavedToolConfigurations,
+} from './tool-catalog';
+export type {
+  ToolConfiguration,
+  ToolDescriptor,
+  ToolCatalog,
+  ToolRegistry,
+  SavedConfigurationsStorage,
+  ToolHostProps,
+  AddToolMenuProps,
+  ToolPick,
+  UseSavedToolConfigurationsOptions,
+  UseSavedToolConfigurationsResult,
+} from './tool-catalog';

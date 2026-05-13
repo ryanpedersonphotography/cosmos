@@ -212,6 +212,60 @@ The adapter is SSR-safe (`typeof window` guard), silently falls back when JSON i
 
 For other backends — IndexedDB, server sync, file write — wire the controlled props directly; the library doesn't care where bytes go.
 
+## Tool catalog
+
+A higher-level registry of tools + named configurations that any container (`DockSurface`, `Panel.Body`, `SplitSurface.Pane`) can resolve at render time. Designed for "pick Node Map Editor with Configuration B" pickers and for composing tools contributed by multiple subsystems.
+
+```tsx
+import {
+  createToolRegistry, composeRegistries, defineTool, defineConfiguration,
+  ToolHost, AddToolMenu, useSavedToolConfigurations,
+} from 'shell-system';
+
+const brainstormCatalog = {
+  tools: [
+    defineTool<{ layout: 'tree' | 'force' }>({
+      id: 'node-map',
+      label: 'Node Map',
+      group: 'brainstorm',
+      Component: NodeMap,
+      configurations: [
+        defineConfiguration({ id: 'tree', label: 'Hierarchical', params: { layout: 'tree' } }),
+        defineConfiguration({ id: 'force', label: 'Force-directed', params: { layout: 'force' } }),
+      ],
+    }),
+  ],
+};
+
+const registry = composeRegistries(
+  createToolRegistry(editorCatalog),
+  createToolRegistry(brainstormCatalog),
+);
+
+// In a Panel.Body, render any (toolId, configId) pair:
+<Panel.Body><ToolHost registry={registry} toolId="node-map" configId="force" /></Panel.Body>
+
+// In a DockSurface, materialize a panel spec from a configuration:
+<DockSurface tools={registry.tools} initialLayout={[
+  registry.makePanelSpec({ id: 'main', toolId: 'node-map', configId: 'force' }),
+]} />
+
+// A picker UI for tools + their built-in + user-saved configurations:
+const saved = useSavedToolConfigurations();
+<AddToolMenu
+  registry={registry}
+  savedConfigurations={saved.configurations}
+  expandConfigurations
+  onPick={({ toolId, configId }) => /* add a panel */}
+/>
+```
+
+Configurations are tagged `source: 'builtin' | 'saved'`. The library has no opinion about storage — `useSavedToolConfigurations` accepts a `SavedConfigurationsStorage` adapter (default: localStorage; consumers swap to IndexedDB or a REST API).
+
+`composeRegistries` merges multiple registries; later entries override earlier ones with a dev-warn on collisions. This is how a host app assembles a catalog from per-system contributions.
+
+For the full integration map (NX / Turbo / Next.js / Nest.js scenarios, multi-tool composition, extension cheat-sheet), see [ARCHITECTURE.md](./ARCHITECTURE.md).
+
 ## DockSurface tool contract
 
 A *tool* is any function component matching `DockTool<TParams>`:

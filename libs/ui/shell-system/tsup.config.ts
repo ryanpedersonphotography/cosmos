@@ -23,6 +23,7 @@ const PRIMITIVE_CSS: string[] = [
   'src/shell/shell.css',
   'src/split-surface/split-surface.css',
   'src/dock-surface/dock-surface.css',
+  'src/tool-catalog/add-tool-menu.css',
 ];
 
 export default defineConfig({
