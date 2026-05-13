@@ -4,9 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "pnpm --filter shell-system build",
     "dev": "vite",
+    "prebuild": "pnpm --filter shell-system build",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "pretypecheck": "pnpm --filter shell-system build",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

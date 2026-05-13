@@ -27,9 +27,9 @@ import { Welcome } from './tools/Welcome';
  * with ZERO shell-system imports — the host (App.tsx) decides whether the
  * tool renders inside a Panel, a SplitSurface.Pane, or a DockSurface tab.
  */
-const dockTools: Record<string, DockTool<unknown>> = {
-  welcome: Welcome as DockTool<unknown>,
-  editor: Editor as DockTool<unknown>,
+const dockTools: Record<string, DockTool<any>> = {
+  welcome: Welcome,
+  editor: Editor,
 };
 
 const initialDockLayout: DockPanelSpec[] = [
