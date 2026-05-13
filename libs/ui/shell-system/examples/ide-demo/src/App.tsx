@@ -4,6 +4,7 @@ import 'shell-system/dockview-theme.css';
 import 'dockview-react/dist/styles/dockview.css';
 import './App.css';
 
+import { useMemo, useState } from 'react';
 import {
   Shell,
   Panel,
@@ -11,8 +12,12 @@ import {
   Toolbar,
   SplitSurface,
   DockSurface,
+  useMode,
+  useLocalStorageLayout,
   type DockTool,
   type DockPanelSpec,
+  type ModeConfig,
+  type SerializedShellLayout,
 } from 'shell-system';
 
 import { FileTree } from './tools/FileTree';
@@ -21,18 +26,15 @@ import { Console } from './tools/Console';
 import { Outline } from './tools/Outline';
 import { Editor } from './tools/Editor';
 import { Welcome } from './tools/Welcome';
+import { Pomodoro } from './tools/Pomodoro';
 
-/**
- * Tool registry for the center DockSurface. Each tool is a leaf component
- * with ZERO shell-system imports — the host (App.tsx) decides whether the
- * tool renders inside a Panel, a SplitSurface.Pane, or a DockSurface tab.
- */
 const dockTools: Record<string, DockTool<any>> = {
   welcome: Welcome,
   editor: Editor,
+  pomodoro: Pomodoro,
 };
 
-const initialDockLayout: DockPanelSpec[] = [
+const codeLayout: DockPanelSpec[] = [
   { id: 'welcome', toolId: 'welcome', title: 'Welcome' },
   {
     id: 'main.tsx',
@@ -50,20 +52,153 @@ const initialDockLayout: DockPanelSpec[] = [
   },
 ];
 
+const pomodoroLayout: DockPanelSpec[] = [
+  { id: 'pomodoro', toolId: 'pomodoro', title: 'Pomodoro' },
+];
+
+interface PomodoroBus {
+  __pomodoroDispatch?: (a: { type: 'start' | 'pause' | 'reset' }) => void;
+}
+function bus(): PomodoroBus {
+  return window as unknown as PomodoroBus;
+}
+
+/**
+ * Three modes shared with `<Shell>` — each defines a Shell sizes/collapsed
+ * preset under `layout.shell` plus per-mode lifecycle and actions.
+ *
+ * - `code`     — full IDE chrome (default).
+ * - `focus`    — sidebars collapsed, just the editor.
+ * - `pomodoro` — sidebars collapsed; tab swaps to the Pomodoro tool.
+ *                onEnter starts the timer via the shared dispatch bus.
+ */
+const modes: Record<string, ModeConfig> = {
+  code: {
+    layout: {
+      shell: {
+        sizes: { top: 32, left: 240, right: 280, bottom: 200, footer: 22 },
+        collapsed: { top: false, left: false, right: false, bottom: false, footer: false },
+      },
+    },
+  },
+  focus: {
+    layout: {
+      shell: {
+        sizes: { top: 32, left: 0, right: 0, bottom: 0, footer: 22 },
+        collapsed: { top: false, left: true, right: true, bottom: true, footer: false },
+      },
+    },
+  },
+  pomodoro: {
+    layout: {
+      shell: {
+        sizes: { top: 32, left: 0, right: 0, bottom: 0, footer: 22 },
+        collapsed: { top: false, left: true, right: true, bottom: true, footer: false },
+      },
+    },
+    actions: {
+      start: () => bus().__pomodoroDispatch?.({ type: 'start' }),
+      pause: () => bus().__pomodoroDispatch?.({ type: 'pause' }),
+      reset: () => bus().__pomodoroDispatch?.({ type: 'reset' }),
+    },
+    onEnter: () => bus().__pomodoroDispatch?.({ type: 'start' }),
+    onExit: () => {
+      bus().__pomodoroDispatch?.({ type: 'pause' });
+      bus().__pomodoroDispatch?.({ type: 'reset' });
+    },
+  },
+};
+
+const PERSIST_KEY = 'ide-demo.layout';
+
+function ModeSwitcher() {
+  const { activeMode, setActiveMode } = useMode();
+  return (
+    <>
+      {(['code', 'focus', 'pomodoro'] as const).map((m) => (
+        <Toolbar.Item
+          key={m}
+          active={activeMode === m}
+          onClick={() => setActiveMode(m)}
+        >
+          {m === 'code' ? 'Code' : m === 'focus' ? 'Focus' : 'Pomodoro'}
+        </Toolbar.Item>
+      ))}
+    </>
+  );
+}
+
+function PomodoroActions() {
+  const { activeMode, actions } = useMode();
+  if (activeMode !== 'pomodoro') return null;
+  return (
+    <>
+      <Toolbar.Divider />
+      <Toolbar.Item onClick={() => actions.start?.()}>▶ Start</Toolbar.Item>
+      <Toolbar.Item onClick={() => actions.pause?.()}>⏸ Pause</Toolbar.Item>
+      <Toolbar.Item onClick={() => actions.reset?.()}>↺ Reset</Toolbar.Item>
+    </>
+  );
+}
+
 export function App() {
+  const [storedLayout, setStoredLayout] = useLocalStorageLayout(PERSIST_KEY, {
+    activeMode: 'code',
+    shell: modes.code!.layout!.shell,
+  });
+
+  const [activeMode, setActiveMode] = useState<string>(
+    storedLayout?.activeMode ?? 'code',
+  );
+
+  const dockLayout = useMemo(
+    () => (activeMode === 'pomodoro' ? pomodoroLayout : codeLayout),
+    [activeMode],
+  );
+
+  const handleActiveModeChange = (next: string) => {
+    setActiveMode(next);
+    // Apply the new mode's preset layout as the persisted starting point.
+    const preset = modes[next]?.layout ?? {};
+    setStoredLayout({
+      ...storedLayout,
+      ...preset,
+      activeMode: next,
+    });
+  };
+
+  const persistedSizes = storedLayout?.shell?.sizes;
+  const persistedCollapsed = storedLayout?.shell?.collapsed;
+
   return (
     <Shell
-      defaultSizes={{ top: 32, left: 240, right: 280, bottom: 200, footer: 22 }}
+      defaultSizes={modes.code!.layout!.shell!.sizes}
+      modes={modes}
+      activeMode={activeMode}
+      onActiveModeChange={handleActiveModeChange}
+      sizes={persistedSizes}
+      onSizesChange={(sizes) =>
+        setStoredLayout({
+          ...storedLayout,
+          shell: { ...storedLayout?.shell, sizes },
+          activeMode,
+        })
+      }
+      collapsed={persistedCollapsed}
+      onCollapsedChange={(collapsed) =>
+        setStoredLayout({
+          ...storedLayout,
+          shell: { ...storedLayout?.shell, collapsed },
+          activeMode,
+        })
+      }
     >
       <Shell.Top>
         <Toolbar>
           <Toolbar.Label>shell-system</Toolbar.Label>
           <Toolbar.Divider />
-          <Toolbar.Item>File</Toolbar.Item>
-          <Toolbar.Item>Edit</Toolbar.Item>
-          <Toolbar.Item>View</Toolbar.Item>
-          <Toolbar.Item>Run</Toolbar.Item>
-          <Toolbar.Item>Help</Toolbar.Item>
+          <ModeSwitcher />
+          <PomodoroActions />
           <Toolbar.Spacer />
           <Toolbar.Item iconOnly aria-label="Search">
             ⌕
@@ -93,7 +228,14 @@ export function App() {
       </Shell.Left>
 
       <Shell.Center>
-        <DockSurface tools={dockTools} initialLayout={initialDockLayout} />
+        {/* Remount DockSurface when the mode changes so the layout reflects
+            the active mode's panel set. Pomodoro mode replaces editors with
+            the Pomodoro tool; code/focus share the editor layout. */}
+        <DockSurface
+          key={dockLayout === pomodoroLayout ? 'pomodoro' : 'code'}
+          tools={dockTools}
+          initialLayout={dockLayout}
+        />
       </Shell.Center>
 
       <Shell.Right>
@@ -141,7 +283,7 @@ export function App() {
       <Shell.Footer>
         <div className="ide-statusbar" role="status" aria-label="Status">
           <span className="ide-statusbar-item ide-statusbar-item--ok">● Ready</span>
-          <span className="ide-statusbar-item">main</span>
+          <span className="ide-statusbar-item">mode: {activeMode}</span>
           <span className="ide-statusbar-item">⚑ 0 issues</span>
           <span className="ide-statusbar-spacer" />
           <span className="ide-statusbar-item">Ln 12, Col 4</span>
