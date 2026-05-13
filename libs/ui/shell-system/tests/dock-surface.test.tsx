@@ -1,0 +1,87 @@
+import { describe, it, expect, vi } from 'vitest';
+import { render, waitFor } from '@testing-library/react';
+import { DockSurface, type DockTool, type DockviewApi } from '@/dock-surface';
+
+const FileTree: DockTool<{ rootPath: string }> = ({ params }) => (
+  <div data-testid="file-tree">tree:{params.rootPath}</div>
+);
+
+const Inspector: DockTool<{ selectionId: string }> = ({ params }) => (
+  <div data-testid="inspector">insp:{params.selectionId}</div>
+);
+
+const tools = { 'file-tree': FileTree, inspector: Inspector };
+
+describe('DockSurface', () => {
+  it('renders a wrapper div with shell-dock-surface + shell-dockview-theme classes', () => {
+    const { container } = render(<DockSurface tools={tools} />);
+    const wrapper = container.querySelector('.shell-dock-surface');
+    expect(wrapper).not.toBeNull();
+    expect(wrapper).toHaveClass('shell-dockview-theme');
+  });
+
+  it('passes through additional className without dropping shell classes', () => {
+    const { container } = render(
+      <DockSurface tools={tools} className="my-extra-class" />,
+    );
+    const wrapper = container.querySelector('.shell-dock-surface');
+    expect(wrapper).toHaveClass('shell-dock-surface');
+    expect(wrapper).toHaveClass('shell-dockview-theme');
+    expect(wrapper).toHaveClass('my-extra-class');
+  });
+
+  it('invokes onReady with the DockviewApi once mounted', async () => {
+    const onReady = vi.fn<(api: DockviewApi) => void>();
+    render(<DockSurface tools={tools} onReady={onReady} />);
+    await waitFor(() => {
+      expect(onReady).toHaveBeenCalledTimes(1);
+    });
+    const api = onReady.mock.calls[0]?.[0];
+    expect(api).toBeDefined();
+    expect(typeof api?.addPanel).toBe('function');
+  });
+
+  it('applies the initialLayout via api.addPanel after the API is ready', async () => {
+    const onReady = vi.fn();
+    render(
+      <DockSurface
+        tools={tools}
+        onReady={onReady}
+        initialLayout={[
+          {
+            id: 'tree',
+            toolId: 'file-tree',
+            title: 'Files',
+            params: { rootPath: '/' },
+          },
+          {
+            id: 'insp',
+            toolId: 'inspector',
+            title: 'Inspector',
+            params: { selectionId: 'root' },
+            position: { referencePanel: 'tree', direction: 'right' },
+          },
+        ]}
+      />,
+    );
+    await waitFor(() => expect(onReady).toHaveBeenCalledTimes(1));
+    const api = onReady.mock.calls[0][0] as DockviewApi;
+    // Each spec corresponds to a panel in the API after onReady fires.
+    expect(api.getPanel('tree')).toBeDefined();
+    expect(api.getPanel('insp')).toBeDefined();
+  });
+
+  it('forwards arbitrary div attributes to the wrapper', () => {
+    const { container } = render(
+      <DockSurface tools={tools} data-testid="dock" aria-label="Workspace" />,
+    );
+    const wrapper = container.querySelector('[data-testid="dock"]');
+    expect(wrapper).not.toBeNull();
+    expect(wrapper).toHaveAttribute('aria-label', 'Workspace');
+  });
+
+  it('renders without a tools entry gracefully (empty registry)', () => {
+    const { container } = render(<DockSurface tools={{}} />);
+    expect(container.querySelector('.shell-dock-surface')).not.toBeNull();
+  });
+});
