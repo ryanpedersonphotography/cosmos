@@ -41,17 +41,42 @@ export interface UseSplitterResult {
   setPosition: React.Dispatch<React.SetStateAction<number>>;
 }
 
+// Axis-aware "handled key" sets. When a splitter handle is focused, these keys
+// belong to the splitter and the browser must NOT also act on them (e.g. scroll
+// the nearest scrollable ancestor). Non-handled keys (Tab, Escape, axis-
+// orthogonal arrows) propagate normally.
+const HANDLED_KEYS_X: ReadonlySet<string> = new Set([
+  'ArrowLeft',
+  'Left',
+  'ArrowRight',
+  'Right',
+  'Home',
+  'End',
+  'Enter',
+]);
+const HANDLED_KEYS_Y: ReadonlySet<string> = new Set([
+  'ArrowUp',
+  'Up',
+  'ArrowDown',
+  'Down',
+  'Home',
+  'End',
+  'Enter',
+]);
+
 /**
  * useSplitter — headless resizable-divider hook. Wraps
- * `react-resizable-layout`'s `useResizable` with renamed types and adds
- * Home/End keyboard support (jump to `min` / `max`) on top of the
- * arrows-and-Enter handling provided by the underlying library.
+ * `react-resizable-layout`'s `useResizable` with renamed types, adds
+ * Home/End keyboard support (jump to `min` / `max`), and calls
+ * `event.preventDefault()` on every splitter-handled key (including when
+ * the splitter is disabled) so a focused handle never doubles as a page-
+ * scroll trigger.
  *
  * Keyboard map (when the handle has focus):
- * - Arrow keys: move by `step` (default 10px)
+ * - Arrow keys (axis-correct): move by `step` (default 10px)
  * - Shift + Arrow: move by `shiftStep` (default 50px)
  * - Home: jump to `min`
- * - End: jump to `max` (no-op if `max` is unbounded)
+ * - End: jump to `max` (no-op when `max` is unbounded)
  * - Enter, double-click: reset to `initial`
  *
  * @example
@@ -68,33 +93,43 @@ export interface UseSplitterResult {
  */
 export function useSplitter(options: UseSplitterOptions): UseSplitterResult {
   const result = useResizable(options as never);
-  const { min, max, disabled } = options;
+  const { axis, min, max, disabled } = options;
 
   const wrappedOnKeyDown = React.useCallback<
     React.KeyboardEventHandler<HTMLElement>
   >(
     (event) => {
-      // When disabled, no-op our custom Home/End handling. This matches the
-      // existing behavior of react-resizable-layout's arrow-key handling,
-      // which already respects `disabled`.
+      const handled =
+        axis === 'x' ? HANDLED_KEYS_X.has(event.key) : HANDLED_KEYS_Y.has(event.key);
+      if (!handled) {
+        return;
+      }
+
+      // Splitter-handled key. Consume it before any action so the browser
+      // does not also scroll on Arrow/Home/End/Enter, even when disabled.
+      event.preventDefault();
+
       if (disabled) {
         return;
       }
+
       if (event.key === 'Home') {
-        event.preventDefault();
         result.setPosition(min ?? 0);
         return;
       }
-      if (event.key === 'End' && max !== undefined && Number.isFinite(max)) {
-        event.preventDefault();
-        result.setPosition(max);
+      if (event.key === 'End') {
+        if (max !== undefined && Number.isFinite(max)) {
+          result.setPosition(max);
+        }
         return;
       }
+
+      // Arrow keys + Enter: delegate to react-resizable-layout's handler.
       result.separatorProps.onKeyDown?.(
         event as unknown as React.KeyboardEvent<HTMLHRElement>,
       );
     },
-    [result, min, max, disabled],
+    [axis, disabled, result, min, max],
   );
 
   const separatorProps: React.ComponentPropsWithoutRef<'hr'> = {

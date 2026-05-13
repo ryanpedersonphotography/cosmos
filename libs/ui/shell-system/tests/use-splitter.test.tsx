@@ -164,6 +164,58 @@ describe('useSplitter — Enter resets to initial', () => {
   });
 });
 
+describe('useSplitter — keyboard event consumption (preventDefault)', () => {
+  // fireEvent.keyDown returns dispatchEvent's boolean: false when
+  // event.defaultPrevented is true. We use that as the assertion surface.
+
+  it('preventDefaults axis-x handled keys: ArrowLeft, ArrowRight, Home, End, Enter', () => {
+    render(<HookHarness axis="x" initial={200} min={0} max={500} />);
+    const handle = screen.getByTestId('handle');
+    for (const key of ['ArrowLeft', 'ArrowRight', 'Home', 'End', 'Enter']) {
+      expect(fireEvent.keyDown(handle, { key })).toBe(false);
+    }
+  });
+
+  it('preventDefaults axis-y handled keys: ArrowUp, ArrowDown, Home, End, Enter', () => {
+    render(<HookHarness axis="y" initial={200} min={0} max={500} />);
+    const handle = screen.getByTestId('handle');
+    for (const key of ['ArrowUp', 'ArrowDown', 'Home', 'End', 'Enter']) {
+      expect(fireEvent.keyDown(handle, { key })).toBe(false);
+    }
+  });
+
+  it('does NOT preventDefault axis-orthogonal arrows or unrelated keys', () => {
+    render(<HookHarness axis="x" initial={200} min={0} max={500} />);
+    const handle = screen.getByTestId('handle');
+    // axis-x splitter must not consume ArrowUp/ArrowDown — that's the user
+    // scrolling the page, not driving the splitter.
+    expect(fireEvent.keyDown(handle, { key: 'ArrowUp' })).toBe(true);
+    expect(fireEvent.keyDown(handle, { key: 'ArrowDown' })).toBe(true);
+    expect(fireEvent.keyDown(handle, { key: 'Tab' })).toBe(true);
+    expect(fireEvent.keyDown(handle, { key: 'Escape' })).toBe(true);
+    expect(fireEvent.keyDown(handle, { key: 'a' })).toBe(true);
+  });
+
+  it('still preventDefaults handled keys when disabled, but does not move position', () => {
+    render(<HookHarness axis="x" initial={200} min={0} max={500} disabled />);
+    const handle = screen.getByTestId('handle');
+    expect(fireEvent.keyDown(handle, { key: 'ArrowLeft' })).toBe(false);
+    expect(fireEvent.keyDown(handle, { key: 'ArrowRight' })).toBe(false);
+    expect(fireEvent.keyDown(handle, { key: 'Home' })).toBe(false);
+    expect(fireEvent.keyDown(handle, { key: 'End' })).toBe(false);
+    expect(getPos()).toBe(200);
+  });
+
+  it('preventDefaults End even when max is unbounded (still consumed, just no-op)', () => {
+    render(<HookHarness axis="x" initial={200} min={0} />);
+    const handle = screen.getByTestId('handle');
+    // End is consumed (so the browser does not scroll to bottom) but
+    // setPosition is skipped because max is unbounded.
+    expect(fireEvent.keyDown(handle, { key: 'End' })).toBe(false);
+    expect(getPos()).toBe(200);
+  });
+});
+
 describe('useSplitter — disabled keyboard handling (fix #4)', () => {
   it('Home does not change position when disabled', () => {
     render(<HookHarness axis="x" initial={240} min={120} max={480} disabled />);
