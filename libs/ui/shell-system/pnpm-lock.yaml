@@ -73,6 +73,9 @@ importers:
         specifier: workspace:*
         version: link:../..
     devDependencies:
+      '@playwright/test':
+        specifier: ^1.60.0
+        version: 1.60.0
       '@types/react':
         specifier: ^19.0.0
         version: 19.2.14
@@ -138,6 +141,9 @@ importers:
         specifier: workspace:*
         version: link:../..
     devDependencies:
+      '@playwright/test':
+        specifier: ^1.60.0
+        version: 1.60.0
       '@types/react':
         specifier: ^19.0.0
         version: 19.2.14

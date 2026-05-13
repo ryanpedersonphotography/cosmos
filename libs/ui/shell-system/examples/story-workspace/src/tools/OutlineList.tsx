@@ -28,8 +28,12 @@ export function OutlineList({ params }: { params?: OutlineListParams }) {
   const beats = params?.beats ?? DEFAULT_BEATS;
   return (
     <ol className="outline-list">
-      {beats.map((b, i) => (
-        <li key={i} className="outline-row" data-status={b.status}>
+      {beats.map((b) => (
+        <li
+          key={`${b.act}:${b.label}`}
+          className="outline-row"
+          data-status={b.status}
+        >
           <span className="outline-act">Act {b.act}</span>
           <span className="outline-label">{b.label}</span>
           <span className="outline-status">{b.status}</span>

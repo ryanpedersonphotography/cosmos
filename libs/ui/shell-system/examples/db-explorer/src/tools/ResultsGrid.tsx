@@ -37,17 +37,26 @@ export function ResultsGrid({ params }: { params?: ResultsGridParams }) {
             </tr>
           </thead>
           <tbody>
-            {rows.map((row, i) => (
-              <tr key={i}>
-                {columns.map((c) => (
-                  <td key={c}>
-                    {row[c] === null
-                      ? <span className="results-null">NULL</span>
-                      : String(row[c])}
-                  </td>
-                ))}
-              </tr>
-            ))}
+            {rows.map((row, i) => {
+              // Use the first non-null column value as a stable row key
+              // when present; fall back to index for query results that
+              // don't project a primary key.
+              const firstCol = columns[0];
+              const v = firstCol ? row[firstCol] : null;
+              const rowKey =
+                v !== null && v !== undefined ? `${firstCol}:${String(v)}:${i}` : `idx:${i}`;
+              return (
+                <tr key={rowKey}>
+                  {columns.map((c) => (
+                    <td key={c}>
+                      {row[c] === null
+                        ? <span className="results-null">NULL</span>
+                        : String(row[c])}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

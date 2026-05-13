@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import './QueryEditor.css';
 import { runQuery, type Row } from '../mock-db';
 
@@ -20,6 +20,16 @@ export function QueryEditor({ params }: { params?: QueryEditorParams }) {
   const initial = params?.query ?? SAMPLES.default ?? '';
   const [sql, setSql] = useState(initial);
 
+  // Capture mount-time values in a ref so the auto-run effect can fire
+  // exactly once without lying to the linter via eslint-disable. The
+  // `params` reference can change on every parent render — but the
+  // user-intent at mount is "run once if autoRun was true at mount".
+  const mountInfo = useRef({
+    autoRun: params?.autoRun ?? false,
+    query: initial,
+    onResult: params?.onResult,
+  });
+
   useEffect(() => {
     if (params?.query !== undefined) setSql(params.query);
   }, [params?.query]);
@@ -27,8 +37,10 @@ export function QueryEditor({ params }: { params?: QueryEditorParams }) {
   const run = () => params?.onResult?.({ ...runQuery(sql), sql });
 
   useEffect(() => {
-    if (params?.autoRun) run();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const { autoRun, query, onResult } = mountInfo.current;
+    if (autoRun && onResult) {
+      onResult({ ...runQuery(query), sql: query });
+    }
   }, []);
 
   return (

@@ -45,17 +45,27 @@ export function TableViewer({ params }: { params?: TableViewerParams }) {
             </tr>
           </thead>
           <tbody>
-            {rows.map((row, i) => (
-              <tr key={i}>
-                {table.columns.map((c: ColumnDef) => (
-                  <td key={c.name}>
-                    {row[c.name] === null
-                      ? <span className="tbl-view-null">NULL</span>
-                      : String(row[c.name])}
-                  </td>
-                ))}
-              </tr>
-            ))}
+            {rows.map((row, i) => {
+              // Prefer the primary-key column's value as a stable row key
+              // so React reconciliation survives row insertion / sorting.
+              // Fall back to index when no PK exists in the projection.
+              const pkCol = table.columns.find((c) => c.primary);
+              const rowKey =
+                pkCol && row[pkCol.name] != null
+                  ? `${pkCol.name}:${String(row[pkCol.name])}`
+                  : `idx:${i}`;
+              return (
+                <tr key={rowKey}>
+                  {table.columns.map((c: ColumnDef) => (
+                    <td key={c.name}>
+                      {row[c.name] === null
+                        ? <span className="tbl-view-null">NULL</span>
+                        : String(row[c.name])}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
