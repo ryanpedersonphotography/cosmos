@@ -4,6 +4,7 @@ import {
   Panel,
   Separator,
   type GroupProps,
+  type Layout,
   type PanelProps,
 } from 'react-resizable-panels';
 import { cx } from '../internal/cx';
@@ -11,13 +12,28 @@ import { cx } from '../internal/cx';
 export type SplitSurfaceOrientation = 'horizontal' | 'vertical';
 
 export interface SplitSurfaceProps
-  extends Omit<GroupProps, 'children' | 'orientation'> {
+  extends Omit<GroupProps, 'children' | 'orientation' | 'onLayoutChange'> {
   /** Resize axis. `'horizontal'` arranges panes left-to-right; `'vertical'`
    *  arranges them top-to-bottom. */
   orientation: SplitSurfaceOrientation;
   /** `<SplitSurface.Pane>` children. Separators are auto-injected between
    *  consecutive panes. */
   children?: React.ReactNode;
+  /**
+   * Controlled-seed initial layout. When provided, supplies the
+   * underlying `Group`'s `defaultLayout` — same shape as a saved snapshot.
+   * For mid-life updates (e.g. switching modes), give the SplitSurface a
+   * `key` keyed to the source-of-truth so React remounts with the new layout.
+   * Use `useGroupRef()` + `groupRef.current?.setLayout()` for live imperative
+   * control without remounting.
+   */
+  layout?: Layout;
+  /**
+   * Fires on layout settle. Alias for `react-resizable-panels`'
+   * `onLayoutChanged` — the verb form matches the rest of the library's
+   * controlled-prop callbacks (`onPositionChange`, `onSizesChange`, etc.).
+   */
+  onLayoutChange?: (layout: Layout) => void;
 }
 
 export interface SplitSurfacePaneProps extends Omit<PanelProps, 'children' | 'id'> {
@@ -124,6 +140,10 @@ function SplitSurfaceRoot({
   orientation,
   className,
   children,
+  layout,
+  onLayoutChange,
+  onLayoutChanged,
+  defaultLayout,
   ...groupProps
 }: SplitSurfaceProps) {
   const paneElements: React.ReactElement[] = [];
@@ -142,11 +162,24 @@ function SplitSurfaceRoot({
     interleaved.push(pane);
   });
 
+  // `layout` (our controlled-seed alias) wins over `defaultLayout` if both
+  // are provided. Settle-time changes flow through both onLayoutChange (our
+  // alias) and onLayoutChanged (passthrough) so consumers can use either.
+  const handleLayoutChanged = React.useCallback(
+    (next: Layout) => {
+      onLayoutChange?.(next);
+      onLayoutChanged?.(next);
+    },
+    [onLayoutChange, onLayoutChanged],
+  );
+
   return (
     <Group
       orientation={orientation}
       className={cx('shell-split-surface', className)}
       data-orientation={orientation}
+      defaultLayout={layout ?? defaultLayout}
+      onLayoutChanged={handleLayoutChanged}
       {...groupProps}
     >
       {interleaved}

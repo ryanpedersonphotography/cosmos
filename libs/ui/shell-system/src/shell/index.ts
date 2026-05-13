@@ -7,3 +7,5 @@ export type {
   ShellResizableRegion,
   UseShellResult,
 } from './shell';
+export { useMode } from './use-mode';
+export type { UseModeResult } from './use-mode';

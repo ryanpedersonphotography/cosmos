@@ -1,6 +1,8 @@
 import * as React from 'react';
 import { cx } from '../internal/cx';
 import { useSplitter, type SplitterAxis } from '../internal/use-splitter';
+import type { ModeConfig } from '../types/layout';
+import { ShellModeContext, type UseModeResult } from './use-mode';
 
 export type ShellRegion = 'top' | 'left' | 'right' | 'bottom' | 'footer';
 export type ShellResizableRegion = 'top' | 'left' | 'right' | 'bottom';
@@ -83,6 +85,40 @@ export interface ShellProps extends React.HTMLAttributes<HTMLDivElement> {
   defaultSizes?: Partial<ShellSizes>;
   /** Initial collapsed state per region. */
   defaultCollapsed?: Partial<ShellCollapsed>;
+  /**
+   * Controlled pixel sizes. When a region's key is present, that edge is
+   * controlled — internal state is overridden and `onSizesChange` is the
+   * only path the consumer learns about new values. Mix freely with
+   * `defaultSizes` for partially-controlled setups (e.g. control only `left`).
+   */
+  sizes?: Partial<ShellSizes>;
+  /**
+   * Fires on every committed size change for any controlled or uncontrolled
+   * edge. Receives the full `ShellSizes` snapshot — wire to persistence.
+   */
+  onSizesChange?: (sizes: ShellSizes) => void;
+  /**
+   * Controlled collapsed flags. When a region's key is present, that
+   * region's collapse state is controlled — internal toggle is overridden
+   * and `onCollapsedChange` is the only path the consumer learns about it.
+   */
+  collapsed?: Partial<ShellCollapsed>;
+  /** Fires on collapsed-state changes with the full snapshot. */
+  onCollapsedChange?: (collapsed: ShellCollapsed) => void;
+  /**
+   * Named-layout / focus-mode registry. Each mode supplies an optional
+   * `layout` (consumer applies it via the controlled `sizes`/`collapsed`
+   * props), an optional `actions` map (named callables surfaced via
+   * `useMode().actions`), and optional `onEnter`/`onExit` lifecycle hooks
+   * fired automatically on `activeMode` change.
+   */
+  modes?: Record<string, ModeConfig>;
+  /** Controlled active mode id. Pair with `onActiveModeChange`. */
+  activeMode?: string;
+  /** Uncontrolled initial active mode id. */
+  defaultActiveMode?: string;
+  /** Fires when the active mode changes. */
+  onActiveModeChange?: (modeId: string) => void;
   /** Min size for the left region's drag range. */
   minLeft?: number;
   /** Max size for the left region's drag range. */
@@ -132,6 +168,14 @@ function setRef<T>(ref: React.Ref<T> | undefined, value: T | null): void {
 function ShellRoot({
   defaultSizes,
   defaultCollapsed,
+  sizes: controlledSizes,
+  onSizesChange,
+  collapsed: controlledCollapsed,
+  onCollapsedChange,
+  modes,
+  activeMode: controlledActiveMode,
+  defaultActiveMode,
+  onActiveModeChange,
   minTop = 0,
   maxTop = 400,
   minLeft = 120,
@@ -164,7 +208,33 @@ function ShellRoot({
     footer: defaultCollapsed?.footer ?? DEFAULT_COLLAPSED.footer,
   };
 
-  const [collapsed, setCollapsedState] = React.useState<ShellCollapsed>(initialCollapsed);
+  const [internalCollapsed, setInternalCollapsedState] =
+    React.useState<ShellCollapsed>(initialCollapsed);
+
+  // Per-region merge: controlled key wins, internal fills the rest.
+  const collapsed: ShellCollapsed = {
+    top: controlledCollapsed?.top ?? internalCollapsed.top,
+    left: controlledCollapsed?.left ?? internalCollapsed.left,
+    right: controlledCollapsed?.right ?? internalCollapsed.right,
+    bottom: controlledCollapsed?.bottom ?? internalCollapsed.bottom,
+    footer: controlledCollapsed?.footer ?? internalCollapsed.footer,
+  };
+
+  // Latest onSizesChange in a ref so callback identity doesn't trigger re-emit.
+  const onSizesChangeRef = React.useRef(onSizesChange);
+  onSizesChangeRef.current = onSizesChange;
+  // Holds the last full sizes snapshot we know about; updated on every render
+  // so individual edge onPositionChange callbacks can emit a complete object.
+  const sizesRef = React.useRef<ShellSizes>(initialSizes);
+
+  const emitSize = React.useCallback(
+    (region: ShellResizableRegion, next: number) => {
+      const merged: ShellSizes = { ...sizesRef.current, [region]: next };
+      sizesRef.current = merged;
+      onSizesChangeRef.current?.(merged);
+    },
+    [],
+  );
 
   // Ref to the Shell root <div>. Passed as containerRef to every edge's
   // useSplitter so drag math is shell-relative, not viewport-relative.
@@ -193,6 +263,8 @@ function ShellRoot({
     initial: initialSizes.top,
     min: initialSizes.top === 0 ? 0 : minTop,
     max: maxTop,
+    position: controlledSizes?.top,
+    onPositionChange: (n) => emitSize('top', n),
   });
   const leftEdge = useSplitter({
     axis: 'x',
@@ -200,6 +272,8 @@ function ShellRoot({
     initial: initialSizes.left,
     min: initialSizes.left === 0 ? 0 : minLeft,
     max: maxLeft,
+    position: controlledSizes?.left,
+    onPositionChange: (n) => emitSize('left', n),
   });
   const rightEdge = useSplitter({
     axis: 'x',
@@ -208,6 +282,8 @@ function ShellRoot({
     min: initialSizes.right === 0 ? 0 : minRight,
     max: maxRight,
     reverse: true,
+    position: controlledSizes?.right,
+    onPositionChange: (n) => emitSize('right', n),
   });
   const bottomEdge = useSplitter({
     axis: 'y',
@@ -216,9 +292,13 @@ function ShellRoot({
     min: initialSizes.bottom === 0 ? 0 : minBottom,
     max: maxBottom,
     reverse: true,
+    position: controlledSizes?.bottom,
+    onPositionChange: (n) => emitSize('bottom', n),
   });
 
-  const footerSize = collapsed.footer ? 0 : initialSizes.footer;
+  const footerSize = collapsed.footer
+    ? 0
+    : (controlledSizes?.footer ?? initialSizes.footer);
 
   // Derived sizes — collapsed regions render at 0.
   const sizes: ShellSizes = {
@@ -228,6 +308,7 @@ function ShellRoot({
     bottom: collapsed.bottom ? 0 : bottomEdge.position,
     footer: footerSize,
   };
+  sizesRef.current = sizes;
 
   const setSize = React.useCallback(
     (region: ShellRegion, value: number) => {
@@ -252,13 +333,28 @@ function ShellRoot({
     [topEdge, leftEdge, rightEdge, bottomEdge],
   );
 
-  const setCollapsed = React.useCallback((region: ShellRegion, value: boolean) => {
-    setCollapsedState((c) => ({ ...c, [region]: value }));
-  }, []);
+  const isCollapsedControlled = controlledCollapsed !== undefined;
+  const setCollapsed = React.useCallback(
+    (region: ShellRegion, value: boolean) => {
+      if (isCollapsedControlled) {
+        onCollapsedChange?.({ ...collapsed, [region]: value });
+      } else {
+        setInternalCollapsedState((c) => ({ ...c, [region]: value }));
+      }
+    },
+    [isCollapsedControlled, onCollapsedChange, collapsed],
+  );
 
-  const toggle = React.useCallback((region: ShellRegion) => {
-    setCollapsedState((c) => ({ ...c, [region]: !c[region] }));
-  }, []);
+  const toggle = React.useCallback(
+    (region: ShellRegion) => {
+      if (isCollapsedControlled) {
+        onCollapsedChange?.({ ...collapsed, [region]: !collapsed[region] });
+      } else {
+        setInternalCollapsedState((c) => ({ ...c, [region]: !c[region] }));
+      }
+    },
+    [isCollapsedControlled, onCollapsedChange, collapsed],
+  );
 
   const ctx: InternalShellContext = React.useMemo(
     () => ({
@@ -286,7 +382,14 @@ function ShellRoot({
       sizes.right,
       sizes.bottom,
       sizes.footer,
-      collapsed,
+      // `collapsed` is now a freshly-merged object literal each render —
+      // depend on its scalar keys instead of the reference to avoid
+      // invalidating the context value on every render.
+      collapsed.top,
+      collapsed.left,
+      collapsed.right,
+      collapsed.bottom,
+      collapsed.footer,
       setSize,
       setCollapsed,
       toggle,
@@ -301,19 +404,82 @@ function ShellRoot({
     ],
   );
 
+  // ────────────────────────────── Modes ──────────────────────────────────
+  const isActiveModeControlled = controlledActiveMode !== undefined;
+  const [internalActiveMode, setInternalActiveMode] = React.useState<
+    string | undefined
+  >(defaultActiveMode);
+  const activeMode = isActiveModeControlled ? controlledActiveMode : internalActiveMode;
+
+  const onActiveModeChangeRef = React.useRef(onActiveModeChange);
+  onActiveModeChangeRef.current = onActiveModeChange;
+  const modesRef = React.useRef(modes);
+  modesRef.current = modes;
+  const prevActiveModeRef = React.useRef<string | undefined>(activeMode);
+
+  // Fire lifecycle hooks when the active mode changes. The previous mode's
+  // onExit fires BEFORE the next mode's onEnter, exactly once each per
+  // transition. On initial mount (prevActiveModeRef === activeMode), only
+  // the initial mode's onEnter fires (no prior exit).
+  React.useEffect(() => {
+    const prev = prevActiveModeRef.current;
+    if (prev === activeMode) return;
+    prevActiveModeRef.current = activeMode;
+    const currentModes = modesRef.current;
+    if (prev !== undefined && currentModes?.[prev]?.onExit) {
+      currentModes[prev]!.onExit!();
+    }
+    if (activeMode !== undefined && currentModes?.[activeMode]?.onEnter) {
+      currentModes[activeMode]!.onEnter!();
+    }
+  }, [activeMode]);
+
+  // Fire the INITIAL mode's onEnter on mount, after prevActiveModeRef has
+  // been seeded above. This effect runs once.
+  React.useEffect(() => {
+    const initial = prevActiveModeRef.current;
+    if (initial === undefined) return;
+    modesRef.current?.[initial]?.onEnter?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const setActiveMode = React.useCallback(
+    (modeId: string) => {
+      if (isActiveModeControlled) {
+        onActiveModeChangeRef.current?.(modeId);
+      } else {
+        setInternalActiveMode(modeId);
+        onActiveModeChangeRef.current?.(modeId);
+      }
+    },
+    [isActiveModeControlled],
+  );
+
+  const modeCtx: UseModeResult = React.useMemo(() => {
+    const mode = activeMode !== undefined ? modes?.[activeMode] : undefined;
+    return {
+      activeMode,
+      setActiveMode,
+      actions: mode?.actions ?? {},
+      mode,
+    };
+  }, [activeMode, modes, setActiveMode]);
+
   const gridTemplateColumns = `${sizes.left}px 1fr ${sizes.right}px`;
   const gridTemplateRows = `${sizes.top}px 1fr ${sizes.bottom}px ${sizes.footer}px`;
 
   return (
     <ShellContext.Provider value={ctx}>
-      <div
-        ref={callbackRef}
-        className={cx('shell', className)}
-        style={{ gridTemplateColumns, gridTemplateRows, ...style }}
-        {...props}
-      >
-        {children}
-      </div>
+      <ShellModeContext.Provider value={modeCtx}>
+        <div
+          ref={callbackRef}
+          className={cx('shell', className)}
+          style={{ gridTemplateColumns, gridTemplateRows, ...style }}
+          {...props}
+        >
+          {children}
+        </div>
+      </ShellModeContext.Provider>
     </ShellContext.Provider>
   );
 }
