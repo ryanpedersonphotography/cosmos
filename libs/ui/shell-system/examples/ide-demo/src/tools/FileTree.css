@@ -1,0 +1,61 @@
+.ft {
+  display: flex;
+  flex-direction: column;
+  padding: var(--shell-pad-xs) 0;
+  font-size: var(--shell-text-sm);
+  color: var(--shell-fg-muted);
+}
+
+.ft-row {
+  display: flex;
+  align-items: center;
+  gap: var(--shell-pad-xs);
+  width: 100%;
+  height: 22px;
+  padding-right: var(--shell-pad-sm);
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--shell-dur-fast) var(--shell-ease);
+}
+
+.ft-row:hover {
+  background: var(--shell-bg-3);
+  color: var(--shell-fg);
+}
+
+.ft-row[data-selected='true'] {
+  background: var(--shell-accent-soft);
+  color: var(--shell-fg);
+}
+
+.ft-row:focus-visible {
+  outline: 1px solid var(--shell-accent);
+  outline-offset: -1px;
+}
+
+.ft-chev {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 10px;
+  color: var(--shell-fg-dim);
+  font-size: 9px;
+}
+
+.ft-icon {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--shell-text-sm);
+  opacity: 0.9;
+}
+
+.ft-name {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

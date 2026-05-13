@@ -1,0 +1,73 @@
+.cn {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  font-family: var(--shell-font-mono);
+  font-size: var(--shell-text-sm);
+}
+
+.cn-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--shell-pad-sm) var(--shell-pad-md);
+  background: var(--shell-bg-1);
+}
+
+.cn-line {
+  white-space: pre-wrap;
+  line-height: 1.55;
+  color: var(--shell-fg-muted);
+}
+
+.cn-line[data-kind='info'] {
+  color: var(--shell-fg-muted);
+}
+
+.cn-line[data-kind='warn'] {
+  color: var(--shell-status-warn);
+}
+
+.cn-line[data-kind='error'] {
+  color: var(--shell-status-err);
+}
+
+.cn-line[data-kind='log'] {
+  color: var(--shell-fg);
+}
+
+.cn-prompt {
+  display: flex;
+  align-items: center;
+  gap: var(--shell-pad-xs);
+  padding: 0 var(--shell-pad-md);
+  height: 28px;
+  border-top: 1px solid var(--shell-border);
+  background: var(--shell-bg-2);
+}
+
+.cn-prompt-glyph {
+  color: var(--shell-accent);
+  font-weight: 600;
+}
+
+.cn-input {
+  flex: 1 1 auto;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: var(--shell-fg);
+  font: inherit;
+}
+
+.cn-input::placeholder {
+  color: var(--shell-fg-dim);
+}
+
+.cn-input:focus {
+  outline: none;
+}

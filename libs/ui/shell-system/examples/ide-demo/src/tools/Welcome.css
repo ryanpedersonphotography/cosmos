@@ -1,0 +1,105 @@
+.wel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--shell-pad-xl);
+  height: 100%;
+  min-height: 0;
+  padding: var(--shell-pad-xl) var(--shell-pad-xl);
+  background: var(--shell-bg-0);
+  color: var(--shell-fg);
+  overflow: auto;
+}
+
+.wel-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--shell-pad-sm);
+}
+
+.wel-title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--shell-fg);
+}
+
+.wel-sub {
+  margin: 0;
+  font-size: var(--shell-text-lg);
+  color: var(--shell-fg-muted);
+}
+
+.wel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--shell-pad-xl);
+}
+
+.wel-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--shell-pad-sm);
+  padding: var(--shell-pad-lg);
+  background: var(--shell-bg-1);
+  border: 1px solid var(--shell-border);
+  border-radius: var(--shell-radius-chip);
+}
+
+.wel-card-title {
+  margin: 0;
+  font-size: var(--shell-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--shell-fg-dim);
+}
+
+.wel-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.wel-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--shell-pad-md);
+  padding: 2px 0;
+}
+
+.wel-link {
+  background: transparent;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--shell-accent);
+  cursor: pointer;
+  text-align: left;
+  transition: color var(--shell-dur-fast) var(--shell-ease);
+}
+
+.wel-link:hover {
+  color: var(--shell-fg);
+}
+
+.wel-hint {
+  font-family: var(--shell-font-mono);
+  font-size: var(--shell-text-xs);
+  color: var(--shell-fg-dim);
+}
+
+.wel-foot {
+  margin-top: auto;
+  padding-top: var(--shell-pad-lg);
+  border-top: 1px solid var(--shell-border);
+}
+
+.wel-foot-item {
+  font-size: var(--shell-text-xs);
+  color: var(--shell-fg-dim);
+}

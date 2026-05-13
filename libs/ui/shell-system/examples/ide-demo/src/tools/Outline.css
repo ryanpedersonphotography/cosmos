@@ -1,0 +1,46 @@
+.ol {
+  display: flex;
+  flex-direction: column;
+  padding: var(--shell-pad-xs) 0;
+  font-size: var(--shell-text-sm);
+  font-family: var(--shell-font-mono);
+}
+
+.ol-row {
+  display: flex;
+  align-items: center;
+  gap: var(--shell-pad-sm);
+  height: 22px;
+  padding-right: var(--shell-pad-sm);
+  color: var(--shell-fg-muted);
+  transition: background var(--shell-dur-fast) var(--shell-ease);
+}
+
+.ol-row:hover {
+  background: var(--shell-bg-3);
+  color: var(--shell-fg);
+}
+
+.ol-sigil {
+  width: 14px;
+  text-align: center;
+  color: var(--shell-fg-dim);
+}
+
+.ol-row[data-kind='function'] .ol-sigil {
+  color: var(--shell-accent);
+}
+
+.ol-row[data-kind='const'] .ol-sigil {
+  color: var(--shell-status-info);
+}
+
+.ol-row[data-kind='class'] .ol-sigil {
+  color: var(--shell-status-ok);
+}
+
+.ol-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

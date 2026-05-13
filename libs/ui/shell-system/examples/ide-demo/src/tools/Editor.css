@@ -1,0 +1,36 @@
+.ed {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  background: var(--shell-bg-0);
+  color: var(--shell-fg);
+  font-family: var(--shell-font-mono);
+  font-size: var(--shell-text-md);
+  line-height: 1.55;
+}
+
+.ed-gutter {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  padding: var(--shell-pad-md) var(--shell-pad-sm);
+  background: var(--shell-bg-0);
+  color: var(--shell-fg-dim);
+  text-align: right;
+  user-select: none;
+  border-right: 1px solid var(--shell-border);
+}
+
+.ed-lineno {
+  display: block;
+  min-width: 28px;
+}
+
+.ed-code {
+  flex: 1 1 auto;
+  margin: 0;
+  padding: var(--shell-pad-md) var(--shell-pad-md);
+  overflow: auto;
+  white-space: pre;
+  font: inherit;
+}
