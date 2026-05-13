@@ -52,4 +52,24 @@ test.describe('ide-demo smoke', () => {
     const count = await separators.count();
     expect(count).toBeGreaterThanOrEqual(4);
   });
+
+  test('Light mode toggle adds .shell-light to <html>', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Toggle light mode' }).click();
+    await expect(page.locator('html.shell-light')).toHaveCount(1);
+    // Status bar reflects the active mode.
+    await expect(page.getByText('light', { exact: false })).toBeVisible();
+  });
+
+  test('Ocean theme toggle adds .shell-theme-ocean to <html>', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Toggle ocean theme' }).click();
+    await expect(page.locator('html.shell-theme-ocean')).toHaveCount(1);
+  });
+
+  test('Manhattan style toggle adds .shell-style-manhattan to <html>', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Toggle manhattan style' }).click();
+    await expect(page.locator('html.shell-style-manhattan')).toHaveCount(1);
+  });
 });

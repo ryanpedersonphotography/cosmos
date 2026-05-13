@@ -1,10 +1,14 @@
 import 'shell-system/tokens.css';
+import 'shell-system/light.css';
+import 'shell-system/themes/ocean.css';
+import 'shell-system/themes/ocean-light.css';
+import 'shell-system/styles/manhattan.css';
 import 'shell-system/styles.css';
 import 'shell-system/dockview-theme.css';
 import 'dockview-react/dist/styles/dockview.css';
 import './App.css';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Shell,
   Panel,
@@ -122,6 +126,10 @@ export function App() {
   );
 }
 
+type ColorTheme = 'default' | 'ocean';
+type VisualStyle = 'default' | 'manhattan';
+type ColorMode = 'dark' | 'light';
+
 function AppInner() {
   const bus = usePomodoroBus();
   const [storedLayout, setStoredLayout] = useLocalStorageLayout(PERSIST_KEY, {
@@ -132,6 +140,18 @@ function AppInner() {
   const [activeMode, setActiveMode] = useState<string>(
     storedLayout?.activeMode ?? 'code',
   );
+  const [theme, setTheme] = useState<ColorTheme>('default');
+  const [style, setStyle] = useState<VisualStyle>('default');
+  const [colorMode, setColorMode] = useState<ColorMode>('dark');
+
+  // Sync the three theming axes onto the html element. Classes compose:
+  //   shell-theme-ocean shell-style-manhattan shell-light
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle('shell-theme-ocean', theme === 'ocean');
+    root.classList.toggle('shell-style-manhattan', style === 'manhattan');
+    root.classList.toggle('shell-light', colorMode === 'light');
+  }, [theme, style, colorMode]);
 
   const dockLayout = useMemo(
     () => (activeMode === 'pomodoro' ? pomodoroLayout : codeLayout),
@@ -210,11 +230,30 @@ function AppInner() {
           <ModeSwitcher />
           <PomodoroActions />
           <Toolbar.Spacer />
-          <Toolbar.Item iconOnly aria-label="Search">
-            ⌕
+          <Toolbar.Item
+            active={theme === 'ocean'}
+            onClick={() => setTheme(theme === 'ocean' ? 'default' : 'ocean')}
+            aria-label="Toggle ocean theme"
+          >
+            Ocean
           </Toolbar.Item>
-          <Toolbar.Item iconOnly aria-label="Settings">
-            ⚙
+          <Toolbar.Item
+            active={style === 'manhattan'}
+            onClick={() =>
+              setStyle(style === 'manhattan' ? 'default' : 'manhattan')
+            }
+            aria-label="Toggle manhattan style"
+          >
+            Manhattan
+          </Toolbar.Item>
+          <Toolbar.Item
+            active={colorMode === 'light'}
+            onClick={() =>
+              setColorMode(colorMode === 'light' ? 'dark' : 'light')
+            }
+            aria-label="Toggle light mode"
+          >
+            {colorMode === 'light' ? '☀' : '☾'}
           </Toolbar.Item>
         </Toolbar>
       </Shell.Top>
@@ -294,6 +333,9 @@ function AppInner() {
         <div className="ide-statusbar" role="status" aria-label="Status">
           <span className="ide-statusbar-item ide-statusbar-item--ok">● Ready</span>
           <span className="ide-statusbar-item">mode: {activeMode}</span>
+          <span className="ide-statusbar-item">
+            theme: {theme} · style: {style} · {colorMode}
+          </span>
           <span className="ide-statusbar-item">⚑ 0 issues</span>
           <span className="ide-statusbar-spacer" />
           <span className="ide-statusbar-item">Ln 12, Col 4</span>
