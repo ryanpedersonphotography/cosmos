@@ -67,9 +67,32 @@
 
   /* Scrollbars, context menus, overlay */
   --dv-scrollbar-background-color: var(--shell-border-strong);
+  --dv-tabs-container-scrollbar-color: var(--shell-border-strong);
   --dv-context-menu-background-color: var(--shell-bg-2);
   --dv-context-menu-color: var(--shell-fg);
   --dv-spacing-padding: 6px;
   --dv-tab-margin: 0;
   --dv-overlay-z-index: 999;
+
+  /* Dropdowns / popouts */
+  --dv-dropdown-border-radius: var(--shell-radius-input);
+
+  /* Tab-group chips (Dockview 6.2.x accent feature) */
+  --dv-tab-group-color: var(--shell-accent);
+  --dv-tab-group-chip-border-radius: var(--shell-radius-chip);
+  --dv-tab-group-chip-font-size: var(--shell-text-xs);
+  --dv-tab-group-chip-padding: 2px 8px;
+  --dv-tab-group-line-opacity: 1; /* crisp active-group indicator */
+
+  /* Tab-group color palette — used when tabGroupAccent: 'palette' (default). */
+  /* Mapped to shell status hues where one exists; raw values for the rest. */
+  --dv-tab-group-color-grey: var(--shell-fg-dim);
+  --dv-tab-group-color-blue: var(--shell-status-info);
+  --dv-tab-group-color-red: var(--shell-status-err);
+  --dv-tab-group-color-yellow: var(--shell-status-warn);
+  --dv-tab-group-color-green: var(--shell-status-ok);
+  --dv-tab-group-color-pink: #c87da8;
+  --dv-tab-group-color-purple: #9d8ec8;
+  --dv-tab-group-color-cyan: #6dc8c0;
+  --dv-tab-group-color-orange: var(--shell-accent);
 }

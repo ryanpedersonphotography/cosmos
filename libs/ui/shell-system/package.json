@@ -15,6 +15,7 @@
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
     },
+    "./styles.css": "./dist/styles.css",
     "./tokens.css": "./dist/tokens.css",
     "./dockview-theme.css": "./dist/dockview-theme.css"
   },

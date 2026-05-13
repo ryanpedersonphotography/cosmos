@@ -22,9 +22,17 @@ export interface SplitterHandleProps
  *
  * For the most common two-pane case, use `<Splitter />` instead — it manages
  * the hook internally and only exposes `onChange`.
+ *
+ * Focus: the handle is keyboard-focusable by default (`tabIndex={0}`). When
+ * the spread props mark the handle disabled (`aria-disabled="true"`), it is
+ * taken out of the tab order (`tabIndex={-1}`). Consumers can override either
+ * default by passing an explicit `tabIndex` prop.
  */
 export const SplitterHandle = React.forwardRef<HTMLDivElement, SplitterHandleProps>(
   function SplitterHandle({ axis, isDragging, className, ...props }, ref) {
+    const isDisabled = props['aria-disabled'] === 'true' || props['aria-disabled'] === true;
+    const defaultTabIndex = isDisabled ? -1 : 0;
+    // Explicit consumer tabIndex (if provided) wins via the spread below.
     return (
       <div
         ref={ref}
@@ -33,6 +41,7 @@ export const SplitterHandle = React.forwardRef<HTMLDivElement, SplitterHandlePro
         data-axis={axis}
         data-dragging={isDragging ? 'true' : undefined}
         className={cx('shell-splitter-handle', className)}
+        tabIndex={defaultTabIndex}
         {...props}
       />
     );
@@ -46,6 +55,12 @@ export interface SplitterProps extends UseSplitterOptions {
   className?: string;
   /** Accessible label for screen readers (e.g. "Resize left panel"). */
   'aria-label'?: string;
+  /**
+   * Explicit tabIndex passthrough for the handle. Defaults are managed by
+   * SplitterHandle (0 when interactive, -1 when disabled); pass this to
+   * override.
+   */
+  tabIndex?: number;
 }
 
 /**
@@ -53,6 +68,11 @@ export interface SplitterProps extends UseSplitterOptions {
  *
  * The component manages its own position state via `useSplitter`. Receive
  * position updates via `onChange`; pass the value to size sibling panes.
+ *
+ * onChange contract: fires exactly once per actual position change (from
+ * arrow keys, Home/End, or pointer drag). Does NOT fire on mount, on
+ * StrictMode double-invocation, or when only the `onChange` callback
+ * identity changes between renders.
  *
  * @example
  *   const [size, setSize] = useState(240);
@@ -64,13 +84,32 @@ export interface SplitterProps extends UseSplitterOptions {
  *     </div>
  *   );
  */
-function SplitterRoot({ onChange, className, 'aria-label': ariaLabel, ...options }: SplitterProps) {
+function SplitterRoot({
+  onChange,
+  className,
+  'aria-label': ariaLabel,
+  tabIndex,
+  ...options
+}: SplitterProps) {
   const result: UseSplitterResult = useSplitter(options);
   const { position, separatorProps, isDragging } = result;
 
+  // Keep the latest onChange in a ref so callback-identity changes never
+  // trigger emissions on their own. Synced inline so concurrent renders
+  // pick up the freshest callback before the emission effect runs.
+  const onChangeRef = React.useRef(onChange);
+  onChangeRef.current = onChange;
+
+  // Track the last value we emitted. Initialize to the current position so
+  // we do NOT emit on mount (or on StrictMode mount→unmount→mount replays).
+  const lastEmittedRef = React.useRef<number>(position);
+
   React.useEffect(() => {
-    onChange?.(position);
-  }, [position, onChange]);
+    if (position !== lastEmittedRef.current) {
+      lastEmittedRef.current = position;
+      onChangeRef.current?.(position);
+    }
+  }, [position]);
 
   return (
     <SplitterHandle
@@ -79,6 +118,7 @@ function SplitterRoot({ onChange, className, 'aria-label': ariaLabel, ...options
       className={className}
       aria-label={ariaLabel}
       {...separatorProps}
+      {...(tabIndex !== undefined ? { tabIndex } : {})}
     />
   );
 }

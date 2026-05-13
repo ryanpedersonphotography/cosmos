@@ -163,3 +163,28 @@ describe('useSplitter — Enter resets to initial', () => {
     expect(getPos()).toBe(240);
   });
 });
+
+describe('useSplitter — disabled keyboard handling (fix #4)', () => {
+  it('Home does not change position when disabled', () => {
+    render(<HookHarness axis="x" initial={240} min={120} max={480} disabled />);
+    press('Home');
+    expect(getPos()).toBe(240);
+  });
+
+  it('End does not change position when disabled', () => {
+    render(<HookHarness axis="x" initial={240} min={120} max={480} disabled />);
+    press('End');
+    expect(getPos()).toBe(240);
+  });
+
+  it('arrow keys do not change position when disabled', () => {
+    // react-resizable-layout already respects `disabled` for arrow keys —
+    // this guards against regressions if our wrapper ever starts forwarding
+    // events on a disabled splitter.
+    render(<HookHarness axis="x" initial={240} min={120} max={480} disabled />);
+    press('ArrowRight');
+    expect(getPos()).toBe(240);
+    press('ArrowLeft');
+    expect(getPos()).toBe(240);
+  });
+});

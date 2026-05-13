@@ -68,12 +68,18 @@ export interface UseSplitterResult {
  */
 export function useSplitter(options: UseSplitterOptions): UseSplitterResult {
   const result = useResizable(options as never);
-  const { min, max } = options;
+  const { min, max, disabled } = options;
 
   const wrappedOnKeyDown = React.useCallback<
     React.KeyboardEventHandler<HTMLElement>
   >(
     (event) => {
+      // When disabled, no-op our custom Home/End handling. This matches the
+      // existing behavior of react-resizable-layout's arrow-key handling,
+      // which already respects `disabled`.
+      if (disabled) {
+        return;
+      }
       if (event.key === 'Home') {
         event.preventDefault();
         result.setPosition(min ?? 0);
@@ -88,7 +94,7 @@ export function useSplitter(options: UseSplitterOptions): UseSplitterResult {
         event as unknown as React.KeyboardEvent<HTMLHRElement>,
       );
     },
-    [result, min, max],
+    [result, min, max, disabled],
   );
 
   const separatorProps: React.ComponentPropsWithoutRef<'hr'> = {
