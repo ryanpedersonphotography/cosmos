@@ -1,0 +1,33 @@
+/**
+ * shell-system — public API.
+ *
+ * Internal helpers in `src/internal/` are NOT exported.
+ */
+
+export { Panel, PanelAction } from './panel';
+export type {
+  PanelProps,
+  PanelHeaderProps,
+  PanelBodyProps,
+  PanelTone,
+  PanelActionProps,
+} from './panel';
+
+export { Toolbar } from './toolbar';
+export type {
+  ToolbarProps,
+  ToolbarItemProps,
+  ToolbarLabelProps,
+  ToolbarOrientation,
+  ToolbarTone,
+  ToolbarSize,
+} from './toolbar';
+
+export { Splitter, SplitterHandle, useSplitter } from './splitter';
+export type {
+  SplitterProps,
+  SplitterHandleProps,
+  UseSplitterOptions,
+  UseSplitterResult,
+  SplitterAxis,
+} from './splitter';

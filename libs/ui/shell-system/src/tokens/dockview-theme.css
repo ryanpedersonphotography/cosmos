@@ -1,0 +1,75 @@
+/*
+ * shell-system dockview theme
+ *
+ * Apply the `.shell-dockview-theme` class to the dockview container (the
+ * <DockSurface /> wrapper does this automatically). The class maps Dockview's
+ * --dv-* CSS variables onto the shell's --shell-* tokens so the docked surface
+ * picks up the shell's palette, spacing, motion, and accent automatically.
+ *
+ * Re-theming the shell (by overriding --shell-* tokens) re-themes Dockview
+ * with no extra wiring required.
+ */
+
+.shell-dockview-theme {
+  /* Outline + tabs */
+  --dv-paneview-active-outline-color: var(--shell-accent);
+  --dv-tabs-and-actions-container-font-size: var(--shell-text-sm);
+  --dv-tabs-and-actions-container-height: 26px;
+  --dv-tab-font-size: var(--shell-text-sm);
+  --dv-tab-close-icon-size: 12px;
+
+  /* Radii (flat IDE look) */
+  --dv-tab-border-radius: 0;
+  --dv-border-radius: 0;
+  --dv-sash-border-radius: 0;
+
+  /* Backgrounds */
+  --dv-tab-divider-color: var(--shell-border);
+  --dv-group-view-background-color: var(--shell-bg-1);
+  --dv-tabs-and-actions-container-background-color: var(--shell-bg-2);
+
+  /* Active group, visible panel */
+  --dv-activegroup-visiblepanel-tab-background-color: var(--shell-bg-1);
+  --dv-activegroup-visiblepanel-tab-color: var(--shell-fg);
+
+  /* Active group, hidden panel */
+  --dv-activegroup-hiddenpanel-tab-background-color: var(--shell-bg-2);
+  --dv-activegroup-hiddenpanel-tab-color: var(--shell-fg-muted);
+
+  /* Inactive group, visible panel */
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--shell-bg-1);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--shell-fg-muted);
+
+  /* Inactive group, hidden panel */
+  --dv-inactivegroup-hiddenpanel-tab-background-color: var(--shell-bg-2);
+  --dv-inactivegroup-hiddenpanel-tab-color: var(--shell-fg-dim);
+
+  /* Separators, sashes, hovers */
+  --dv-separator-border: var(--shell-border);
+  --dv-paneview-header-border-color: var(--shell-border);
+  --dv-sash-color: transparent;
+  --dv-active-sash-color: var(--shell-accent);
+  --dv-active-sash-transition-duration: var(--shell-dur-fast);
+  --dv-active-sash-transition-delay: 0s;
+  --dv-transition-duration: var(--shell-dur-fast);
+  --dv-icon-hover-background-color: var(--shell-bg-3);
+
+  /* Drag-over targets */
+  --dv-drag-over-background-color: var(--shell-accent-soft);
+  --dv-drag-over-border-color: var(--shell-accent);
+  --dv-drag-over-border: 1px solid var(--shell-accent);
+
+  /* Floating groups */
+  --dv-floating-box-shadow: 0 6px 24px #00000080;
+  --dv-floating-border: 1px solid var(--shell-border-strong);
+  --dv-floating-group-border: 1px solid var(--shell-border-strong);
+  --dv-floating-group-dragging-opacity: 0.7;
+
+  /* Scrollbars, context menus, overlay */
+  --dv-scrollbar-background-color: var(--shell-border-strong);
+  --dv-context-menu-background-color: var(--shell-bg-2);
+  --dv-context-menu-color: var(--shell-fg);
+  --dv-spacing-padding: 6px;
+  --dv-tab-margin: 0;
+  --dv-overlay-z-index: 999;
+}

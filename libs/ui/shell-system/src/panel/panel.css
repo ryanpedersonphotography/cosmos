@@ -1,0 +1,112 @@
+/* Panel — container with optional header + body */
+
+.shell-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--shell-bg-1);
+}
+
+/* Header */
+
+.shell-panel-header {
+  display: flex;
+  align-items: center;
+  gap: var(--shell-pad-sm);
+  flex: 0 0 var(--shell-size-header);
+  height: var(--shell-size-header);
+  padding: 0 var(--shell-pad-md);
+  background: var(--shell-tone-default-bg);
+  color: var(--shell-tone-default-fg);
+  font-size: var(--shell-text-sm);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--shell-border);
+}
+
+.shell-panel[data-tone='muted'] .shell-panel-header {
+  background: var(--shell-tone-muted-bg);
+  color: var(--shell-tone-muted-fg);
+}
+
+.shell-panel[data-tone='accent'] .shell-panel-header {
+  background: var(--shell-tone-accent-bg);
+  color: var(--shell-tone-accent-fg);
+}
+
+.shell-panel-header-icon {
+  display: inline-flex;
+  width: var(--shell-size-icon);
+  height: var(--shell-size-icon);
+  color: currentColor;
+  opacity: 0.85;
+}
+
+.shell-panel-header-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.shell-panel-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-right: -4px;
+}
+
+/* Body */
+
+.shell-panel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: var(--shell-pad-md);
+  overflow: auto;
+  font-size: var(--shell-text-md);
+  color: var(--shell-fg);
+}
+
+.shell-panel-body[data-flush='true'] {
+  padding: 0;
+}
+
+.shell-panel-body[data-noscroll='true'] {
+  overflow: hidden;
+}
+
+/* PanelAction — icon-only button used in header actions slot */
+
+.shell-panel-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  color: var(--shell-fg-muted);
+  cursor: pointer;
+  border-radius: var(--shell-radius-input);
+  transition:
+    color var(--shell-dur-fast) var(--shell-ease),
+    background var(--shell-dur-fast) var(--shell-ease);
+}
+
+.shell-panel-action:hover {
+  color: var(--shell-fg);
+  background: var(--shell-bg-3);
+}
+
+.shell-panel-action:focus-visible {
+  outline: 1px solid var(--shell-accent);
+  outline-offset: -1px;
+}
+
+.shell-panel-action:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

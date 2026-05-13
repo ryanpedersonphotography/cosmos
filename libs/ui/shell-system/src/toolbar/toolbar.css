@@ -1,0 +1,130 @@
+/* Toolbar — horizontal or vertical strip of actions */
+
+.shell-toolbar {
+  display: flex;
+  align-items: stretch;
+  background: var(--shell-bg-2);
+  color: var(--shell-fg-muted);
+  font-size: var(--shell-text-sm);
+}
+
+/* Orientation */
+
+.shell-toolbar[data-orientation='horizontal'] {
+  flex-direction: row;
+  flex: 0 0 var(--shell-size-toolbar);
+  height: var(--shell-size-toolbar);
+  padding: 0 var(--shell-pad-sm);
+}
+
+.shell-toolbar[data-orientation='vertical'] {
+  flex-direction: column;
+  flex: 0 0 var(--shell-size-toolbar);
+  width: var(--shell-size-toolbar);
+  padding: var(--shell-pad-sm) 0;
+}
+
+.shell-toolbar[data-size='thin'][data-orientation='horizontal'] {
+  flex-basis: var(--shell-size-toolbar-thin);
+  height: var(--shell-size-toolbar-thin);
+}
+
+.shell-toolbar[data-size='thin'][data-orientation='vertical'] {
+  flex-basis: var(--shell-size-toolbar-thin);
+  width: var(--shell-size-toolbar-thin);
+}
+
+/* Tones */
+
+.shell-toolbar[data-tone='elevated'] {
+  background: var(--shell-bg-3);
+}
+
+.shell-toolbar[data-tone='accent'] {
+  background: var(--shell-tone-accent-bg);
+  color: var(--shell-tone-accent-fg);
+}
+
+/* Item */
+
+.shell-toolbar-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--shell-pad-xs);
+  height: 100%;
+  padding: 0 var(--shell-pad-sm);
+  background: transparent;
+  border: 0;
+  border-radius: var(--shell-radius-input);
+  color: var(--shell-fg-muted);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    color var(--shell-dur-fast) var(--shell-ease),
+    background var(--shell-dur-fast) var(--shell-ease);
+}
+
+.shell-toolbar[data-orientation='vertical'] .shell-toolbar-item {
+  width: 100%;
+  height: 28px;
+}
+
+.shell-toolbar-item:hover {
+  color: var(--shell-fg);
+  background: var(--shell-bg-3);
+}
+
+.shell-toolbar-item[data-active='true'] {
+  color: var(--shell-accent);
+  background: var(--shell-accent-soft);
+}
+
+.shell-toolbar-item[data-icon='true'] {
+  width: 26px;
+  padding: 0;
+}
+
+.shell-toolbar-item:focus-visible {
+  outline: 1px solid var(--shell-accent);
+  outline-offset: -1px;
+}
+
+.shell-toolbar-item:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Spacer — flex-grow gap */
+
+.shell-toolbar-spacer {
+  flex: 1 1 auto;
+}
+
+/* Divider — 1px separator between groups */
+
+.shell-toolbar-divider {
+  flex: 0 0 1px;
+  align-self: stretch;
+  margin: 6px var(--shell-pad-sm);
+  background: var(--shell-border-strong);
+}
+
+.shell-toolbar[data-orientation='vertical'] .shell-toolbar-divider {
+  width: auto;
+  height: 1px;
+  margin: var(--shell-pad-sm) 8px;
+  flex-basis: 1px;
+}
+
+/* Label — uppercase caption text */
+
+.shell-toolbar-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--shell-pad-sm);
+  color: var(--shell-fg-dim);
+  font-size: var(--shell-text-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
