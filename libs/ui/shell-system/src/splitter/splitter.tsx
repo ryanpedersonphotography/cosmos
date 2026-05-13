@@ -5,7 +5,7 @@ import {
   type SplitterAxis,
   type UseSplitterOptions,
   type UseSplitterResult,
-} from './use-splitter';
+} from '../internal/use-splitter';
 
 export interface SplitterHandleProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, 'role' | 'aria-orientation'> {

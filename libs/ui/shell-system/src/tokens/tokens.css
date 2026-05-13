@@ -47,7 +47,16 @@
   --shell-status-err: #c86d6d;
   --shell-status-ok: #7fa86d;
 
+  /* ──────────────────────── Tab-group palette ────────────────────────── */
+  --shell-tab-group-pink: #c87da8;
+  --shell-tab-group-purple: #9d8ec8;
+  --shell-tab-group-cyan: #6dc8c0;
+
+  /* ──────────────────────────── Shadows ──────────────────────────────── */
+  --shell-shadow-float: 0 6px 24px #00000080;  /* Floating group shadow    */
+
   /* ──────────────────────────── Spacing ──────────────────────────────── */
+  --shell-pad-2xs: 2px;
   --shell-pad-xs: 4px;
   --shell-pad-sm: 6px;
   --shell-pad-md: 10px;
@@ -60,7 +69,10 @@
   --shell-size-header: 28px;         /* Panel header height                 */
   --shell-size-toolbar: 32px;        /* Default toolbar height              */
   --shell-size-toolbar-thin: 24px;   /* Thin toolbar height                 */
+  --shell-size-toolbar-item: 28px;   /* Vertical toolbar item height        */
+  --shell-size-toolbar-icon: 26px;   /* Icon-only toolbar item width        */
   --shell-size-status: 22px;         /* Footer / status bar height          */
+  --shell-size-action: 22px;         /* PanelAction icon-button size        */
   --shell-size-icon: 14px;           /* Default icon size                   */
   --shell-size-icon-sm: 12px;        /* Small icon size                     */
 

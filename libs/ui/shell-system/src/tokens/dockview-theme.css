@@ -60,7 +60,7 @@
   --dv-drag-over-border: 1px solid var(--shell-accent);
 
   /* Floating groups */
-  --dv-floating-box-shadow: 0 6px 24px #00000080;
+  --dv-floating-box-shadow: var(--shell-shadow-float);
   --dv-floating-border: 1px solid var(--shell-border-strong);
   --dv-floating-group-border: 1px solid var(--shell-border-strong);
   --dv-floating-group-dragging-opacity: 0.7;
@@ -85,14 +85,14 @@
   --dv-tab-group-line-opacity: 1; /* crisp active-group indicator */
 
   /* Tab-group color palette — used when tabGroupAccent: 'palette' (default). */
-  /* Mapped to shell status hues where one exists; raw values for the rest. */
+  /* Mapped to shell status hues where one exists; dedicated tokens otherwise. */
   --dv-tab-group-color-grey: var(--shell-fg-dim);
   --dv-tab-group-color-blue: var(--shell-status-info);
   --dv-tab-group-color-red: var(--shell-status-err);
   --dv-tab-group-color-yellow: var(--shell-status-warn);
   --dv-tab-group-color-green: var(--shell-status-ok);
-  --dv-tab-group-color-pink: #c87da8;
-  --dv-tab-group-color-purple: #9d8ec8;
-  --dv-tab-group-color-cyan: #6dc8c0;
+  --dv-tab-group-color-pink: var(--shell-tab-group-pink);
+  --dv-tab-group-color-purple: var(--shell-tab-group-purple);
+  --dv-tab-group-color-cyan: var(--shell-tab-group-cyan);
   --dv-tab-group-color-orange: var(--shell-accent);
 }

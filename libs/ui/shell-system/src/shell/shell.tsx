@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { cx } from '../internal/cx';
-import { useSplitter, type SplitterAxis } from '../splitter/use-splitter';
+import { useSplitter, type SplitterAxis } from '../internal/use-splitter';
 
 export type ShellRegion = 'top' | 'left' | 'right' | 'bottom' | 'footer';
 export type ShellResizableRegion = 'top' | 'left' | 'right' | 'bottom';

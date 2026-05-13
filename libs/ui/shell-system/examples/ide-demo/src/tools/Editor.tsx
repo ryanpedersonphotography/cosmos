@@ -1,7 +1,5 @@
 import './Editor.css';
 
-import type { DockTool } from 'shell-system';
-
 interface EditorParams {
   filename?: string;
 }
@@ -43,8 +41,8 @@ export function App() {
 `,
 };
 
-export const Editor: DockTool<EditorParams> = ({ params }) => {
-  const filename = params?.filename ?? 'main.tsx';
+export function Editor({ params }: { params: EditorParams }) {
+  const filename = params.filename ?? 'main.tsx';
   const source = SAMPLES[filename] ?? `// ${filename}\n\n(no preview)\n`;
   const lines = source.split('\n');
   return (
@@ -61,4 +59,4 @@ export const Editor: DockTool<EditorParams> = ({ params }) => {
       </pre>
     </div>
   );
-};
+}

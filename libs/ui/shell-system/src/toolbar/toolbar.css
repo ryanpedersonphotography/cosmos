@@ -67,7 +67,7 @@
 
 .shell-toolbar[data-orientation='vertical'] .shell-toolbar-item {
   width: 100%;
-  height: 28px;
+  height: var(--shell-size-toolbar-item);
 }
 
 .shell-toolbar-item:hover {
@@ -81,7 +81,7 @@
 }
 
 .shell-toolbar-item[data-icon='true'] {
-  width: 26px;
+  width: var(--shell-size-toolbar-icon);
   padding: 0;
 }
 
@@ -106,7 +106,7 @@
 .shell-toolbar-divider {
   flex: 0 0 1px;
   align-self: stretch;
-  margin: 6px var(--shell-pad-sm);
+  margin: var(--shell-pad-sm) var(--shell-pad-sm);
   background: var(--shell-border-strong);
 }
 

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { useSplitter, type UseSplitterOptions } from '@/splitter/use-splitter';
+import { useSplitter, type UseSplitterOptions } from '@/internal/use-splitter';
 
 function HookHarness(options: UseSplitterOptions) {
   const { position, separatorProps } = useSplitter(options);
