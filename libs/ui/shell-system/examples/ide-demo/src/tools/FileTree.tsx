@@ -1,7 +1,11 @@
 import { useState } from 'react';
 import './FileTree.css';
 
-type Node = { name: string; type: 'folder' | 'file'; children?: Node[] };
+interface Node {
+  name: string;
+  type: 'folder' | 'file';
+  children?: Node[];
+}
 
 const TREE: Node[] = [
   {
@@ -76,7 +80,10 @@ function Row({
         type="button"
         className="ft-row"
         data-selected={isSelected ? 'true' : undefined}
-        onClick={() => (isFolder ? onToggle(path) : onSelect(path))}
+        onClick={() => {
+          if (isFolder) onToggle(path);
+          else onSelect(path);
+        }}
         style={{ paddingLeft: 6 + depth * 12 }}
       >
         <span className="ft-chev" aria-hidden="true">
@@ -106,9 +113,7 @@ function Row({
 }
 
 export function FileTree() {
-  const [expanded, setExpanded] = useState<Set<string>>(
-    () => new Set(['src', 'src/shell']),
-  );
+  const [expanded, setExpanded] = useState<Set<string>>(() => new Set(['src', 'src/shell']));
   const [selected, setSelected] = useState<string | null>('src/shell/shell.tsx');
 
   const onToggle = (path: string) => {

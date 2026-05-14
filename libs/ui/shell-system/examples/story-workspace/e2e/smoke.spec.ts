@@ -30,9 +30,7 @@ test.describe('story-workspace smoke', () => {
     await page.getByRole('button', { name: /Gilded Cage/ }).click();
     // Status bar reflects the new active story (scoped to the status bar
     // role so we don't collide with the editor footer's matching text).
-    await expect(
-      page.getByLabel('Status').getByText('story: gilded-cage'),
-    ).toBeVisible();
+    await expect(page.getByLabel('Status').getByText('story: gilded-cage')).toBeVisible();
   });
 
   test('Typing in the editor updates the live word count', async ({ page }) => {

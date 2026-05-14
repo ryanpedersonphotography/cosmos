@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { act, fireEvent, render } from '@testing-library/react';
+import { act, fireEvent, render, within } from '@testing-library/react';
 import { AddToolMenu, createToolRegistry, type DockTool, type ToolCatalog } from '@/index';
 
 const Editor: DockTool<{ filename: string }> = () => <div />;
@@ -30,8 +30,10 @@ describe('AddToolMenu', () => {
   it('renders one button per tool when expandConfigurations is false', () => {
     const r = createToolRegistry(catalog);
     const onPick = vi.fn();
-    const { getAllByRole } = render(<AddToolMenu registry={r} onPick={onPick} />);
-    const items = getAllByRole('menuitem');
+    const { container } = render(<AddToolMenu registry={r} onPick={onPick} />);
+    const menu = container.querySelector('.shell-add-tool-menu');
+    expect(menu).toBeTruthy();
+    const items = within(menu as HTMLElement).getAllByRole('button');
     expect(items.length).toBe(2);
     expect(items.map((el) => el.textContent)).toEqual(
       expect.arrayContaining([expect.stringContaining('Editor'), expect.stringContaining('Notes')]),
@@ -50,14 +52,13 @@ describe('AddToolMenu', () => {
     });
   });
 
-  it('expands configurations into individual menuitems when expandConfigurations is true', () => {
+  it('expands configurations into individual buttons when expandConfigurations is true', () => {
     const r = createToolRegistry(catalog);
     const onPick = vi.fn();
-    const { getAllByRole } = render(
-      <AddToolMenu registry={r} expandConfigurations onPick={onPick} />,
-    );
-    // Editor: 2 configurations + Notes: 1 fallback "Open" = 3 menuitems
-    const items = getAllByRole('menuitem');
+    const { container } = render(<AddToolMenu registry={r} expandConfigurations onPick={onPick} />);
+    // Editor: 2 configurations + Notes: 1 fallback "Open" = 3 buttons.
+    const menu = container.querySelector('.shell-add-tool-menu');
+    const items = within(menu as HTMLElement).getAllByRole('button');
     expect(items.length).toBe(3);
   });
 
@@ -98,9 +99,13 @@ describe('AddToolMenu', () => {
   });
 
   it('groups tools by `group` key when present', () => {
+    // After role demotion, group containers are <section aria-label=...>
+    // which screen readers expose as role="region" via the section's
+    // implicit-role-when-named behavior.
     const r = createToolRegistry(catalog);
-    const { getAllByRole } = render(<AddToolMenu registry={r} onPick={() => {}} />);
-    const groups = getAllByRole('group');
+    const { container } = render(<AddToolMenu registry={r} onPick={() => {}} />);
+    const menu = container.querySelector('.shell-add-tool-menu');
+    const groups = within(menu as HTMLElement).getAllByRole('region');
     expect(groups.length).toBe(1);
     expect(groups[0]?.getAttribute('aria-label')).toBe('workspace');
   });

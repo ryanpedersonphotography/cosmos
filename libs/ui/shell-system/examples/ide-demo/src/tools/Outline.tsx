@@ -1,6 +1,10 @@
 import './Outline.css';
 
-type Item = { name: string; kind: 'function' | 'const' | 'type' | 'class'; depth: number };
+interface Item {
+  name: string;
+  kind: 'function' | 'const' | 'type' | 'class';
+  depth: number;
+}
 
 const OUTLINE: Item[] = [
   { name: "import 'shell-system/tokens.css'", kind: 'const', depth: 0 },

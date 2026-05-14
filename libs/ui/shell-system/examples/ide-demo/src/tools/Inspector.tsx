@@ -1,7 +1,13 @@
 import './Inspector.css';
 
-type Row = { key: string; value: string };
-type Section = { title: string; rows: Row[] };
+interface Row {
+  key: string;
+  value: string;
+}
+interface Section {
+  title: string;
+  rows: Row[];
+}
 
 const SECTIONS: Section[] = [
   {

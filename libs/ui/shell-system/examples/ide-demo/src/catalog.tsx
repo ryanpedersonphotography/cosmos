@@ -132,9 +132,5 @@ export const demoRegistry = composeRegistries(
  * (if any) keep working.
  */
 export const demoCatalog: ToolCatalog = {
-  tools: [
-    ...workspaceCatalog.tools,
-    ...focusCatalog.tools,
-    ...brainstormCatalog.tools,
-  ],
+  tools: [...workspaceCatalog.tools, ...focusCatalog.tools, ...brainstormCatalog.tools],
 };

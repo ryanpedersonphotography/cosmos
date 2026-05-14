@@ -36,16 +36,14 @@ export function NodeMap({ params }: { params?: NodeMapParams }) {
           </span>
         )}
       </header>
-      <svg className="nodemap-canvas" viewBox="0 0 600 360" role="img" aria-label={`Node map (${layout})`}>
+      <svg
+        className="nodemap-canvas"
+        viewBox="0 0 600 360"
+        role="img"
+        aria-label={`Node map (${layout})`}
+      >
         {edges.map((e, i) => (
-          <line
-            key={`e-${i}`}
-            x1={e.x1}
-            y1={e.y1}
-            x2={e.x2}
-            y2={e.y2}
-            className="nodemap-edge"
-          />
+          <line key={`e-${i}`} x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2} className="nodemap-edge" />
         ))}
         {nodes.map((n, i) => (
           <g key={`n-${i}`} transform={`translate(${n.x}, ${n.y})`}>
@@ -95,17 +93,27 @@ function generateNodes(layout: NonNullable<NodeMapParams['layout']>, seed: numbe
   });
 }
 
-interface Edge { x1: number; y1: number; x2: number; y2: number }
+interface Edge {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
 
 function generateEdges(nodes: Node[], layout: NonNullable<NodeMapParams['layout']>): Edge[] {
   if (layout === 'tree') {
     return [
-      { from: 0, to: 1 }, { from: 0, to: 2 },
-      { from: 1, to: 3 }, { from: 1, to: 4 },
-      { from: 2, to: 5 }, { from: 2, to: 6 },
+      { from: 0, to: 1 },
+      { from: 0, to: 2 },
+      { from: 1, to: 3 },
+      { from: 1, to: 4 },
+      { from: 2, to: 5 },
+      { from: 2, to: 6 },
     ].map(({ from, to }) => ({
-      x1: nodes[from]!.x, y1: nodes[from]!.y,
-      x2: nodes[to]!.x, y2: nodes[to]!.y,
+      x1: nodes[from]!.x,
+      y1: nodes[from]!.y,
+      x2: nodes[to]!.x,
+      y2: nodes[to]!.y,
     }));
   }
   if (layout === 'grid') {

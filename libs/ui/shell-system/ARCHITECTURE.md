@@ -184,6 +184,13 @@ These compose freely: `<html class="shell-light shell-theme-ocean shell-style-ma
 
 A new style overrides any of the style-axis tokens declared in `tokens/base.json`: `radius-*`, `size-*`, `pad-*`, `text-*`, `weight-header/label`, `letter-spacing-header/label`, `opacity-muted/disabled`, `divider-size`. See README's "Adding a new style" recipe for the full file checklist.
 
+**Where to apply appearance classes.** The library scope is per-Shell theming, not global app theming. Two patterns are supported:
+
+- **Default — on the `<Shell>` root** (`className` / `data-theme` / `data-style` / `data-mode`). This is what `examples/ide-demo` does and what §9 documents as canonical. It scopes theme/style/mode to the Shell subtree so a single page can host multiple Shells with different appearances (preview pane, docs viewer, embedded fixtures). Toggle via React state and the demo's `getAppearanceClassName()` helper at `examples/ide-demo/src/appearance.ts`.
+- **Exception — on `<html>` (or `<body>`)** for global app theming where one theme covers the whole document. This is the SSR/Next.js pattern (see §5.4): set the class server-side from a cookie so the first paint is correct. Use this only when the entire app shares one theme. The `<html class="…">` selectors in the generated CSS (`:root.shell-light, .shell-light`) accept either form.
+
+If unsure: start with the Shell-root default. Move to `<html>` only when FOUC on first paint becomes a real problem.
+
 ### 3.5 Composition — `asChild` via internal Slot
 
 Every interactive primitive accepts `asChild` and clones a single child element while merging className, style, event handlers, and ref. The Slot helper at `src/internal/slot.ts` is a one-line swap target if you want to adopt Base UI / Radix Slot later.
@@ -210,6 +217,8 @@ Every interactive primitive accepts `asChild` and clones a single child element 
 | `Shell.Footer` | `<footer>` | `contentinfo` (statusbar) |
 
 Consumers may rely on these landmarks when wiring `aria-labelledby`, skip-links, or programmatic focus moves. The contract is enforced by `tests/shell.test.tsx`'s landmark assertion test. **Do not regress this mapping without updating both** — the implicit role becomes a hidden API contract once consumers depend on it.
+
+**Nested-shell escape hatch.** Every region accepts an `as` prop (`'header' | 'aside' | 'main' | 'footer' | 'section' | 'div'`) that overrides the rendered element. Use it when nesting one Shell inside an outer page that already owns the same landmarks — embedded previews, test fixtures, side-by-side IDE panes — so the document doesn't sprout duplicate `<main>` or `<header>` elements. `data-region` and the `.shell-region-*` class hooks are unchanged. The `as` opt-out is covered by `tests/shell.test.tsx` ("renders the element given via `as` instead of the default landmark").
 
 ## 4. Architectural invariants (mechanically enforced by `tests/invariants.test.ts`)
 
@@ -357,7 +366,7 @@ export default function Page() { return <IdeShell />; }
 **SSR caveats:**
 - `dockview-react` does NOT support SSR — always wrap `<DockSurface>` consumers in `dynamic({ ssr: false })`.
 - `useLocalStorageLayout` is SSR-safe (returns fallback when `typeof window === 'undefined'`).
-- The `.shell-light` class belongs on `<html>` for first-paint correctness — set it in the server `<RootLayout>` via the `className` prop based on a cookie or user preference.
+- For global app theming under SSR, the `.shell-light` / `.shell-theme-*` / `.shell-style-*` classes belong on `<html>` for first-paint correctness — set them in the server `<RootLayout>` via the `className` prop based on a cookie or user preference. This is the **SSR exception** to the Shell-root default documented in §3.4 "Where to apply appearance classes."
 
 **Theme class hydration:** to avoid FOUC, render the theme class server-side based on a cookie:
 

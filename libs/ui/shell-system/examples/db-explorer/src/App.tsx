@@ -56,7 +56,9 @@ function ModeSwitcher() {
         <Toolbar.Item
           key={m}
           active={activeMode === m}
-          onClick={() => setActiveMode(m)}
+          onClick={() => {
+            setActiveMode(m);
+          }}
         >
           {m === 'browse' ? '◰ Browse' : m === 'query' ? '⌘ Query' : '⛁ Schema'}
         </Toolbar.Item>
@@ -71,9 +73,7 @@ export function App() {
     shell: shellLayouts.browse.shell,
   });
 
-  const [activeMode, setActiveMode] = useState<string>(
-    storedLayout?.activeMode ?? 'browse',
-  );
+  const [activeMode, setActiveMode] = useState<string>(storedLayout?.activeMode ?? 'browse');
   const [activeTable, setActiveTable] = useState<string>('users');
   const [queryResult, setQueryResult] = useState<{
     columns: string[];
@@ -155,14 +155,8 @@ export function App() {
   // closure-tunneling-via-params concern flagged by the grader (params
   // object identity changing every render). setActiveTable is a stable
   // useState setter; activeTable changes when the user clicks a row.
-  const tableListParams = useMemo(
-    () => ({ activeTable, onSelect: setActiveTable }),
-    [activeTable],
-  );
-  const schemaTreeParams = useMemo(
-    () => ({ highlight: activeTable }),
-    [activeTable],
-  );
+  const tableListParams = useMemo(() => ({ activeTable, onSelect: setActiveTable }), [activeTable]);
+  const schemaTreeParams = useMemo(() => ({ highlight: activeTable }), [activeTable]);
 
   return (
     <Shell
@@ -171,21 +165,21 @@ export function App() {
       activeMode={activeMode}
       onActiveModeChange={handleActiveModeChange}
       sizes={storedLayout?.shell?.sizes}
-      onSizesChange={(sizes) =>
+      onSizesChange={(sizes) => {
         setStoredLayout((prev) => ({
           ...prev,
           shell: { ...prev?.shell, sizes },
           activeMode,
-        }))
-      }
+        }));
+      }}
       collapsed={storedLayout?.shell?.collapsed}
-      onCollapsedChange={(collapsed) =>
+      onCollapsedChange={(collapsed) => {
         setStoredLayout((prev) => ({
           ...prev,
           shell: { ...prev?.shell, collapsed },
           activeMode,
-        }))
-      }
+        }));
+      }}
     >
       <Shell.Top>
         <Toolbar>
@@ -195,9 +189,9 @@ export function App() {
           <Toolbar.Spacer />
           <Toolbar.Item
             active={colorMode === 'light'}
-            onClick={() =>
-              setColorMode(colorMode === 'light' ? 'dark' : 'light')
-            }
+            onClick={() => {
+              setColorMode(colorMode === 'light' ? 'dark' : 'light');
+            }}
             aria-label="Toggle light mode"
           >
             {colorMode === 'light' ? '☀' : '☾'}
@@ -207,16 +201,9 @@ export function App() {
 
       <Shell.Left>
         <Panel>
-          <Panel.Header
-            title="Tables"
-            icon={<span aria-hidden="true">⛁</span>}
-          />
+          <Panel.Header title="Tables" icon={<span aria-hidden="true">⛁</span>} />
           <Panel.Body flush>
-            <ToolHost
-              registry={registry}
-              toolId="table-list"
-              params={tableListParams}
-            />
+            <ToolHost registry={registry} toolId="table-list" params={tableListParams} />
           </Panel.Body>
         </Panel>
       </Shell.Left>
@@ -237,29 +224,18 @@ export function App() {
         <Panel>
           <Panel.Header title="Schema" icon={<span aria-hidden="true">≡</span>} />
           <Panel.Body flush>
-            <ToolHost
-              registry={registry}
-              toolId="schema-tree"
-              params={schemaTreeParams}
-            />
+            <ToolHost registry={registry} toolId="schema-tree" params={schemaTreeParams} />
           </Panel.Body>
         </Panel>
       </Shell.Right>
 
       <Shell.Bottom>
         <Panel tone="muted">
-          <Panel.Header
-            title="Results"
-            icon={<span aria-hidden="true">▤</span>}
-          />
+          <Panel.Header title="Results" icon={<span aria-hidden="true">▤</span>} />
           <Panel.Body flush>
             {/* Live results — params update on every onResult callback;
                 no DockSurface remount, no editor state loss. */}
-            <ToolHost
-              registry={registry}
-              toolId="results-grid"
-              params={queryResult}
-            />
+            <ToolHost registry={registry} toolId="results-grid" params={queryResult} />
           </Panel.Body>
         </Panel>
       </Shell.Bottom>

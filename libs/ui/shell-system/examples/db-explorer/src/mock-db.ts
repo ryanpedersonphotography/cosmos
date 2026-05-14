@@ -68,9 +68,7 @@ export function getRows(tableName: string, limit = 12): Row[] {
   const table = TABLES.find((t) => t.name === tableName);
   if (!table) return [];
   return Array.from({ length: Math.min(limit, table.rowCount) }, (_, i) =>
-    Object.fromEntries(
-      table.columns.map((c) => [c.name, mockValue(c, i)]),
-    ) as Row,
+    Object.fromEntries(table.columns.map((c) => [c.name, mockValue(c, i)])),
   );
 }
 
@@ -94,7 +92,7 @@ function mockValue(c: ColumnDef, i: number): string | number | boolean | null {
 export function runQuery(sql: string): { columns: string[]; rows: Row[] } {
   const text = sql.trim().toLowerCase();
   // Pretend we parsed it — just match the first FROM <table> we see.
-  const match = text.match(/from\s+(\w+)/);
+  const match = /from\s+(\w+)/.exec(text);
   if (!match) return { columns: [], rows: [] };
   const tableName = match[1]!;
   const table = TABLES.find((t) => t.name === tableName);

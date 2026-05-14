@@ -47,6 +47,33 @@ describe('Shell — region rendering', () => {
     expect(asides).toEqual(['bottom', 'left', 'right']);
   });
 
+  it('renders the element given via `as` instead of the default landmark', () => {
+    // Nested-shell escape hatch: pages with an outer <main>/<header>/<footer>
+    // shouldn't duplicate landmarks. `as` lets each region opt down to <div>
+    // or <section> while keeping the same data-region + class hooks.
+    const { container } = render(
+      <Shell defaultSizes={ALL_REGIONS}>
+        <Shell.Top as="div">top</Shell.Top>
+        <Shell.Left as="div">left</Shell.Left>
+        <Shell.Center as="section">center</Shell.Center>
+        <Shell.Right as="div">right</Shell.Right>
+        <Shell.Bottom as="section">bottom</Shell.Bottom>
+        <Shell.Footer as="div">footer</Shell.Footer>
+      </Shell>,
+    );
+    expect(container.querySelector('div[data-region="top"]')).toBeTruthy();
+    expect(container.querySelector('div[data-region="left"]')).toBeTruthy();
+    expect(container.querySelector('section[data-region="center"]')).toBeTruthy();
+    expect(container.querySelector('div[data-region="right"]')).toBeTruthy();
+    expect(container.querySelector('section[data-region="bottom"]')).toBeTruthy();
+    expect(container.querySelector('div[data-region="footer"]')).toBeTruthy();
+    // Default landmarks are absent under `as`.
+    expect(screen.queryByRole('banner')).toBeNull();
+    expect(screen.queryByRole('main')).toBeNull();
+    expect(screen.queryByRole('contentinfo')).toBeNull();
+    expect(screen.queryAllByRole('complementary')).toEqual([]);
+  });
+
   it('does not render a region when its size is 0 (omitted region collapses)', () => {
     render(
       <Shell defaultSizes={{ left: 240, right: 280, footer: 22 }}>

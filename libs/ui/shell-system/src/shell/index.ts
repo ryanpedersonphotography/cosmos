@@ -5,6 +5,8 @@ export type {
   ShellCollapsed,
   ShellRegion,
   ShellResizableRegion,
+  ShellRegionProps,
+  ShellRegionElement,
   UseShellResult,
 } from './shell';
 export { useMode } from './use-mode';

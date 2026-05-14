@@ -25,7 +25,10 @@ export default tseslint.config(
     ignores: [
       'dist/**',
       'node_modules/**',
-      'examples/**',
+      'examples/**/dist/**',
+      'examples/**/node_modules/**',
+      'examples/**/playwright-report/**',
+      'examples/**/test-results/**',
       'coverage/**',
       '**/playwright-report/**',
       '**/test-results/**',
@@ -144,6 +147,27 @@ export default tseslint.config(
       '@typescript-eslint/restrict-template-expressions': 'off',
       // Test imperatives often use empty arrow functions.
       '@typescript-eslint/no-empty-function': 'off',
+    },
+  },
+
+  // Example e2e + playwright config: each example's tsconfig only includes
+  // `src` + `vite.config.ts`, so type-aware rules can't resolve project info
+  // for these files. Disable type-checking but keep stylistic + correctness.
+  {
+    files: ['examples/*/e2e/**/*.{ts,tsx}', 'examples/*/playwright.config.ts'],
+    extends: [tseslint.configs.disableTypeChecked],
+    rules: {
+      '@typescript-eslint/no-non-null-assertion': 'off',
+    },
+  },
+
+  // Example src code: demo/teaching code that idiomatically uses
+  // non-null-assertions for known-stable DOM references and mock data
+  // generators. Same relaxation the library's own test files get.
+  {
+    files: ['examples/*/src/**/*.{ts,tsx}'],
+    rules: {
+      '@typescript-eslint/no-non-null-assertion': 'off',
     },
   },
 

@@ -25,7 +25,12 @@ export function ResultsGrid({ params }: { params?: ResultsGridParams }) {
     <div className="results-grid">
       <header className="results-header">
         <span>{rows.length} row(s)</span>
-        {sql && <span className="results-sql" title={sql}>{sql.slice(0, 60)}{sql.length > 60 ? '…' : ''}</span>}
+        {sql && (
+          <span className="results-sql" title={sql}>
+            {sql.slice(0, 60)}
+            {sql.length > 60 ? '…' : ''}
+          </span>
+        )}
       </header>
       <div className="results-scroll">
         <table>
@@ -49,9 +54,11 @@ export function ResultsGrid({ params }: { params?: ResultsGridParams }) {
                 <tr key={rowKey}>
                   {columns.map((c) => (
                     <td key={c}>
-                      {row[c] === null
-                        ? <span className="results-null">NULL</span>
-                        : String(row[c])}
+                      {row[c] === null ? (
+                        <span className="results-null">NULL</span>
+                      ) : (
+                        String(row[c])
+                      )}
                     </td>
                   ))}
                 </tr>

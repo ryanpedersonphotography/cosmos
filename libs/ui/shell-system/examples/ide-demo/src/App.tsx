@@ -32,11 +32,7 @@ import { Outline } from './tools/Outline';
 import { PomodoroBusProvider, usePomodoroBus } from './PomodoroBus';
 import { demoRegistry } from './catalog';
 import { AppearanceControls } from './AppearanceControls';
-import {
-  DEFAULT_APPEARANCE,
-  getAppearanceClassName,
-  type Appearance,
-} from './appearance';
+import { DEFAULT_APPEARANCE, getAppearanceClassName, type Appearance } from './appearance';
 
 // Pre-composed registry from per-system catalogs (see catalog.tsx for the
 // composeRegistries pattern; ARCHITECTURE.md §3.1 for the rationale).
@@ -83,7 +79,7 @@ const brainstormLayout: DockPanelSpec[] = [
       // Override the catalog preset with a runtime-attached context. This
       // is the documented "params override wins over configId" path —
       // makePanelSpec built the baseline; we layer attachment on top.
-      ...registry.resolveParams('node-map', 'force') as object,
+      ...(registry.resolveParams('node-map', 'force') as object),
       attachment: { kind: 'story', id: 'story-123' },
     },
   },
@@ -131,7 +127,9 @@ function ModeSwitcher() {
         <Toolbar.Item
           key={m}
           active={activeMode === m}
-          onClick={() => setActiveMode(m)}
+          onClick={() => {
+            setActiveMode(m);
+          }}
         >
           {m === 'code'
             ? 'Code'
@@ -174,11 +172,8 @@ function AppInner() {
     shell: staticModeLayouts.code.shell,
   });
 
-  const [activeMode, setActiveMode] = useState<string>(
-    storedLayout?.activeMode ?? 'code',
-  );
-  const [appearance, setAppearance] =
-    useState<Appearance>(DEFAULT_APPEARANCE);
+  const [activeMode, setActiveMode] = useState<string>(storedLayout?.activeMode ?? 'code');
+  const [appearance, setAppearance] = useState<Appearance>(DEFAULT_APPEARANCE);
   const appearanceClassName = getAppearanceClassName(appearance);
 
   const dockLayout = useMemo(() => {
@@ -191,10 +186,7 @@ function AppInner() {
   // in the AddToolMenu. Persists under localStorage by default. `toolIds`
   // hydrates all catalog tools' saved configs on mount via a useEffect
   // (no in-render side effects).
-  const catalogToolIds = useMemo(
-    () => registry.listTools().map((t) => t.id),
-    [],
-  );
+  const catalogToolIds = useMemo(() => registry.listTools().map((t) => t.id), []);
   const savedConfigs = useSavedToolConfigurations({ toolIds: catalogToolIds });
 
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -213,11 +205,19 @@ function AppInner() {
       pomodoro: {
         layout: staticModeLayouts.pomodoro,
         actions: {
-          start: () => fire('start'),
-          pause: () => fire('pause'),
-          reset: () => fire('reset'),
+          start: () => {
+            fire('start');
+          },
+          pause: () => {
+            fire('pause');
+          },
+          reset: () => {
+            fire('reset');
+          },
         },
-        onEnter: () => fire('start'),
+        onEnter: () => {
+          fire('start');
+        },
         onExit: () => {
           fire('pause');
           fire('reset');
@@ -261,21 +261,21 @@ function AppInner() {
       activeMode={activeMode}
       onActiveModeChange={handleActiveModeChange}
       sizes={persistedSizes}
-      onSizesChange={(sizes) =>
+      onSizesChange={(sizes) => {
         setStoredLayout((prev) => ({
           ...prev,
           shell: { ...prev?.shell, sizes },
           activeMode,
-        }))
-      }
+        }));
+      }}
       collapsed={persistedCollapsed}
-      onCollapsedChange={(collapsed) =>
+      onCollapsedChange={(collapsed) => {
         setStoredLayout((prev) => ({
           ...prev,
           shell: { ...prev?.shell, collapsed },
           activeMode,
-        }))
-      }
+        }));
+      }}
     >
       <Shell.Top>
         <Toolbar>
@@ -286,16 +286,15 @@ function AppInner() {
           <Toolbar.Divider />
           <Toolbar.Item
             active={pickerOpen}
-            onClick={() => setPickerOpen((v) => !v)}
+            onClick={() => {
+              setPickerOpen((v) => !v);
+            }}
             aria-label="Add tool"
           >
             + Add
           </Toolbar.Item>
           <Toolbar.Spacer />
-          <AppearanceControls
-            appearance={appearance}
-            onAppearanceChange={setAppearance}
-          />
+          <AppearanceControls appearance={appearance} onAppearanceChange={setAppearance} />
         </Toolbar>
       </Shell.Top>
 
@@ -360,10 +359,7 @@ function AppInner() {
         <SplitSurface orientation="vertical">
           <SplitSurface.Pane id="inspector" defaultSize="50%" minSize="120px">
             <Panel>
-              <Panel.Header
-                title="Inspector"
-                icon={<span aria-hidden="true">ⓘ</span>}
-              />
+              <Panel.Header title="Inspector" icon={<span aria-hidden="true">ⓘ</span>} />
               <Panel.Body>
                 <Inspector />
               </Panel.Body>
@@ -371,10 +367,7 @@ function AppInner() {
           </SplitSurface.Pane>
           <SplitSurface.Pane id="outline" defaultSize="50%" minSize="120px">
             <Panel>
-              <Panel.Header
-                title="Outline"
-                icon={<span aria-hidden="true">≡</span>}
-              />
+              <Panel.Header title="Outline" icon={<span aria-hidden="true">≡</span>} />
               <Panel.Body flush>
                 <Outline />
               </Panel.Body>
@@ -388,9 +381,7 @@ function AppInner() {
           <Panel.Header
             title="Console"
             icon={<span aria-hidden="true">▶</span>}
-            actions={
-              <PanelAction aria-label="Clear console" icon="⌫" />
-            }
+            actions={<PanelAction aria-label="Clear console" icon="⌫" />}
           />
           <Panel.Body flush noScroll>
             <Console />

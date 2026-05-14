@@ -160,6 +160,21 @@ export const App = () => (
 
 A full annotated example lives at `examples/ide-demo/` — runnable with `pnpm --filter ide-demo dev`.
 
+### Nested shells
+
+Every region renders a semantic HTML5 landmark by default (`Top → <header>`, `Left/Right/Bottom → <aside>`, `Center → <main>`, `Footer → <footer>`). When you nest a Shell inside an outer page that already owns those landmarks — embedded previews, test fixtures, side-by-side IDE panes — pass `as` to opt out and avoid duplicate landmarks:
+
+```tsx
+<Shell defaultSizes={{ top: 32, left: 240, right: 280, footer: 22 }}>
+  <Shell.Top as="div">{/* outer page already has <header> */}</Shell.Top>
+  <Shell.Left as="div">{/* nested aside is fine, but div is too */}</Shell.Left>
+  <Shell.Center as="section">{/* outer <main> already exists */}</Shell.Center>
+  <Shell.Footer as="div">{/* outer page owns <footer> */}</Shell.Footer>
+</Shell>
+```
+
+Allowed: `'header' | 'aside' | 'main' | 'footer' | 'section' | 'div'`. The `data-region` attribute and CSS hooks stay identical — only the rendered tag changes.
+
 ## Primitive cheat sheet
 
 | Primitive | Owns | Controlled props |

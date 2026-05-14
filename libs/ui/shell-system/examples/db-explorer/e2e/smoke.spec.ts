@@ -29,7 +29,9 @@ test.describe('db-explorer smoke', () => {
     await expect(page.getByText('table: orders')).toBeVisible();
   });
 
-  test('Query mode shows Editor + ResultsGrid in Shell.Bottom; Run populates results', async ({ page }) => {
+  test('Query mode shows Editor + ResultsGrid in Shell.Bottom; Run populates results', async ({
+    page,
+  }) => {
     await page.goto('/');
     await page.getByRole('button', { name: '⌘ Query', exact: true }).click();
     // Editor visible in the dock.

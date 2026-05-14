@@ -2,7 +2,10 @@ import { useState } from 'react';
 import './Console.css';
 
 type LogKind = 'log' | 'info' | 'warn' | 'error';
-type Line = { kind: LogKind; text: string };
+interface Line {
+  kind: LogKind;
+  text: string;
+}
 
 const INITIAL: Line[] = [
   { kind: 'log', text: '$ pnpm dev' },
@@ -20,7 +23,7 @@ export function Console() {
   const [lines, setLines] = useState<Line[]>(INITIAL);
   const [draft, setDraft] = useState('');
 
-  const submit = (e: React.FormEvent) => {
+  const submit = (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     const text = draft.trim();
     if (!text) return;
@@ -51,7 +54,9 @@ export function Console() {
           name="console-input"
           placeholder="Type a command (mock)"
           value={draft}
-          onChange={(e) => setDraft(e.target.value)}
+          onChange={(e) => {
+            setDraft(e.target.value);
+          }}
           aria-label="Console input"
         />
       </form>

@@ -57,9 +57,15 @@ const BUILDS = [
   {
     name: 'theme-default-light',
     // color-base.json must be included so the `*-color` aliases re-resolve at
-    // this selector's scope. Without it, `--shell-bg-2-color` would only
-    // exist on :root and would bake :root's `--shell-bg-2`, defeating
-    // ancestor composition (e.g. <html class="…dark…"><body class="shell-light">).
+    // this selector's scope. Per W3C CSS Custom Properties Level 1, var()
+    // inside custom-property values substitutes at COMPUTED-VALUE TIME at
+    // the declaring element, and inheritance copies the substituted value.
+    // Without redeclaring `--shell-bg-2-color: hsl(var(--shell-bg-2))` here,
+    // descendants of a non-root theme/mode class would inherit the root-baked
+    // color even when --shell-bg-2 is overridden at their scope.
+    // Empirical guards:
+    //   - tests/cascade-invariant.test.ts (build-time CSS-text check)
+    //   - examples/ide-demo/e2e/themes.spec.ts (runtime split-across-ancestors)
     source: ['tokens/themes/default/light.json', 'tokens/color-base.json'],
     buildPath: 'src/tokens/',
     destination: 'light.css',

@@ -12,8 +12,7 @@ const SAMPLES: Record<string, string> = {
   default: 'SELECT * FROM users;',
   joined:
     'SELECT users.email, orders.total_cents\nFROM orders\nJOIN users ON users.id = orders.user_id\nLIMIT 8;',
-  aggregate:
-    'SELECT status, COUNT(*) AS n\nFROM orders\nGROUP BY status;',
+  aggregate: 'SELECT status, COUNT(*) AS n\nFROM orders\nGROUP BY status;',
 };
 
 export function QueryEditor({ params }: { params?: QueryEditorParams }) {
@@ -47,12 +46,16 @@ export function QueryEditor({ params }: { params?: QueryEditorParams }) {
     <div className="qry-editor">
       <header className="qry-editor-header">
         <span>SQL</span>
-        <button type="button" className="qry-run" onClick={run}>▶ Run</button>
+        <button type="button" className="qry-run" onClick={run}>
+          ▶ Run
+        </button>
       </header>
       <textarea
         className="qry-editor-input"
         value={sql}
-        onChange={(e) => setSql(e.target.value)}
+        onChange={(e) => {
+          setSql(e.target.value);
+        }}
         spellCheck={false}
         aria-label="SQL query"
       />

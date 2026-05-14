@@ -54,9 +54,9 @@ export function Editor({ params = {} }: { params?: EditorParams }) {
           </span>
         ))}
       </div>
-      <pre className="ed-code" aria-label={`Source of ${filename}`}>
-        {source}
-      </pre>
+      <section aria-label={`Source of ${filename}`}>
+        <pre className="ed-code">{source}</pre>
+      </section>
     </div>
   );
 }

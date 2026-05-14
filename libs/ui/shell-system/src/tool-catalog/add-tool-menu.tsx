@@ -49,15 +49,16 @@ interface RenderedGroup {
 }
 
 /**
- * `<AddToolMenu>` — a built-in opinionated picker UI. Renders a flat or
- * grouped list of tools with their built-in and saved configurations, and
- * emits a `ToolPick` when the user clicks an entry.
+ * `<AddToolMenu>` — a built-in picker UI. Renders a flat or grouped list of
+ * tools with their built-in and saved configurations, and emits a `ToolPick`
+ * when the user clicks an entry.
  *
- * Intentionally minimal: this is a starter UX, not a polished combobox.
- * For richer pickers (search, keyboard nav, virtualized lists), build your
- * own component from `registry.listTools()` and
- * `registry.listConfigurations()` directly — the registry is the source of
- * truth either way.
+ * Intentionally minimal: a flat button list, not a keyboard-driven menu.
+ * Tab navigation works natively through the buttons; there is NO roving
+ * focus, ArrowUp/Down navigation, Home/End, Escape, or focus trap. The
+ * component does NOT advertise `role="menu"` — for a keyboard-rich menu UX,
+ * build your own component from `registry.listTools()` and
+ * `registry.listConfigurations()` directly.
  *
  * Styled via shell-system tokens (`--shell-bg-*`, `--shell-fg-*`,
  * `--shell-pad-*`) — no inline color literals.
@@ -111,17 +112,12 @@ export function AddToolMenu({
   }, [allTools]);
 
   return (
-    <div
-      role="menu"
-      aria-label={label ?? 'Add tool'}
-      className={cx('shell-add-tool-menu', className)}
-    >
+    <div className={cx('shell-add-tool-menu', className)}>
       {label !== undefined && <div className="shell-add-tool-menu-label">{label}</div>}
       {groups.map((group) => (
-        <div
+        <section
           key={group.groupId}
           className="shell-add-tool-menu-group"
-          role="group"
           aria-label={group.groupLabel}
         >
           {group.groupId !== '__default__' && (
@@ -139,7 +135,6 @@ export function AddToolMenu({
                 <button
                   key={toolId}
                   type="button"
-                  role="menuitem"
                   className="shell-add-tool-menu-item"
                   onClick={() => {
                     onPick({
@@ -164,10 +159,7 @@ export function AddToolMenu({
                   )}
                   <span className="shell-add-tool-menu-label-text">{tool.label}</span>
                   {hasConfigs && (
-                    <span
-                      className="shell-add-tool-menu-meta"
-                      aria-label={`${builtin.length + saved.length} configurations`}
-                    >
+                    <span className="shell-add-tool-menu-meta">
                       {builtin.length + saved.length}
                     </span>
                   )}
@@ -191,7 +183,6 @@ export function AddToolMenu({
                       <button
                         key={`builtin:${c.id}`}
                         type="button"
-                        role="menuitem"
                         className="shell-add-tool-menu-config"
                         onClick={() => {
                           onPick({
@@ -211,7 +202,6 @@ export function AddToolMenu({
                       <button
                         key={`saved:${c.id}`}
                         type="button"
-                        role="menuitem"
                         className="shell-add-tool-menu-config"
                         data-source="saved"
                         onClick={() => {
@@ -232,7 +222,6 @@ export function AddToolMenu({
                 ) : (
                   <button
                     type="button"
-                    role="menuitem"
                     className="shell-add-tool-menu-config"
                     onClick={() => {
                       onPick({ toolId });
@@ -244,7 +233,7 @@ export function AddToolMenu({
               </div>
             );
           })}
-        </div>
+        </section>
       ))}
     </div>
   );

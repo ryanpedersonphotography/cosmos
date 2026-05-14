@@ -15,6 +15,7 @@ interface ChromeMeasurements {
   panelHeaderFontWeight: number;
   panelHeaderLetterSpacing: number;
   toolbarItemRadius: number;
+  toolbarItemPaddingLeft: number;
   toolbarHeight: number;
 }
 
@@ -40,6 +41,7 @@ async function measureChrome(page: import('@playwright/test').Page): Promise<Chr
       panelHeaderFontWeight: headerCs ? parseInt(headerCs.fontWeight, 10) : 0,
       panelHeaderLetterSpacing: headerCs ? parseEm(headerCs.letterSpacing) : 0,
       toolbarItemRadius: itemCs ? parsePx(itemCs.borderTopLeftRadius) : 0,
+      toolbarItemPaddingLeft: itemCs ? parsePx(itemCs.paddingLeft) : 0,
       toolbarHeight: tbCs ? parsePx(tbCs.height) : 0,
     };
   });
@@ -54,6 +56,7 @@ test.describe('Style axis changes computed component chrome', () => {
     const baseline = await measureChrome(page);
     expect(baseline.panelHeaderHeight, 'default header height').toBe(28);
     expect(baseline.toolbarItemRadius, 'default toolbar item radius').toBe(3);
+    expect(baseline.toolbarItemPaddingLeft, 'default toolbar item padding-left').toBe(6);
     expect(baseline.panelHeaderFontWeight, 'default header font-weight').toBe(500);
 
     // Switch to Manhattan — denser, sharper, heavier.
@@ -63,6 +66,7 @@ test.describe('Style axis changes computed component chrome', () => {
     expect(manhattan.panelHeaderPaddingLeft, 'Manhattan header padding-left').toBe(8);
     expect(manhattan.panelHeaderFontWeight, 'Manhattan header font-weight').toBe(600);
     expect(manhattan.toolbarItemRadius, 'Manhattan toolbar item radius').toBe(0);
+    expect(manhattan.toolbarItemPaddingLeft, 'Manhattan toolbar item padding-left').toBe(5);
     expect(manhattan.toolbarHeight, 'Manhattan toolbar height').toBe(28);
 
     // Switch to SoHo — airier, softer.
@@ -71,6 +75,7 @@ test.describe('Style axis changes computed component chrome', () => {
     expect(soho.panelHeaderHeight, 'SoHo header height').toBe(32);
     expect(soho.panelHeaderPaddingLeft, 'SoHo header padding-left').toBe(14);
     expect(soho.toolbarItemRadius, 'SoHo toolbar item radius').toBe(6);
+    expect(soho.toolbarItemPaddingLeft, 'SoHo toolbar item padding-left').toBe(8);
     expect(soho.toolbarHeight, 'SoHo toolbar height').toBe(36);
 
     // Sanity: counter-direction. SoHo > default > Manhattan on every density axis.

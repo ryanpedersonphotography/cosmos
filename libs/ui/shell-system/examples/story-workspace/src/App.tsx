@@ -119,7 +119,9 @@ function ModeSwitcher() {
         <Toolbar.Item
           key={m}
           active={activeMode === m}
-          onClick={() => setActiveMode(m)}
+          onClick={() => {
+            setActiveMode(m);
+          }}
         >
           {m === 'draft'
             ? '✎ Draft'
@@ -140,9 +142,7 @@ export function App() {
     shell: staticShellLayouts.draft.shell,
   });
 
-  const [activeMode, setActiveMode] = useState<string>(
-    storedLayout?.activeMode ?? 'draft',
-  );
+  const [activeMode, setActiveMode] = useState<string>(storedLayout?.activeMode ?? 'draft');
   const [storyId, setStoryId] = useState<string>('lab-notebook');
   const [colorMode, setColorMode] = useState<'dark' | 'light'>('dark');
   // Tick the sidebar's word counts every 2s so it stays in sync with the
@@ -150,8 +150,12 @@ export function App() {
   // to know about the other; both speak to the same localStorage prefix.
   const [refreshTick, setRefreshTick] = useState(0);
   useEffect(() => {
-    const id = window.setInterval(() => setRefreshTick((t) => t + 1), 2000);
-    return () => window.clearInterval(id);
+    const id = window.setInterval(() => {
+      setRefreshTick((t) => t + 1);
+    }, 2000);
+    return () => {
+      window.clearInterval(id);
+    };
   }, []);
 
   useEffect(() => {
@@ -176,10 +180,7 @@ export function App() {
     [],
   );
 
-  const dockLayout = useMemo(
-    () => makeDockLayout(activeMode, storyId),
-    [activeMode, storyId],
-  );
+  const dockLayout = useMemo(() => makeDockLayout(activeMode, storyId), [activeMode, storyId]);
 
   const handleActiveModeChange = (next: string) => {
     setActiveMode(next);
@@ -198,21 +199,21 @@ export function App() {
       activeMode={activeMode}
       onActiveModeChange={handleActiveModeChange}
       sizes={storedLayout?.shell?.sizes}
-      onSizesChange={(sizes) =>
+      onSizesChange={(sizes) => {
         setStoredLayout((prev) => ({
           ...prev,
           shell: { ...prev?.shell, sizes },
           activeMode,
-        }))
-      }
+        }));
+      }}
       collapsed={storedLayout?.shell?.collapsed}
-      onCollapsedChange={(collapsed) =>
+      onCollapsedChange={(collapsed) => {
         setStoredLayout((prev) => ({
           ...prev,
           shell: { ...prev?.shell, collapsed },
           activeMode,
-        }))
-      }
+        }));
+      }}
     >
       <Shell.Top>
         <Toolbar>
@@ -222,9 +223,9 @@ export function App() {
           <Toolbar.Spacer />
           <Toolbar.Item
             active={colorMode === 'light'}
-            onClick={() =>
-              setColorMode(colorMode === 'light' ? 'dark' : 'light')
-            }
+            onClick={() => {
+              setColorMode(colorMode === 'light' ? 'dark' : 'light');
+            }}
             aria-label="Toggle light mode"
           >
             {colorMode === 'light' ? '☀' : '☾'}
@@ -236,11 +237,7 @@ export function App() {
         <Panel>
           <Panel.Header title="Stories" icon={<span aria-hidden="true">📚</span>} />
           <Panel.Body flush>
-            <ToolHost
-              registry={registry}
-              toolId="story-list"
-              params={storyListParams}
-            />
+            <ToolHost registry={registry} toolId="story-list" params={storyListParams} />
           </Panel.Body>
         </Panel>
       </Shell.Left>

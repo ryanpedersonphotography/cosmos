@@ -15,31 +15,34 @@ interface AppearanceControlsProps {
   onAppearanceChange: (appearance: Appearance) => void;
 }
 
-export function AppearanceControls({
-  appearance,
-  onAppearanceChange,
-}: AppearanceControlsProps) {
+export function AppearanceControls({ appearance, onAppearanceChange }: AppearanceControlsProps) {
   return (
     <>
       <AppearanceSegment
         label="Theme"
         value={appearance.theme}
         options={APPEARANCE_THEMES}
-        onChange={(theme) => onAppearanceChange({ ...appearance, theme })}
+        onChange={(theme) => {
+          onAppearanceChange({ ...appearance, theme });
+        }}
       />
       <Toolbar.Divider />
       <AppearanceSegment
         label="Style"
         value={appearance.style}
         options={APPEARANCE_STYLES}
-        onChange={(style) => onAppearanceChange({ ...appearance, style })}
+        onChange={(style) => {
+          onAppearanceChange({ ...appearance, style });
+        }}
       />
       <Toolbar.Divider />
       <AppearanceSegment
         label="Mode"
         value={appearance.mode}
         options={APPEARANCE_MODES}
-        onChange={(mode) => onAppearanceChange({ ...appearance, mode })}
+        onChange={(mode) => {
+          onAppearanceChange({ ...appearance, mode });
+        }}
       />
     </>
   );
@@ -65,7 +68,9 @@ function AppearanceSegment<T extends AppearanceTheme | AppearanceStyle | Appeara
         <Toolbar.Item
           key={option.id}
           active={value === option.id}
-          onClick={() => onChange(option.id)}
+          onClick={() => {
+            onChange(option.id);
+          }}
           aria-label={`Set ${label.toLowerCase()} ${option.label.toLowerCase()}`}
         >
           {option.label}

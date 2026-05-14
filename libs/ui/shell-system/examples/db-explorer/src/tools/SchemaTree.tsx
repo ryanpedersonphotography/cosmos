@@ -12,13 +12,14 @@ export function SchemaTree({ params }: { params?: SchemaTreeParams }) {
     () => new Set(params?.highlight ? [params.highlight] : []),
   );
 
-  const toggle = (t: string) =>
+  const toggle = (t: string) => {
     setExpanded((prev) => {
       const next = new Set(prev);
       if (next.has(t)) next.delete(t);
       else next.add(t);
       return next;
     });
+  };
 
   return (
     <ul className="schema-tree" aria-label="Schema">
@@ -31,7 +32,9 @@ export function SchemaTree({ params }: { params?: SchemaTreeParams }) {
               className="schema-table-header"
               data-active={t.name === params?.highlight ? 'true' : undefined}
               aria-expanded={open}
-              onClick={() => toggle(t.name)}
+              onClick={() => {
+                toggle(t.name);
+              }}
             >
               <span className="schema-twirl">{open ? '▾' : '▸'}</span>
               <span className="schema-table-name">{t.name}</span>
@@ -43,7 +46,11 @@ export function SchemaTree({ params }: { params?: SchemaTreeParams }) {
                   <li key={c.name} className="schema-column">
                     <span className="schema-col-name">{c.name}</span>
                     <span className="schema-col-type">{c.type}</span>
-                    {c.primary && <span className="schema-tag" data-tag="pk">PK</span>}
+                    {c.primary && (
+                      <span className="schema-tag" data-tag="pk">
+                        PK
+                      </span>
+                    )}
                     {c.fk && (
                       <span className="schema-tag" data-tag="fk">
                         FK→{c.fk.table}

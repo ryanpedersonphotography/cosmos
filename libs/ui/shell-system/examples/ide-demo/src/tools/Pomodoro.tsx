@@ -35,8 +35,7 @@ function reducer(state: PomodoroState, action: Action): PomodoroState {
       if (!state.running) return state;
       const next = state.remainingMs - action.deltaMs;
       if (next <= 0) {
-        const nextPhase: PomodoroPhase =
-          state.phase === 'focus' ? 'break' : 'focus';
+        const nextPhase: PomodoroPhase = state.phase === 'focus' ? 'break' : 'focus';
         const ms = nextPhase === 'focus' ? FOCUS_MS : BREAK_MS;
         return { phase: nextPhase, remainingMs: ms, running: true };
       }
@@ -66,7 +65,7 @@ function format(ms: number): string {
  */
 export function Pomodoro() {
   const [state, dispatch] = useReducer(reducer, {
-    phase: 'idle' as PomodoroPhase,
+    phase: 'idle',
     remainingMs: 0,
     running: false,
   });
@@ -99,15 +98,12 @@ export function Pomodoro() {
       dispatch({ type: 'tick', deltaMs: delta });
     }, 500);
     lastTickRef.current = performance.now();
-    return () => window.clearInterval(id);
+    return () => {
+      window.clearInterval(id);
+    };
   }, [state.running]);
 
-  const label =
-    state.phase === 'idle'
-      ? 'Idle'
-      : state.phase === 'focus'
-        ? 'Focus'
-        : 'Break';
+  const label = state.phase === 'idle' ? 'Idle' : state.phase === 'focus' ? 'Focus' : 'Break';
 
   return (
     <div className="pomodoro" data-phase={state.phase}>
@@ -118,19 +114,28 @@ export function Pomodoro() {
       <div className="pomodoro-controls">
         <button
           type="button"
-          onClick={() => dispatch({ type: 'start' })}
+          onClick={() => {
+            dispatch({ type: 'start' });
+          }}
           disabled={state.running}
         >
           Start
         </button>
         <button
           type="button"
-          onClick={() => dispatch({ type: 'pause' })}
+          onClick={() => {
+            dispatch({ type: 'pause' });
+          }}
           disabled={!state.running}
         >
           Pause
         </button>
-        <button type="button" onClick={() => dispatch({ type: 'reset' })}>
+        <button
+          type="button"
+          onClick={() => {
+            dispatch({ type: 'reset' });
+          }}
+        >
           Reset
         </button>
       </div>

@@ -19,6 +19,8 @@ export type {
   ShellCollapsed,
   ShellRegion,
   ShellResizableRegion,
+  ShellRegionProps,
+  ShellRegionElement,
   UseShellResult,
   UseModeResult,
 } from './shell';

@@ -1,13 +1,13 @@
 import './Welcome.css';
 
-const QUICK_ACTIONS: Array<{ label: string; hint: string }> = [
+const QUICK_ACTIONS: { label: string; hint: string }[] = [
   { label: 'New File', hint: '⌘N' },
   { label: 'Open Folder…', hint: '⌘O' },
   { label: 'Clone Repository…', hint: '' },
   { label: 'Connect to Server…', hint: '' },
 ];
 
-const RECENT: Array<{ name: string; path: string }> = [
+const RECENT: { name: string; path: string }[] = [
   { name: 'shell-system', path: '~/Cosmos/shell-system' },
   { name: 'cosmos-creator-v3', path: '~/Cosmos/cosmos-creator-v3' },
   { name: 'ui-shell', path: '~/Cosmos/ui-shell' },

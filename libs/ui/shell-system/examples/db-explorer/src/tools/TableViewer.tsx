@@ -12,10 +12,7 @@ export function TableViewer({ params }: { params?: TableViewerParams }) {
   const tableName = params?.tableName ?? 'users';
   const limit = params?.limit ?? 12;
 
-  const table = useMemo(
-    () => TABLES.find((t) => t.name === tableName),
-    [tableName],
-  );
+  const table = useMemo(() => TABLES.find((t) => t.name === tableName), [tableName]);
   const rows = useMemo(() => getRows(tableName, limit), [tableName, limit]);
 
   if (!table) {
@@ -38,8 +35,16 @@ export function TableViewer({ params }: { params?: TableViewerParams }) {
                 <th key={c.name}>
                   <span>{c.name}</span>
                   <span className="tbl-view-coltype">{c.type}</span>
-                  {c.primary && <span className="tbl-view-tag" data-tag="pk">PK</span>}
-                  {c.fk && <span className="tbl-view-tag" data-tag="fk">FK</span>}
+                  {c.primary && (
+                    <span className="tbl-view-tag" data-tag="pk">
+                      PK
+                    </span>
+                  )}
+                  {c.fk && (
+                    <span className="tbl-view-tag" data-tag="fk">
+                      FK
+                    </span>
+                  )}
                 </th>
               ))}
             </tr>
@@ -58,9 +63,11 @@ export function TableViewer({ params }: { params?: TableViewerParams }) {
                 <tr key={rowKey}>
                   {table.columns.map((c: ColumnDef) => (
                     <td key={c.name}>
-                      {row[c.name] === null
-                        ? <span className="tbl-view-null">NULL</span>
-                        : String(row[c.name])}
+                      {row[c.name] === null ? (
+                        <span className="tbl-view-null">NULL</span>
+                      ) : (
+                        String(row[c.name])
+                      )}
                     </td>
                   ))}
                 </tr>

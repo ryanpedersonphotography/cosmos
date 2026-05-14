@@ -38,12 +38,11 @@ export function StoryEditor({ params }: { params?: StoryEditorParams }) {
 
   useEffect(() => {
     const id = window.setTimeout(() => {
-      window.localStorage.setItem(
-        `${STORAGE_PREFIX}${storyId}`,
-        JSON.stringify({ title, body }),
-      );
+      window.localStorage.setItem(`${STORAGE_PREFIX}${storyId}`, JSON.stringify({ title, body }));
     }, 300);
-    return () => window.clearTimeout(id);
+    return () => {
+      window.clearTimeout(id);
+    };
   }, [storyId, title, body]);
 
   const wordCount = body.trim() === '' ? 0 : body.trim().split(/\s+/).length;
@@ -53,7 +52,9 @@ export function StoryEditor({ params }: { params?: StoryEditorParams }) {
       <input
         className="story-editor-title"
         value={title}
-        onChange={(e) => setTitle(e.target.value)}
+        onChange={(e) => {
+          setTitle(e.target.value);
+        }}
         aria-label="Story title"
         spellCheck={params?.spellCheck ?? true}
       />
@@ -61,7 +62,9 @@ export function StoryEditor({ params }: { params?: StoryEditorParams }) {
         className="story-editor-body"
         value={body}
         placeholder="Start typing your story…"
-        onChange={(e) => setBody(e.target.value)}
+        onChange={(e) => {
+          setBody(e.target.value);
+        }}
         aria-label="Story body"
         spellCheck={params?.spellCheck ?? true}
       />

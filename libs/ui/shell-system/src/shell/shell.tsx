@@ -532,100 +532,127 @@ function ShellEdge({ region }: ShellEdgeProps) {
   );
 }
 
-type ShellRegionProps = React.HTMLAttributes<HTMLElement>;
+/**
+ * Tags Shell regions are allowed to render as. The default for each region
+ * is a semantic HTML5 landmark, but consumers can override via `as` — common
+ * when nesting one Shell inside another (a page already has a `<main>`, an
+ * embedded shell should use `<div>` or `<section>` to avoid duplicate
+ * landmarks). Constrained to layout-appropriate elements so the prop can't
+ * land on something nonsensical like `<tr>` or `<option>`.
+ */
+export type ShellRegionElement = 'header' | 'aside' | 'main' | 'footer' | 'section' | 'div';
 
-// Each region renders a semantic HTML5 landmark element so screen readers can
-// navigate the shell skeleton structurally:
+export type ShellRegionProps = React.HTMLAttributes<HTMLElement> & {
+  /**
+   * Override the rendered element. Defaults per region:
+   *   Top → 'header', Left/Right/Bottom → 'aside', Center → 'main',
+   *   Footer → 'footer'.
+   * Use `'div'` or `'section'` for nested-shell scenarios where the
+   * default landmark would duplicate one already on the page.
+   */
+  as?: ShellRegionElement;
+};
+
+// Each region renders a semantic HTML5 landmark by default so screen readers
+// can navigate the shell skeleton structurally:
 //   Top    -> <header>  (banner)
 //   Left   -> <aside>   (complementary)
 //   Right  -> <aside>   (complementary)
 //   Center -> <main>    (main)
 //   Bottom -> <aside>   (complementary — auxiliary panel like terminal/output)
 //   Footer -> <footer>  (contentinfo — statusbar)
+// Each region accepts `as` to override the rendered element when the default
+// landmark would conflict with an outer page or shell.
 
-function ShellTop({ className, children, ...props }: ShellRegionProps) {
+function ShellTop({ as = 'header', className, children, ...props }: ShellRegionProps) {
   const { sizes } = useShellContext();
   if (sizes.top === 0) return null;
+  const Element = as;
   return (
-    <header
+    <Element
       data-region="top"
       className={cx('shell-region', 'shell-region-top', className)}
       {...props}
     >
       {children}
       <ShellEdge region="top" />
-    </header>
+    </Element>
   );
 }
 
-function ShellLeft({ className, children, ...props }: ShellRegionProps) {
+function ShellLeft({ as = 'aside', className, children, ...props }: ShellRegionProps) {
   const { sizes } = useShellContext();
   if (sizes.left === 0) return null;
+  const Element = as;
   return (
-    <aside
+    <Element
       data-region="left"
       className={cx('shell-region', 'shell-region-left', className)}
       {...props}
     >
       {children}
       <ShellEdge region="left" />
-    </aside>
+    </Element>
   );
 }
 
-function ShellRight({ className, children, ...props }: ShellRegionProps) {
+function ShellRight({ as = 'aside', className, children, ...props }: ShellRegionProps) {
   const { sizes } = useShellContext();
   if (sizes.right === 0) return null;
+  const Element = as;
   return (
-    <aside
+    <Element
       data-region="right"
       className={cx('shell-region', 'shell-region-right', className)}
       {...props}
     >
       {children}
       <ShellEdge region="right" />
-    </aside>
+    </Element>
   );
 }
 
-function ShellCenter({ className, children, ...props }: ShellRegionProps) {
+function ShellCenter({ as = 'main', className, children, ...props }: ShellRegionProps) {
+  const Element = as;
   return (
-    <main
+    <Element
       data-region="center"
       className={cx('shell-region', 'shell-region-center', className)}
       {...props}
     >
       {children}
-    </main>
+    </Element>
   );
 }
 
-function ShellBottom({ className, children, ...props }: ShellRegionProps) {
+function ShellBottom({ as = 'aside', className, children, ...props }: ShellRegionProps) {
   const { sizes } = useShellContext();
   if (sizes.bottom === 0) return null;
+  const Element = as;
   return (
-    <aside
+    <Element
       data-region="bottom"
       className={cx('shell-region', 'shell-region-bottom', className)}
       {...props}
     >
       {children}
       <ShellEdge region="bottom" />
-    </aside>
+    </Element>
   );
 }
 
-function ShellFooter({ className, children, ...props }: ShellRegionProps) {
+function ShellFooter({ as = 'footer', className, children, ...props }: ShellRegionProps) {
   const { sizes } = useShellContext();
   if (sizes.footer === 0) return null;
+  const Element = as;
   return (
-    <footer
+    <Element
       data-region="footer"
       className={cx('shell-region', 'shell-region-footer', className)}
       {...props}
     >
       {children}
-    </footer>
+    </Element>
   );
 }
 

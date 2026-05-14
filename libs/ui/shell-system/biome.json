@@ -23,7 +23,10 @@
       "!**/test-results",
       "!src/tokens/**/*.css",
       "!pnpm-lock.yaml",
-      "!examples",
+      "!examples/**/dist",
+      "!examples/**/node_modules",
+      "!examples/**/playwright-report",
+      "!examples/**/test-results",
       "!tokens/**/*.json"
     ]
   },
@@ -72,13 +75,6 @@
       "complexity": {
         "noBannedTypes": "off",
         "noUselessFragments": "off"
-      },
-      "a11y": {
-        "useKeyWithClickEvents": "off",
-        "useSemanticElements": "off",
-        "useAriaPropsForRole": "off",
-        "useAriaPropsSupportedByRole": "off",
-        "useFocusableInteractive": "off"
       }
     }
   },
@@ -90,6 +86,24 @@
           "a11y": {
             "noPositiveTabindex": "off",
             "noNoninteractiveTabindex": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/shell/**",
+        "src/splitter/**",
+        "src/split-surface/**",
+        "src/toolbar/toolbar.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "useSemanticElements": "off",
+            "useAriaPropsForRole": "off",
+            "useAriaPropsSupportedByRole": "off",
+            "useFocusableInteractive": "off"
           }
         }
       }

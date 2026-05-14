@@ -1,9 +1,6 @@
 import { createContext, useContext, useMemo, useRef, type ReactNode } from 'react';
 
-export type PomodoroAction =
-  | { type: 'start' }
-  | { type: 'pause' }
-  | { type: 'reset' };
+export type PomodoroAction = { type: 'start' } | { type: 'pause' } | { type: 'reset' };
 
 interface PomodoroBusValue {
   /**
@@ -20,11 +17,7 @@ const PomodoroBusContext = createContext<PomodoroBusValue | null>(null);
 export function PomodoroBusProvider({ children }: { children: ReactNode }) {
   const dispatchRef = useRef<((action: PomodoroAction) => void) | null>(null);
   const value = useMemo<PomodoroBusValue>(() => ({ dispatch: dispatchRef }), []);
-  return (
-    <PomodoroBusContext.Provider value={value}>
-      {children}
-    </PomodoroBusContext.Provider>
-  );
+  return <PomodoroBusContext.Provider value={value}>{children}</PomodoroBusContext.Provider>;
 }
 
 /**
