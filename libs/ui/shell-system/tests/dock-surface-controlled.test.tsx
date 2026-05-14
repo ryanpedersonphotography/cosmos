@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, waitFor } from '@testing-library/react';
+import { act, render, waitFor } from '@testing-library/react';
 import { DockSurface, type DockTool, type DockviewApi } from '@/dock-surface';
 import type { SerializedDockLayout } from '@/types/layout';
 
@@ -63,7 +63,9 @@ describe('DockSurface — controlled `layout`', () => {
     await waitFor(() => expect(onReady).toHaveBeenCalledTimes(1));
     const captured = api();
     expect(captured).toBeDefined();
-    captured?.addPanel({ id: 'n2', component: 'note', title: 'n2' });
+    await act(async () => {
+      captured?.addPanel({ id: 'n2', component: 'note', title: 'n2' });
+    });
     await waitFor(() => expect(onLayoutChange).toHaveBeenCalled());
     const lastSnap = onLayoutChange.mock.calls.at(-1)?.[0];
     expect(lastSnap).toBeDefined();
