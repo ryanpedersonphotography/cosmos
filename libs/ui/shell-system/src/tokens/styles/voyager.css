@@ -1,0 +1,13 @@
+/**
+ * shell-system tokens — generated from tokens/*.json by style-dictionary.
+ * Do NOT hand-edit. Run `pnpm tokens` to regenerate after changing JSON sources.
+ * 
+ * Voyager — balanced default. Practical, readable, neutral density.
+ * Apply `.shell-style-voyager` on <html>, <body>, or any subtree.
+ */
+
+:root.shell-style-voyager, .shell-style-voyager {
+  --shell-radius-surface: 0; /** Outer surfaces — Shell + Region edges stay sharp */
+  --shell-radius-input: 3px; /** Input/button rounding */
+  --shell-radius-chip: 4px; /** Chip / tab-group / badge rounding */
+}

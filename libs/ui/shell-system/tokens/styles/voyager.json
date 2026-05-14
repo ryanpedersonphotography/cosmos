@@ -1,0 +1,7 @@
+{
+  "_design-intent": "Voyager — balanced default. Practical, readable, neutral density. The baseline every other style is judged against. Emits as a no-op `.shell-style-voyager` class so consumers can opt into the baseline explicitly; no class and `.shell-style-voyager` produce identical computed styles.",
+
+  "radius-surface": { "value": "0",   "type": "dimension", "comment": "Outer surfaces — Shell + Region edges stay sharp" },
+  "radius-input":   { "value": "3px", "type": "dimension", "comment": "Input/button rounding" },
+  "radius-chip":    { "value": "4px", "type": "dimension", "comment": "Chip / tab-group / badge rounding" }
+}

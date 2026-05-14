@@ -24,8 +24,11 @@
     "./themes/default-light.css": "./dist/themes/default-light.css",
     "./themes/ocean-dark.css": "./dist/themes/ocean-dark.css",
     "./themes/ocean-light.css": "./dist/themes/ocean-light.css",
-    "./styles/manhattan.css": "./dist/styles/manhattan.css",
-    "./styles/soho.css": "./dist/styles/soho.css"
+    "./styles/voyager.css": "./dist/styles/voyager.css",
+    "./styles/nautilus.css": "./dist/styles/nautilus.css",
+    "./styles/meadow.css": "./dist/styles/meadow.css",
+    "./styles/observatory.css": "./dist/styles/observatory.css",
+    "./styles/lantern.css": "./dist/styles/lantern.css"
   },
   "sideEffects": [
     "**/*.css"

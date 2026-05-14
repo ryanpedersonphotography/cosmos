@@ -2,7 +2,7 @@
  * shell-system tokens — generated from tokens/*.json by style-dictionary.
  * Do NOT hand-edit. Run `pnpm tokens` to regenerate after changing JSON sources.
  * 
- * Baseline: default style + default theme + dark mode.
+ * Baseline: Voyager style + default theme + dark mode.
  * Override at :root or any scope to re-theme.
  */
 
@@ -41,6 +41,7 @@
   --shell-size-action: 22px;
   --shell-size-icon: 14px;
   --shell-size-icon-sm: 12px;
+  --shell-radius-pill: 9999px; /** Pill shape — primitive, not a style-axis choice */
   --shell-font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --shell-font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --shell-text-xs: 10.5px;
@@ -65,7 +66,6 @@
   --shell-radius-surface: 0; /** Outer surfaces — Shell + Region edges stay sharp */
   --shell-radius-input: 3px; /** Input/button rounding */
   --shell-radius-chip: 4px; /** Chip / tab-group / badge rounding */
-  --shell-radius-pill: 9999px; /** Pill shape — independent of style */
   --shell-bg-0: 20 9% 7%; /** App background — outermost surface */
   --shell-bg-1: 30 13% 9%; /** Recessed surface — region bg */
   --shell-bg-2: 30 13% 12%; /** Default surface — panel body */

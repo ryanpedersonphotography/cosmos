@@ -13,9 +13,13 @@ const TOKEN_CSS: Array<[string, string]> = [
   ['src/tokens/themes/default-light.css', 'dist/themes/default-light.css'],
   ['src/tokens/themes/ocean-dark.css', 'dist/themes/ocean-dark.css'],
   ['src/tokens/themes/ocean-light.css', 'dist/themes/ocean-light.css'],
-  // Alternative styles.
-  ['src/tokens/styles/manhattan.css', 'dist/styles/manhattan.css'],
-  ['src/tokens/styles/soho.css', 'dist/styles/soho.css'],
+  // Style axis — five styles in a sharp×dense / sharp×airy / soft×dense /
+  // soft×airy / balanced matrix. Voyager is the no-op explicit baseline.
+  ['src/tokens/styles/voyager.css', 'dist/styles/voyager.css'],
+  ['src/tokens/styles/nautilus.css', 'dist/styles/nautilus.css'],
+  ['src/tokens/styles/meadow.css', 'dist/styles/meadow.css'],
+  ['src/tokens/styles/observatory.css', 'dist/styles/observatory.css'],
+  ['src/tokens/styles/lantern.css', 'dist/styles/lantern.css'],
 ];
 
 const PRIMITIVE_CSS: string[] = [

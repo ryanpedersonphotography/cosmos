@@ -65,8 +65,11 @@ shell-system
     ├── shell-system/themes/default-light.css      (.shell-light class override for the default theme)
     ├── shell-system/themes/ocean-dark.css         (alternative theme — dark)
     ├── shell-system/themes/ocean-light.css        (compound + ancestor-split selectors)
-    ├── shell-system/styles/manhattan.css          (sharp + dense visual style)
-    ├── shell-system/styles/soho.css               (soft + airy visual style)
+    ├── shell-system/styles/voyager.css            (balanced default — no-op explicit baseline)
+    ├── shell-system/styles/nautilus.css           (sharp + dense — instrument-panel)
+    ├── shell-system/styles/meadow.css             (soft + airy — calm, counter to Nautilus)
+    ├── shell-system/styles/observatory.css        (sharp + airy — scientific, data-focused)
+    ├── shell-system/styles/lantern.css            (soft + dense — warm-workbench, counter to Observatory)
     ├── shell-system/styles.css                    (primitive component styles)
     └── shell-system/dockview-theme.css            (dockview-react theme bridge)
 ```
@@ -167,9 +170,9 @@ useSavedToolConfigurations({
 
 - **Mode** (`dark` / `light`) — via `.shell-light` class. Dark is the baseline (`:root`).
 - **Theme palette** (`default` / `ocean` / consumer-authored) — via `.shell-theme-<name>` class. Controls color.
-- **Visual style** (`default` / `manhattan` (sharp + dense) / `soho` (soft + airy) / consumer-authored) — via `.shell-style-<name>` class. Controls shape, density, padding, typography — NOT color.
+- **Visual style** (`voyager` (balanced default) / `nautilus` (sharp + dense) / `meadow` (soft + airy) / `observatory` (sharp + airy) / `lantern` (soft + dense) / consumer-authored) — via `.shell-style-<name>` class. Controls shape, density, padding, typography, divider thickness, opacity, motion duration — explicitly **NOT** color (themes own that). The five built-in styles form a 2×2 matrix plus a balanced center; Voyager IS the baseline so `.shell-style-voyager` is a no-op explicit class.
 
-These compose freely: `<html class="shell-light shell-theme-ocean shell-style-manhattan">`. All three are CSS-class-driven; no JS theme provider, no React context. The three classes can also be split across ancestor elements (`<html class="shell-theme-ocean"><body class="shell-light">`) — `tokens/themes/ocean-light.css` selector handles compound + both ancestor orderings.
+These compose freely: `<html class="shell-light shell-theme-ocean shell-style-observatory">`. All three are CSS-class-driven; no JS theme provider, no React context. The three classes can also be split across ancestor elements (`<html class="shell-theme-ocean"><body class="shell-light">`) — `tokens/themes/ocean-light.css` selector handles compound + both ancestor orderings.
 
 **Tokens are HSL-channel encoded** — `--shell-accent: 20 71% 58%` — so derived alpha tokens (`--shell-accent-soft: hsl(var(--shell-accent) / 0.14)`) track overrides automatically. Components consume the wrapped `-color` aliases (`--shell-accent-color: hsl(var(--shell-accent))`) — these are the **primary** consumable form, NOT a backward-compat layer.
 
@@ -179,10 +182,13 @@ These compose freely: `<html class="shell-light shell-theme-ocean shell-style-ma
 
 **Style intent matrix** (informs where future styles slot in):
 
-|        | Sharp | Soft |
+|              | Sharp         | Soft       |
 |---|---|---|
-| **Dense** | `manhattan` | _(future: Tokyo)_ |
-| **Airy**  | _(future: Brooklyn)_ | `soho` |
+| **Dense**    | `nautilus`    | `lantern`  |
+| **Airy**     | `observatory` | `meadow`   |
+| **Balanced** | `voyager` (center; no-op explicit baseline) |
+
+The style / theme content contract is mechanically enforced by `tests/architecture-invariants.test.ts`: style JSONs may not declare color tokens (bg/fg/accent/border/ring/tab-group/status/tone) or `radius-pill`; theme JSONs may not declare geometry/typography tokens (radius/size/pad/space/text/weight/letter-spacing/divider/opacity/duration).
 
 A new style overrides any of the style-axis tokens declared in `tokens/base.json`: `radius-*`, `size-*`, `pad-*`, `text-*`, `weight-header/label`, `letter-spacing-header/label`, `opacity-muted/disabled`, `divider-size`. See README's "Adding a new style" recipe for the full file checklist.
 

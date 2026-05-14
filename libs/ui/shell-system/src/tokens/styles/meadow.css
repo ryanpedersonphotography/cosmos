@@ -2,11 +2,11 @@
  * shell-system tokens — generated from tokens/*.json by style-dictionary.
  * Do NOT hand-edit. Run `pnpm tokens` to regenerate after changing JSON sources.
  * 
- * SoHo style — softer radii, airier chrome. Counter-direction to Manhattan.
- * Apply `.shell-style-soho` on <html>, <body>, or any subtree.
+ * Meadow — calm, open, gentle. Soft + airy. Counter to Nautilus.
+ * Apply `.shell-style-meadow` on <html>, <body>, or any subtree.
  */
 
-:root.shell-style-soho, .shell-style-soho {
+:root.shell-style-meadow, .shell-style-meadow {
   --shell-size-toolbar: 36px; /** Off-scale — between space-32 and space-40 */
   --shell-size-toolbar-item: 30px; /** Off-scale — between space-28 and space-32 */
   --shell-radius-input: 6px; /** Softer inputs/buttons */

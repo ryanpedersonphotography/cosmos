@@ -2,11 +2,11 @@
  * shell-system tokens — generated from tokens/*.json by style-dictionary.
  * Do NOT hand-edit. Run `pnpm tokens` to regenerate after changing JSON sources.
  * 
- * Manhattan style — sharp, dense, grid-like, heavier tracking, flat.
- * Apply `.shell-style-manhattan` on <html>, <body>, or any subtree.
+ * Nautilus — instrument-panel, compact, precise. Sharp + dense.
+ * Apply `.shell-style-nautilus` on <html>, <body>, or any subtree.
  */
 
-:root.shell-style-manhattan, .shell-style-manhattan {
+:root.shell-style-nautilus, .shell-style-nautilus {
   --shell-pad-toolbar-item: 5px; /** Off-scale — between space-4 and space-6 */
   --shell-size-toolbar-thin: 22px; /** Off-scale by design — sits between space-20 and space-24 */
   --shell-size-toolbar-icon: 22px; /** Off-scale — pairs with size-toolbar-thin */

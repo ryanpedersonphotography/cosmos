@@ -43,8 +43,14 @@ import 'dockview-react/dist/styles/dockview.css'; // Dockview structural CSS
 import 'shell-system/themes/default-light.css';   // Default theme — light mode (.shell-light)
 import 'shell-system/themes/ocean-dark.css';      // Ocean theme — dark (.shell-theme-ocean)
 import 'shell-system/themes/ocean-light.css';     // Ocean theme — light (compound class)
-import 'shell-system/styles/manhattan.css';       // Manhattan style — sharp + dense
-import 'shell-system/styles/soho.css';            // SoHo style — soft + airy
+// Style axis — five styles in a sharp×dense / sharp×airy / soft×dense /
+// soft×airy / balanced matrix. Voyager is the no-op explicit baseline; the
+// other four sit at the corners.
+import 'shell-system/styles/voyager.css';         // Voyager — balanced default (.shell-style-voyager)
+import 'shell-system/styles/nautilus.css';        // Nautilus — sharp + dense (.shell-style-nautilus)
+import 'shell-system/styles/meadow.css';          // Meadow — soft + airy (.shell-style-meadow)
+import 'shell-system/styles/observatory.css';     // Observatory — sharp + airy (.shell-style-observatory)
+import 'shell-system/styles/lantern.css';         // Lantern — soft + dense (.shell-style-lantern)
 ```
 
 ## Composition seam
@@ -70,7 +76,7 @@ shadcn-style composition. The three axes are independent and compose freely:
 |---|---|---|
 | **theme** | color palette | `default`, `ocean` |
 | **mode** | light vs dark | dark (baseline), light |
-| **style** | component feel — shape, density, padding, typography | `default`, `manhattan` (sharp + dense), `soho` (soft + airy) |
+| **style** | component feel — shape, density, padding, typography | `voyager` (balanced default), `nautilus` (sharp + dense), `meadow` (soft + airy), `observatory` (sharp + airy), `lantern` (soft + dense) |
 
 Consumers compose by adding classes to any ancestor element. Empty class set = the baseline (default style, default theme, dark):
 
@@ -78,24 +84,25 @@ Consumers compose by adding classes to any ancestor element. Empty class set = t
 // Default style + ocean theme + light mode
 <html className="shell-theme-ocean shell-light">
 
-// Manhattan style + default theme + dark mode
-<html className="shell-style-manhattan">
+// Nautilus style + default theme + dark mode (sharp, dense, instrument-panel)
+<html className="shell-style-nautilus">
 
-// Full triple — manhattan style + ocean theme + light mode
-<html className="shell-style-manhattan shell-theme-ocean shell-light">
+// Full triple — Observatory + Ocean + Light (sharp + airy + ocean palette + light)
+<html className="shell-style-observatory shell-theme-ocean shell-light">
 
-// SoHo style + ocean theme — softer corners, ocean colors
-<html className="shell-style-soho shell-theme-ocean">
+// Lantern + Ocean — soft, dense, ocean colors
+<html className="shell-style-lantern shell-theme-ocean">
 ```
 
 Tokens are encoded as HSL channels (`--shell-accent: 25 71% 58%`) with pre-wrapped consumable aliases (`--shell-accent-color: hsl(var(--shell-accent))`) and free alpha composition (`--shell-accent-soft: hsl(var(--shell-accent) / 0.14)`). Override `--shell-accent` channels at any scope and every derivative (soft, line, tones) automatically tracks.
 
 **Style intent matrix** — `default` sits between the two extremes; future styles fill the unclaimed quadrants:
 
-|        | Sharp | Soft |
+|              | Sharp         | Soft       |
 |---|---|---|
-| **Dense** | `manhattan` | _(future: Tokyo)_ |
-| **Airy**  | _(future: Brooklyn)_ | `soho` |
+| **Dense**    | `nautilus`    | `lantern`  |
+| **Airy**     | `observatory` | `meadow`   |
+| **Balanced** | `voyager` (sits at the center of the matrix; emits as a no-op explicit baseline class) |
 
 **Adding a new theme** (see `scripts/build-tokens.mjs`):
 
@@ -117,7 +124,7 @@ Tokens are encoded as HSL channels (`--shell-accent: 25 71% 58%`) with pre-wrapp
 4. **Demo wiring** — extend `AppearanceStyle` and `APPEARANCE_STYLES` in `examples/ide-demo/src/appearance.ts`. The data-driven `AppearanceControls` toolbar segment will render the new button automatically.
 5. **Tests** — add an export check in `tests/css-exports.test.ts` and a value+invariant check in `tests/style-tokens.test.ts`.
 
-See `tokens/styles/manhattan.json` (~19 overrides, full preset) and `tokens/styles/soho.json` (~8 overrides, minimal counter-style) as canonical examples.
+See `tokens/styles/nautilus.json` (~17 overrides, dense+sharp full preset) and `tokens/styles/meadow.json` (~8 overrides, soft+airy counter-style) as canonical examples. To add a sixth style, append one entry to the `STYLE_BUILDS` array in `scripts/build-tokens.mjs` — the build pipeline is data-driven.
 
 The token build pipeline (`pnpm tokens`) is driven by Style Dictionary; tokens live in `tokens/*.json` and CSS in `src/tokens/` is generated. **Do not hand-edit the generated CSS** — re-run `pnpm tokens` after JSON changes (it runs automatically via `prebuild`/`predev` hooks).
 
@@ -387,7 +394,7 @@ src/
 tokens/                Token SSOT — Style Dictionary sources
 ├── base.json          Spacing scale, sizes, motion, typography (style+theme agnostic)
 ├── color-base.json    -color aliases + tone aliases (cascade via var())
-├── styles/            Per-style overrides — default.json, manhattan.json, soho.json
+├── styles/            Per-style overrides — voyager.json, nautilus.json, meadow.json, observatory.json, lantern.json
 └── themes/            Per-theme palettes — default/{dark,light}.json, ocean/{dark,light}.json
 
 scripts/

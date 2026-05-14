@@ -1,0 +1,20 @@
+/**
+ * shell-system tokens — generated from tokens/*.json by style-dictionary.
+ * Do NOT hand-edit. Run `pnpm tokens` to regenerate after changing JSON sources.
+ * 
+ * Lantern — layered, warm-workbench. Soft + dense. Counter to Observatory.
+ * Apply `.shell-style-lantern` on <html>, <body>, or any subtree.
+ */
+
+:root.shell-style-lantern, .shell-style-lantern {
+  --shell-divider-size: 2px; /** Thicker dividers — layered tool-drawer surfaces */
+  --shell-weight-header: 600; /** Slightly heavier — workbench feel */
+  --shell-radius-input: 4px; /** Softer than Voyager (3px), less than Meadow (6px) */
+  --shell-radius-chip: 5px; /** Slightly soft chips */
+  --shell-pad-panel-header: var(--shell-space-8);
+  --shell-size-header: var(--shell-space-24);
+  --shell-size-toolbar: var(--shell-space-28);
+  --shell-size-toolbar-item: var(--shell-space-24);
+  --shell-size-tab-height: var(--shell-space-24);
+  --shell-size-action: var(--shell-space-20);
+}

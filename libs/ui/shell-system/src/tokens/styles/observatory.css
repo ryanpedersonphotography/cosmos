@@ -1,0 +1,21 @@
+/**
+ * shell-system tokens — generated from tokens/*.json by style-dictionary.
+ * Do NOT hand-edit. Run `pnpm tokens` to regenerate after changing JSON sources.
+ * 
+ * Observatory — scientific, gridded, data-focused. Sharp + airy.
+ * Apply `.shell-style-observatory` on <html>, <body>, or any subtree.
+ */
+
+:root.shell-style-observatory, .shell-style-observatory {
+  --shell-size-toolbar: 36px; /** Off-scale — between space-32 and space-40, matches Meadow */
+  --shell-size-toolbar-item: 30px; /** Off-scale — between space-28 and space-32 */
+  --shell-weight-header: 600; /** Precise headers */
+  --shell-letter-spacing-header: 0.06em; /** Wide tracking — readable at small data-table scales */
+  --shell-letter-spacing-label: 0.10em; /** Most prominent label tracking of the five styles */
+  --shell-radius-input: 0; /** Sharp inputs/buttons — instrument-precise */
+  --shell-radius-chip: 0; /** Sharp chips */
+  --shell-pad-panel-header: var(--shell-space-14);
+  --shell-pad-toolbar-item: var(--shell-space-8);
+  --shell-size-header: var(--shell-space-32);
+  --shell-size-action: var(--shell-space-24);
+}

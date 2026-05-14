@@ -4,14 +4,22 @@ import StyleDictionary from 'style-dictionary';
  * Programmatic Style Dictionary build.
  *
  * Theming has three orthogonal axes:
- *   Style  × Theme  × Mode
- *   default ember     dark   ← baseline (no class)
- *   manhattan default light  ← additive classes
- *           ocean
+ *   Style       × Theme   × Mode
+ *   voyager       default   dark   ← baseline (no class — voyager + default + dark)
+ *   nautilus      ocean     light  ← additive classes
+ *   meadow
+ *   observatory
+ *   lantern
+ *
+ * Style sits in a 5-cell matrix:
+ *                Sharp         Soft
+ *   Dense        Nautilus      Lantern
+ *   Airy         Observatory   Meadow
+ *   Balanced     Voyager (center)
  *
  * Each output is a separate CSS file with the appropriate selector.
  * Consumers compose via classes on any ancestor element:
- *   <html class="shell-style-manhattan shell-theme-ocean shell-light">
+ *   <html class="shell-style-nautilus shell-theme-ocean shell-light">
  */
 StyleDictionary.registerTransform({
   name: 'name/shell',
@@ -40,7 +48,7 @@ const BUILDS = [
     name: 'baseline',
     source: [
       'tokens/base.json',
-      'tokens/styles/default.json',
+      'tokens/styles/voyager.json',
       'tokens/themes/default/dark.json',
       'tokens/color-base.json',
     ],
@@ -50,7 +58,7 @@ const BUILDS = [
     outputReferences: true,
     headerExtra: [
       '',
-      'Baseline: default style + default theme + dark mode.',
+      'Baseline: Voyager style + default theme + dark mode.',
       'Override at :root or any scope to re-theme.',
     ],
   },
@@ -105,42 +113,36 @@ const BUILDS = [
       'or split across ancestors in either order).',
     ],
   },
-  {
-    name: 'style-manhattan',
-    // base.json is loaded so {space-*} references in manhattan.json resolve to
-    // var(--shell-space-*). The filter limits emission to ONLY tokens declared
-    // in manhattan.json — base tokens stay where they are (in tokens.css at
-    // :root). outputReferences: true emits var(--shell-space-N) instead of
-    // baking the resolved px value, so a consumer rescaling --shell-space-* at
-    // any scope automatically rescales Manhattan.
-    source: ['tokens/base.json', 'tokens/styles/manhattan.json'],
+  // Style builds — data-driven. Each entry compiles `tokens/styles/<name>.json`
+  // (with `base.json` loaded for {space-*} reference resolution) into a
+  // standalone CSS file scoped to `.shell-style-<name>`. The per-file filter
+  // limits emission to ONLY tokens declared in the style JSON, so base tokens
+  // stay where they belong (in tokens.css at :root) and the style file is small.
+  // outputReferences: true emits var(--shell-space-N) instead of resolved px,
+  // so a consumer rescaling --shell-space-* at any scope automatically rescales
+  // the styles too.
+  //
+  // Voyager is the baseline style — its values already feed `tokens.css` via
+  // the `baseline` build above. The voyager.css file emitted here is a no-op
+  // explicit baseline: applying `.shell-style-voyager` produces the same
+  // computed styles as applying no class. Useful for consumers that want every
+  // axis explicit in the markup.
+  ...[
+    ['voyager', 'Voyager — balanced default. Practical, readable, neutral density.'],
+    ['nautilus', 'Nautilus — instrument-panel, compact, precise. Sharp + dense.'],
+    ['meadow', 'Meadow — calm, open, gentle. Soft + airy. Counter to Nautilus.'],
+    ['observatory', 'Observatory — scientific, gridded, data-focused. Sharp + airy.'],
+    ['lantern', 'Lantern — layered, warm-workbench. Soft + dense. Counter to Observatory.'],
+  ].map(([name, intent]) => ({
+    name: `style-${name}`,
+    source: ['tokens/base.json', `tokens/styles/${name}.json`],
     buildPath: 'src/tokens/styles/',
-    destination: 'manhattan.css',
-    selector: ':root.shell-style-manhattan, .shell-style-manhattan',
+    destination: `${name}.css`,
+    selector: `:root.shell-style-${name}, .shell-style-${name}`,
     outputReferences: true,
-    filter: (token) => token.filePath.endsWith('styles/manhattan.json'),
-    headerExtra: [
-      '',
-      'Manhattan style — sharp, dense, grid-like, heavier tracking, flat.',
-      'Apply `.shell-style-manhattan` on <html>, <body>, or any subtree.',
-    ],
-  },
-  {
-    name: 'style-soho',
-    // Same pattern as Manhattan — base.json loaded for reference resolution,
-    // filter limits emission to soho.json tokens only.
-    source: ['tokens/base.json', 'tokens/styles/soho.json'],
-    buildPath: 'src/tokens/styles/',
-    destination: 'soho.css',
-    selector: ':root.shell-style-soho, .shell-style-soho',
-    outputReferences: true,
-    filter: (token) => token.filePath.endsWith('styles/soho.json'),
-    headerExtra: [
-      '',
-      'SoHo style — softer radii, airier chrome. Counter-direction to Manhattan.',
-      'Apply `.shell-style-soho` on <html>, <body>, or any subtree.',
-    ],
-  },
+    filter: (token) => token.filePath.endsWith(`styles/${name}.json`),
+    headerExtra: ['', intent, `Apply \`.shell-style-${name}\` on <html>, <body>, or any subtree.`],
+  })),
 ];
 
 for (const build of BUILDS) {

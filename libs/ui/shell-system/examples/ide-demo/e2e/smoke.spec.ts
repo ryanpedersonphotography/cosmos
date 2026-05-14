@@ -60,7 +60,7 @@ test.describe('ide-demo smoke', () => {
     await expect(page.locator('.shell[data-mode="light"]')).toHaveCount(1);
     await expect(
       page.locator('.ide-statusbar-item', {
-        hasText: 'theme: default · style: default · light',
+        hasText: 'theme: default · style: voyager · light',
       }),
     ).toBeVisible();
   });
@@ -72,17 +72,13 @@ test.describe('ide-demo smoke', () => {
     await expect(page.locator('.shell[data-theme="ocean"]')).toHaveCount(1);
   });
 
-  test('Manhattan style applies shell-wide .shell-style-manhattan', async ({ page }) => {
-    await page.goto('/');
-    await page.getByRole('button', { name: 'Set style manhattan' }).click();
-    await expect(page.locator('.shell.shell-style-manhattan')).toHaveCount(1);
-    await expect(page.locator('.shell[data-style="manhattan"]')).toHaveCount(1);
-  });
-
-  test('SoHo style applies shell-wide .shell-style-soho', async ({ page }) => {
-    await page.goto('/');
-    await page.getByRole('button', { name: 'Set style soho' }).click();
-    await expect(page.locator('.shell.shell-style-soho')).toHaveCount(1);
-    await expect(page.locator('.shell[data-style="soho"]')).toHaveCount(1);
-  });
+  // One smoke per style — locks the 5-style public catalog at the contract level.
+  for (const style of ['voyager', 'nautilus', 'meadow', 'observatory', 'lantern'] as const) {
+    test(`${style} style applies shell-wide .shell-style-${style}`, async ({ page }) => {
+      await page.goto('/');
+      await page.getByRole('button', { name: `Set style ${style}` }).click();
+      await expect(page.locator(`.shell.shell-style-${style}`)).toHaveCount(1);
+      await expect(page.locator(`.shell[data-style="${style}"]`)).toHaveCount(1);
+    });
+  }
 });

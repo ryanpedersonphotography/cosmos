@@ -1,5 +1,5 @@
 {
-  "_design-intent": "Manhattan = sharp, dense, grid-like, heavier tracking, flat (no opacity tricks). Sits in the dense+sharp quadrant of the style intent matrix. radius-surface is already 0 in the baseline so it doesn't appear here.",
+  "_design-intent": "Nautilus — instrument-panel, compact, precise. Sharp + dense quadrant of the style matrix. Sharp corners, tight padding, smaller chrome, stronger label tracking. radius-surface stays 0 from Voyager so it doesn't appear here. Counter-direction to Meadow.",
 
   "radius-input":   { "value": "0", "type": "dimension", "comment": "Sharp inputs/buttons" },
   "radius-chip":    { "value": "0", "type": "dimension", "comment": "Sharp chips" },

@@ -2,16 +2,17 @@
 
 Forward-looking work that's known and scoped but not yet pulled into a PR. Kept short on purpose — anything that grows past one bullet should move into an issue.
 
-## Style axis breadth
+## Style axis — token-coverage breadth
 
-Manhattan and SoHo prove the style-axis seam works but only touch ~7 tokens (radii, header/toolbar dimensions, panel-header padding, typography weight + tracking, opacity). When a third style is scoped (likely Tokyo = dense + soft or Brooklyn = airy + sharp — the unclaimed quadrants in `README.md`'s style-intent matrix), consider extending overrides to:
+The five built-in styles (Voyager / Nautilus / Meadow / Observatory / Lantern) cover the sharp×dense / sharp×airy / soft×dense / soft×airy / balanced matrix at ~8-11 tokens each (radii, header/toolbar dimensions, panel-header padding, typography weight + tracking, opacity, divider thickness). When the catalog grows beyond five, or a sixth style is scoped for a distinct use case, consider extending overrides to the primitives currently sharing baseline tokens across all five styles:
 
 - Splitter handle thickness (`--shell-size-handle`, `--shell-size-handle-hit`)
 - Panel body padding (`--shell-pad-md` consumer)
-- Tab-group geometry (`--shell-size-tab-height`, `--shell-pad-chip`)
-- Divider weight (`--shell-divider-size`)
+- Tab-group geometry (`--shell-pad-chip`)
+- Status bar and tab heights (`--shell-size-status`)
+- Motion durations (`--shell-dur-fast`, `--shell-dur-med`)
 
-These primitives currently consume baseline tokens that aren't style-axis-overridden, so they look identical across Manhattan / SoHo. That's fine while two styles is the surface, but a third style would benefit from broader coverage so consumers feel a clear delta beyond just header height + radius.
+Adding a sixth style is mechanical: append one `[name, intent]` entry to `STYLE_BUILDS` in `scripts/build-tokens.mjs`, create `tokens/styles/<name>.json`, run `pnpm tokens`. The content invariants in `tests/architecture-invariants.test.ts` keep new styles from accidentally drifting into color territory.
 
 ## Component-semantic color tokens (deferred)
 
