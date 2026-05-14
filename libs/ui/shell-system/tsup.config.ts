@@ -3,14 +3,15 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from
 import { dirname } from 'node:path';
 
 const TOKEN_CSS: Array<[string, string]> = [
-  // Baseline — default style + default theme + dark mode @ :root.
+  // Baseline — default style + default theme + dark mode @ :root. Stays at the
+  // top level because it carries the full token surface (space/size/type/dur/
+  // colors), not just channel overrides.
   ['src/tokens/tokens.css', 'dist/tokens.css'],
   // Dockview theme bridge.
   ['src/tokens/dockview-theme.css', 'dist/dockview-theme.css'],
-  // Default theme — light mode @ .shell-light.
-  ['src/tokens/light.css', 'dist/light.css'],
-  // Alternative themes.
-  ['src/tokens/themes/ocean.css', 'dist/themes/ocean.css'],
+  // Theme × mode overrides — all live under themes/ for symmetric naming.
+  ['src/tokens/themes/default-light.css', 'dist/themes/default-light.css'],
+  ['src/tokens/themes/ocean-dark.css', 'dist/themes/ocean-dark.css'],
   ['src/tokens/themes/ocean-light.css', 'dist/themes/ocean-light.css'],
   // Alternative styles.
   ['src/tokens/styles/manhattan.css', 'dist/styles/manhattan.css'],

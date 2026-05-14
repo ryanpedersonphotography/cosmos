@@ -20,9 +20,9 @@
     },
     "./styles.css": "./dist/styles.css",
     "./tokens.css": "./dist/tokens.css",
-    "./light.css": "./dist/light.css",
     "./dockview-theme.css": "./dist/dockview-theme.css",
-    "./themes/ocean.css": "./dist/themes/ocean.css",
+    "./themes/default-light.css": "./dist/themes/default-light.css",
+    "./themes/ocean-dark.css": "./dist/themes/ocean-dark.css",
     "./themes/ocean-light.css": "./dist/themes/ocean-light.css",
     "./styles/manhattan.css": "./dist/styles/manhattan.css",
     "./styles/soho.css": "./dist/styles/soho.css"

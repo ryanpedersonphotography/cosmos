@@ -54,8 +54,8 @@ describe('ARCHITECTURE.md is honest about the codebase', () => {
   it('every CSS entry point mentioned in §2 exists on disk', () => {
     const cssPaths = [
       'src/tokens/tokens.css',
-      'src/tokens/light.css',
-      'src/tokens/themes/ocean.css',
+      'src/tokens/themes/default-light.css',
+      'src/tokens/themes/ocean-dark.css',
       'src/tokens/themes/ocean-light.css',
       'src/tokens/styles/manhattan.css',
       'src/tokens/styles/soho.css',

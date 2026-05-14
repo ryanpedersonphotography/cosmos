@@ -20,8 +20,8 @@ const DIST = resolve(ROOT, 'dist');
 const STYLES_CSS = resolve(DIST, 'styles.css');
 const TOKENS_CSS = resolve(DIST, 'tokens.css');
 const DOCKVIEW_CSS = resolve(DIST, 'dockview-theme.css');
-const LIGHT_CSS = resolve(DIST, 'light.css');
-const OCEAN_DARK_CSS = resolve(DIST, 'themes/ocean.css');
+const DEFAULT_LIGHT_CSS = resolve(DIST, 'themes/default-light.css');
+const OCEAN_DARK_CSS = resolve(DIST, 'themes/ocean-dark.css');
 const OCEAN_LIGHT_CSS = resolve(DIST, 'themes/ocean-light.css');
 const STYLE_MANHATTAN_CSS = resolve(DIST, 'styles/manhattan.css');
 const STYLE_SOHO_CSS = resolve(DIST, 'styles/soho.css');
@@ -39,7 +39,7 @@ describe('public CSS exports', () => {
       STYLES_CSS,
       TOKENS_CSS,
       DOCKVIEW_CSS,
-      LIGHT_CSS,
+      DEFAULT_LIGHT_CSS,
       OCEAN_DARK_CSS,
       OCEAN_LIGHT_CSS,
       STYLE_MANHATTAN_CSS,
@@ -69,13 +69,13 @@ describe('public CSS exports', () => {
     expect(css).toMatch(/--dv-[a-z-]+\s*:/);
   });
 
-  it('produces dist/light.css with the .shell-light selector', () => {
-    const css = readNonEmpty(LIGHT_CSS);
+  it('produces dist/themes/default-light.css with the .shell-light selector', () => {
+    const css = readNonEmpty(DEFAULT_LIGHT_CSS);
     expect(css).toContain('.shell-light');
     expect(css).toMatch(/--shell-bg-0\s*:/);
   });
 
-  it('produces dist/themes/ocean.css with the .shell-theme-ocean selector', () => {
+  it('produces dist/themes/ocean-dark.css with the .shell-theme-ocean selector', () => {
     const css = readNonEmpty(OCEAN_DARK_CSS);
     expect(css).toContain('.shell-theme-ocean');
     expect(css).toMatch(/--shell-accent\s*:/);
@@ -108,9 +108,9 @@ describe('public CSS exports', () => {
 
     expect(exports['./styles.css']).toBe('./dist/styles.css');
     expect(exports['./tokens.css']).toBe('./dist/tokens.css');
-    expect(exports['./light.css']).toBe('./dist/light.css');
     expect(exports['./dockview-theme.css']).toBe('./dist/dockview-theme.css');
-    expect(exports['./themes/ocean.css']).toBe('./dist/themes/ocean.css');
+    expect(exports['./themes/default-light.css']).toBe('./dist/themes/default-light.css');
+    expect(exports['./themes/ocean-dark.css']).toBe('./dist/themes/ocean-dark.css');
     expect(exports['./themes/ocean-light.css']).toBe('./dist/themes/ocean-light.css');
     expect(exports['./styles/manhattan.css']).toBe('./dist/styles/manhattan.css');
     expect(exports['./styles/soho.css']).toBe('./dist/styles/soho.css');

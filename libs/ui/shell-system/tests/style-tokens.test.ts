@@ -48,29 +48,36 @@ describe('style-axis tokens', () => {
 
   describe('Manhattan — sharp, dense, grid-like, heavier tracking', () => {
     it('exists and carries the design-intent overrides', () => {
+      // Raw values stay raw — these are off-scale by design.
       expect(manhattan.get('--shell-radius-input')).toBe('0');
       expect(manhattan.get('--shell-radius-chip')).toBe('0');
-      expect(manhattan.get('--shell-size-header')).toBe('24px');
-      expect(manhattan.get('--shell-size-toolbar')).toBe('28px');
-      expect(manhattan.get('--shell-size-toolbar-item')).toBe('24px');
-      expect(manhattan.get('--shell-pad-panel-header')).toBe('8px');
       expect(manhattan.get('--shell-pad-toolbar-item')).toBe('5px');
       expect(manhattan.get('--shell-text-md')).toBe('12px');
       expect(manhattan.get('--shell-weight-header')).toBe('600');
       expect(manhattan.get('--shell-letter-spacing-header')).toBe('0.04em');
       expect(manhattan.get('--shell-opacity-muted')).toBe('1');
+
+      // Aligned values reference {space-*} via outputReferences so a consumer
+      // rescaling --shell-space-N globally also rescales Manhattan.
+      expect(manhattan.get('--shell-size-header')).toBe('var(--shell-space-24)');
+      expect(manhattan.get('--shell-size-toolbar')).toBe('var(--shell-space-28)');
+      expect(manhattan.get('--shell-size-toolbar-item')).toBe('var(--shell-space-24)');
+      expect(manhattan.get('--shell-pad-panel-header')).toBe('var(--shell-space-8)');
     });
   });
 
   describe('SoHo — soft, airy, relaxed (counter-direction to Manhattan)', () => {
     it('exists and carries the design-intent overrides', () => {
+      // Raw values stay raw — these are off-scale by design.
       expect(soho.get('--shell-radius-input')).toBe('6px');
       expect(soho.get('--shell-radius-chip')).toBe('8px');
-      expect(soho.get('--shell-size-header')).toBe('32px');
       expect(soho.get('--shell-size-toolbar')).toBe('36px');
       expect(soho.get('--shell-size-toolbar-item')).toBe('30px');
-      expect(soho.get('--shell-pad-panel-header')).toBe('14px');
-      expect(soho.get('--shell-pad-toolbar-item')).toBe('8px');
+
+      // Aligned values reference {space-*}.
+      expect(soho.get('--shell-size-header')).toBe('var(--shell-space-32)');
+      expect(soho.get('--shell-pad-panel-header')).toBe('var(--shell-space-14)');
+      expect(soho.get('--shell-pad-toolbar-item')).toBe('var(--shell-space-8)');
     });
 
     it('moves radii in the opposite direction from Manhattan', () => {

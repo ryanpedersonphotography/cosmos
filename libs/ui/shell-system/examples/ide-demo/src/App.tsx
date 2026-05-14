@@ -1,6 +1,6 @@
 import 'shell-system/tokens.css';
-import 'shell-system/light.css';
-import 'shell-system/themes/ocean.css';
+import 'shell-system/themes/default-light.css';
+import 'shell-system/themes/ocean-dark.css';
 import 'shell-system/themes/ocean-light.css';
 import 'shell-system/styles/manhattan.css';
 import 'shell-system/styles/soho.css';

@@ -20,8 +20,8 @@ import { resolve } from 'node:path';
 const ROOT = resolve(__dirname, '..');
 
 const SCOPES = [
-  'src/tokens/light.css',
-  'src/tokens/themes/ocean.css',
+  'src/tokens/themes/default-light.css',
+  'src/tokens/themes/ocean-dark.css',
   'src/tokens/themes/ocean-light.css',
 ];
 

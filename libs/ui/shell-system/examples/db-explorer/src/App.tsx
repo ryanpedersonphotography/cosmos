@@ -1,5 +1,5 @@
 import 'shell-system/tokens.css';
-import 'shell-system/light.css';
+import 'shell-system/themes/default-light.css';
 import 'shell-system/styles.css';
 import 'shell-system/dockview-theme.css';
 import 'dockview-react/dist/styles/dockview.css';

@@ -38,9 +38,10 @@ import 'shell-system/styles.css';         // Primitive component styles
 import 'shell-system/dockview-theme.css'; // --dv-* → --shell-* (DockSurface only)
 import 'dockview-react/dist/styles/dockview.css'; // Dockview structural CSS
 
-// Opt-in additional theming axes (import only the ones you'll switch between):
-import 'shell-system/light.css';                  // Default theme — light mode (.shell-light)
-import 'shell-system/themes/ocean.css';           // Ocean theme — dark (.shell-theme-ocean)
+// Opt-in additional theming axes (import only the ones you'll switch between).
+// Theme×mode overrides all live under themes/ for symmetric naming.
+import 'shell-system/themes/default-light.css';   // Default theme — light mode (.shell-light)
+import 'shell-system/themes/ocean-dark.css';      // Ocean theme — dark (.shell-theme-ocean)
 import 'shell-system/themes/ocean-light.css';     // Ocean theme — light (compound class)
 import 'shell-system/styles/manhattan.css';       // Manhattan style — sharp + dense
 import 'shell-system/styles/soho.css';            // SoHo style — soft + airy

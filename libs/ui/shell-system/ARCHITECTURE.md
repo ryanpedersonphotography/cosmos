@@ -61,14 +61,14 @@ shell-system
 │   ├── ToolHostProps / AddToolMenuProps / ToolPick
 │   ├── SavedConfigurationsStorage / UseSavedToolConfigurationsOptions / UseSavedToolConfigurationsResult
 └── CSS entry points (peer imports in the consumer)
-    ├── shell-system/tokens.css            (default :root dark palette + base scale)
-    ├── shell-system/light.css             (.shell-light class override)
-    ├── shell-system/themes/ocean.css      (alternative theme — dark)
-    ├── shell-system/themes/ocean-light.css (compound + ancestor-split selectors)
-    ├── shell-system/styles/manhattan.css  (sharp + dense visual style)
-    ├── shell-system/styles/soho.css       (soft + airy visual style)
-    ├── shell-system/styles.css            (primitive component styles)
-    └── shell-system/dockview-theme.css    (dockview-react theme bridge)
+    ├── shell-system/tokens.css                    (baseline :root — full token surface + default-dark colors)
+    ├── shell-system/themes/default-light.css      (.shell-light class override for the default theme)
+    ├── shell-system/themes/ocean-dark.css         (alternative theme — dark)
+    ├── shell-system/themes/ocean-light.css        (compound + ancestor-split selectors)
+    ├── shell-system/styles/manhattan.css          (sharp + dense visual style)
+    ├── shell-system/styles/soho.css               (soft + airy visual style)
+    ├── shell-system/styles.css                    (primitive component styles)
+    └── shell-system/dockview-theme.css            (dockview-react theme bridge)
 ```
 
 ## 3. Integration seams
@@ -174,6 +174,8 @@ These compose freely: `<html class="shell-light shell-theme-ocean shell-style-ma
 **Tokens are HSL-channel encoded** — `--shell-accent: 20 71% 58%` — so derived alpha tokens (`--shell-accent-soft: hsl(var(--shell-accent) / 0.14)`) track overrides automatically. Components consume the wrapped `-color` aliases (`--shell-accent-color: hsl(var(--shell-accent))`) — these are the **primary** consumable form, NOT a backward-compat layer.
 
 **Cascade rule (critical for theme authors).** The `*-color` aliases are emitted at every theme scope's selector, not just `:root`. This is what makes cross-scope theme composition work — without it, an alias defined on `:root` would bake `:root`'s channel value and inheriting elements would see the wrong color. If you add a new theme: include `tokens/color-base.json` in its build's `source` array and set `outputReferences: true` in `scripts/build-tokens.mjs`. The dock-surface theme bridge (`src/tokens/dockview-theme.css`) also depends on this — it maps `--dv-*` onto `--shell-*-color`, so the bridge inherits cascade-correctness for free.
+
+**Selector cost at N axes.** Each (theme × mode) compound currently emits 3 selectors to support split-across-ancestors application (`compound`, `theme-then-mode`, `mode-then-theme` — see the selector list in `ocean-light.css`). A third independent color axis (e.g. `shell-high-contrast`) would push this to 7+ selectors per compound — a real combinatorial cost, and a build-script complexity tax. If you add a third axis, consider either (a) **single-element-only application** — require all axes on the same element so each compound emits just one selector at the cost of the "theme on `<html>`, mode on `<Shell>`" convenience; or (b) **non-overlapping token partitions** — design the axes so they touch disjoint token sets, eliminating the need for compound selectors entirely. The current 2-axis setup pays the combinatorial cost willingly because the split-across-ancestors capability is genuinely useful (global theme + per-shell mode).
 
 **Style intent matrix** (informs where future styles slot in):
 
@@ -357,7 +359,7 @@ export default function Page() { return <IdeShell />; }
 ```css
 /* app/globals.css */
 @import 'shell-system/tokens.css';
-@import 'shell-system/light.css';
+@import 'shell-system/themes/default-light.css';
 @import 'shell-system/styles.css';
 @import 'shell-system/dockview-theme.css';
 @import 'dockview-react/dist/styles/dockview.css';

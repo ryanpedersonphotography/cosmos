@@ -67,8 +67,8 @@ const BUILDS = [
     //   - tests/cascade-invariant.test.ts (build-time CSS-text check)
     //   - examples/ide-demo/e2e/themes.spec.ts (runtime split-across-ancestors)
     source: ['tokens/themes/default/light.json', 'tokens/color-base.json'],
-    buildPath: 'src/tokens/',
-    destination: 'light.css',
+    buildPath: 'src/tokens/themes/',
+    destination: 'default-light.css',
     selector: ':root.shell-light, .shell-light',
     outputReferences: true,
     headerExtra: [
@@ -80,7 +80,7 @@ const BUILDS = [
     name: 'theme-ocean-dark',
     source: ['tokens/themes/ocean/dark.json', 'tokens/color-base.json'],
     buildPath: 'src/tokens/themes/',
-    destination: 'ocean.css',
+    destination: 'ocean-dark.css',
     selector: ':root.shell-theme-ocean, .shell-theme-ocean',
     outputReferences: true,
     headerExtra: [
@@ -107,10 +107,18 @@ const BUILDS = [
   },
   {
     name: 'style-manhattan',
-    source: ['tokens/styles/manhattan.json'],
+    // base.json is loaded so {space-*} references in manhattan.json resolve to
+    // var(--shell-space-*). The filter limits emission to ONLY tokens declared
+    // in manhattan.json — base tokens stay where they are (in tokens.css at
+    // :root). outputReferences: true emits var(--shell-space-N) instead of
+    // baking the resolved px value, so a consumer rescaling --shell-space-* at
+    // any scope automatically rescales Manhattan.
+    source: ['tokens/base.json', 'tokens/styles/manhattan.json'],
     buildPath: 'src/tokens/styles/',
     destination: 'manhattan.css',
     selector: ':root.shell-style-manhattan, .shell-style-manhattan',
+    outputReferences: true,
+    filter: (token) => token.filePath.endsWith('styles/manhattan.json'),
     headerExtra: [
       '',
       'Manhattan style — sharp, dense, grid-like, heavier tracking, flat.',
@@ -119,10 +127,14 @@ const BUILDS = [
   },
   {
     name: 'style-soho',
-    source: ['tokens/styles/soho.json'],
+    // Same pattern as Manhattan — base.json loaded for reference resolution,
+    // filter limits emission to soho.json tokens only.
+    source: ['tokens/base.json', 'tokens/styles/soho.json'],
     buildPath: 'src/tokens/styles/',
     destination: 'soho.css',
     selector: ':root.shell-style-soho, .shell-style-soho',
+    outputReferences: true,
+    filter: (token) => token.filePath.endsWith('styles/soho.json'),
     headerExtra: [
       '',
       'SoHo style — softer radii, airier chrome. Counter-direction to Manhattan.',
@@ -132,23 +144,27 @@ const BUILDS = [
 ];
 
 for (const build of BUILDS) {
+  const fileEntry = {
+    destination: build.destination,
+    format: 'css/variables',
+    options: {
+      selector: build.selector,
+      outputReferences: build.outputReferences ?? false,
+      fileHeader: header(build.headerExtra),
+    },
+  };
+  // Per-file filter limits emission to a subset of the loaded tokens. Used by
+  // style builds to load base.json (so {space-*} refs resolve) without
+  // re-emitting the whole base token surface — only the style overrides.
+  if (build.filter) fileEntry.filter = build.filter;
+
   const sd = new StyleDictionary({
     source: build.source,
     platforms: {
       css: {
         transforms: CSS_TRANSFORMS,
         buildPath: build.buildPath,
-        files: [
-          {
-            destination: build.destination,
-            format: 'css/variables',
-            options: {
-              selector: build.selector,
-              outputReferences: build.outputReferences ?? false,
-              fileHeader: header(build.headerExtra),
-            },
-          },
-        ],
+        files: [fileEntry],
       },
     },
     log: { warnings: 'silent', verbosity: 'silent' },

@@ -7,12 +7,12 @@
  */
 
 :root.shell-style-soho, .shell-style-soho {
+  --shell-size-toolbar: 36px; /** Off-scale — between space-32 and space-40 */
+  --shell-size-toolbar-item: 30px; /** Off-scale — between space-28 and space-32 */
   --shell-radius-input: 6px; /** Softer inputs/buttons */
   --shell-radius-chip: 8px; /** Softer chips */
-  --shell-size-header: 32px;
-  --shell-size-toolbar: 36px;
-  --shell-size-toolbar-item: 30px;
-  --shell-size-action: 24px;
-  --shell-pad-panel-header: 14px;
-  --shell-pad-toolbar-item: 8px;
+  --shell-pad-panel-header: var(--shell-space-14);
+  --shell-pad-toolbar-item: var(--shell-space-8);
+  --shell-size-header: var(--shell-space-32);
+  --shell-size-action: var(--shell-space-24);
 }
