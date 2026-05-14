@@ -76,14 +76,9 @@ describe('library invariants', () => {
       const fixture =
         "import { a } from './a';\n" +
         "export { b } from './b';\n" +
-        "export const c = 1;\n" +
+        'export const c = 1;\n' +
         "export type { D } from './d';\n";
-      const sf = ts.createSourceFile(
-        'fixture.ts',
-        fixture,
-        ts.ScriptTarget.Latest,
-        true,
-      );
+      const sf = ts.createSourceFile('fixture.ts', fixture, ts.ScriptTarget.Latest, true);
       expect(extractModuleSpecifiers(sf)).toEqual(['./a', './b', './d']);
     });
   });
@@ -101,10 +96,9 @@ describe('library invariants', () => {
           violations.push(`${rel(f)}: ${offending.join(', ')}`);
         }
       }
-      expect(
-        violations,
-        'tools must have ZERO shell-system imports — type-only counts',
-      ).toEqual([]);
+      expect(violations, 'tools must have ZERO shell-system imports — type-only counts').toEqual(
+        [],
+      );
     });
   });
 
@@ -154,9 +148,7 @@ describe('library invariants', () => {
     function tokenizedCssFiles(): string[] {
       const out: string[] = [];
       for (const p of PRIMITIVES) {
-        out.push(
-          ...walk(resolve(REPO, 'src', p), (f) => f.endsWith('.css')),
-        );
+        out.push(...walk(resolve(REPO, 'src', p), (f) => f.endsWith('.css')));
       }
       out.push(resolve(REPO, 'src/tokens/dockview-theme.css'));
       return out;
@@ -173,10 +165,7 @@ describe('library invariants', () => {
           }
         });
       }
-      expect(
-        violations,
-        'hex literals must live only in src/tokens/tokens.css',
-      ).toEqual([]);
+      expect(violations, 'hex literals must live only in src/tokens/tokens.css').toEqual([]);
     });
 
     it('CSS files contain no bare px sizes except the 1px outline idiom', () => {

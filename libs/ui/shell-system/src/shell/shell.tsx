@@ -145,7 +145,7 @@ export interface ShellProps extends React.HTMLAttributes<HTMLDivElement> {
 
 function setRef<T>(ref: React.Ref<T> | undefined, value: T | null): void {
   if (typeof ref === 'function') ref(value);
-  else if (ref) (ref as React.MutableRefObject<T | null>).current = value;
+  else if (ref) ref.current = value;
 }
 
 /**
@@ -242,14 +242,11 @@ function ShellRoot({
   // so individual edge onPositionChange callbacks can emit a complete object.
   const sizesRef = React.useRef<ShellSizes>(initialSizes);
 
-  const emitSize = React.useCallback(
-    (region: ShellResizableRegion, next: number) => {
-      const merged: ShellSizes = { ...sizesRef.current, [region]: next };
-      sizesRef.current = merged;
-      onSizesChangeRef.current?.(merged);
-    },
-    [],
-  );
+  const emitSize = React.useCallback((region: ShellResizableRegion, next: number) => {
+    const merged: ShellSizes = { ...sizesRef.current, [region]: next };
+    sizesRef.current = merged;
+    onSizesChangeRef.current?.(merged);
+  }, []);
 
   // Ref to the Shell root <div>. Passed as containerRef to every edge's
   // useSplitter so drag math is shell-relative, not viewport-relative.
@@ -279,7 +276,9 @@ function ShellRoot({
     min: initialSizes.top === 0 ? 0 : minTop,
     max: maxTop,
     position: controlledSizes?.top,
-    onPositionChange: (n) => emitSize('top', n),
+    onPositionChange: (n) => {
+      emitSize('top', n);
+    },
   });
   const leftEdge = useSplitter({
     axis: 'x',
@@ -288,7 +287,9 @@ function ShellRoot({
     min: initialSizes.left === 0 ? 0 : minLeft,
     max: maxLeft,
     position: controlledSizes?.left,
-    onPositionChange: (n) => emitSize('left', n),
+    onPositionChange: (n) => {
+      emitSize('left', n);
+    },
   });
   const rightEdge = useSplitter({
     axis: 'x',
@@ -298,7 +299,9 @@ function ShellRoot({
     max: maxRight,
     reverse: true,
     position: controlledSizes?.right,
-    onPositionChange: (n) => emitSize('right', n),
+    onPositionChange: (n) => {
+      emitSize('right', n);
+    },
   });
   const bottomEdge = useSplitter({
     axis: 'y',
@@ -308,12 +311,12 @@ function ShellRoot({
     max: maxBottom,
     reverse: true,
     position: controlledSizes?.bottom,
-    onPositionChange: (n) => emitSize('bottom', n),
+    onPositionChange: (n) => {
+      emitSize('bottom', n);
+    },
   });
 
-  const footerSize = collapsed.footer
-    ? 0
-    : (controlledSizes?.footer ?? initialSizes.footer);
+  const footerSize = collapsed.footer ? 0 : (controlledSizes?.footer ?? initialSizes.footer);
 
   // Derived sizes — collapsed regions render at 0. Memoized so the context
   // value below is stable when scalar inputs are.
@@ -421,9 +424,9 @@ function ShellRoot({
 
   // ────────────────────────────── Modes ──────────────────────────────────
   const isActiveModeControlled = controlledActiveMode !== undefined;
-  const [internalActiveMode, setInternalActiveMode] = React.useState<
-    string | undefined
-  >(defaultActiveMode);
+  const [internalActiveMode, setInternalActiveMode] = React.useState<string | undefined>(
+    defaultActiveMode,
+  );
   const activeMode = isActiveModeControlled ? controlledActiveMode : internalActiveMode;
 
   const onActiveModeChangeRef = React.useRef(onActiveModeChange);
@@ -446,10 +449,10 @@ function ShellRoot({
     prevActiveModeRef.current = activeMode;
     const currentModes = modesRef.current;
     if (prev !== undefined && currentModes?.[prev]?.onExit) {
-      currentModes[prev]!.onExit!();
+      currentModes[prev].onExit();
     }
     if (activeMode !== undefined && currentModes?.[activeMode]?.onEnter) {
-      currentModes[activeMode]!.onEnter!();
+      currentModes[activeMode].onEnter();
     }
   }, [activeMode]);
 
@@ -457,11 +460,7 @@ function ShellRoot({
   // is missing from the `modes` registry. Silently producing `undefined`
   // actions is exactly the kind of contract drift that consumers hit late.
   if (process.env.NODE_ENV !== 'production') {
-    if (
-      activeMode !== undefined &&
-      modes !== undefined &&
-      !(activeMode in modes)
-    ) {
+    if (activeMode !== undefined && modes !== undefined && !(activeMode in modes)) {
       console.warn(
         `[shell-system] Shell: activeMode '${activeMode}' is not in modes. ` +
           `Registered modes: ${Object.keys(modes).join(', ') || '(none)'}`,

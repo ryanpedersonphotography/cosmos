@@ -104,7 +104,7 @@ describe('public CSS exports', () => {
       exports?: Record<string, unknown>;
     };
     expect(pkg.exports, 'package.json must declare an exports map').toBeTruthy();
-    const exports = pkg.exports as Record<string, unknown>;
+    const exports = pkg.exports!;
 
     expect(exports['./styles.css']).toBe('./dist/styles.css');
     expect(exports['./tokens.css']).toBe('./dist/tokens.css');

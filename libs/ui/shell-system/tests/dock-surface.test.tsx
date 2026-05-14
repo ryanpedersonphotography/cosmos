@@ -21,9 +21,7 @@ describe('DockSurface', () => {
   });
 
   it('passes through additional className without dropping shell classes', () => {
-    const { container } = render(
-      <DockSurface tools={tools} className="my-extra-class" />,
-    );
+    const { container } = render(<DockSurface tools={tools} className="my-extra-class" />);
     const wrapper = container.querySelector('.shell-dock-surface');
     expect(wrapper).toHaveClass('shell-dock-surface');
     expect(wrapper).toHaveClass('shell-dockview-theme');
@@ -64,7 +62,9 @@ describe('DockSurface', () => {
         ]}
       />,
     );
-    await waitFor(() => expect(onReady).toHaveBeenCalledTimes(1));
+    await waitFor(() => {
+      expect(onReady).toHaveBeenCalledTimes(1);
+    });
     const api = onReady.mock.calls[0]?.[0] as DockviewApi | undefined;
     expect(api).toBeDefined();
     // Each spec corresponds to a panel in the API after onReady fires.
@@ -107,7 +107,9 @@ describe('DockSurface', () => {
           onReady={onReady}
         />,
       );
-      await waitFor(() => expect(onReady).toHaveBeenCalledTimes(1));
+      await waitFor(() => {
+        expect(onReady).toHaveBeenCalledTimes(1);
+      });
       const api = onReady.mock.calls[0]?.[0] as DockviewApi | undefined;
       expect(api?.getPanel('n1')).toBeDefined();
       expect(warnSpy).not.toHaveBeenCalled();
@@ -122,11 +124,13 @@ describe('DockSurface', () => {
           onReady={onReady}
         />,
       );
-      await waitFor(() => expect(onReady).toHaveBeenCalledTimes(1));
+      await waitFor(() => {
+        expect(onReady).toHaveBeenCalledTimes(1);
+      });
       const api = onReady.mock.calls[0]?.[0] as DockviewApi | undefined;
       expect(api?.getPanel('ghost-panel')).toBeUndefined();
       expect(warnSpy).toHaveBeenCalledTimes(1);
-      expect(String(warnSpy.mock.calls[0]?.[0] ?? '')).toContain('ghost');
+      expect(warnSpy.mock.calls[0]?.[0]).toMatch(/ghost/);
     });
 
     it('multiple panels with the same unknown toolId still log only one warn', async () => {
@@ -141,7 +145,9 @@ describe('DockSurface', () => {
           onReady={onReady}
         />,
       );
-      await waitFor(() => expect(onReady).toHaveBeenCalledTimes(1));
+      await waitFor(() => {
+        expect(onReady).toHaveBeenCalledTimes(1);
+      });
       expect(warnSpy).toHaveBeenCalledTimes(1);
     });
   });

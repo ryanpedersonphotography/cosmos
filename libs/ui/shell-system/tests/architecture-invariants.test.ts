@@ -45,9 +45,10 @@ describe('ARCHITECTURE.md is honest about the codebase', () => {
         !new RegExp(`\\b${sym}\\b`).test(INDEX_TS) ||
         !new RegExp(`\\b${sym}\\b`).test(ARCHITECTURE),
     );
-    expect(missing, 'symbols mentioned in ARCHITECTURE.md must exist in src/index.ts (and vice versa)').toEqual(
-      [],
-    );
+    expect(
+      missing,
+      'symbols mentioned in ARCHITECTURE.md must exist in src/index.ts (and vice versa)',
+    ).toEqual([]);
   });
 
   it('every CSS entry point mentioned in §2 exists on disk', () => {
@@ -64,10 +65,7 @@ describe('ARCHITECTURE.md is honest about the codebase', () => {
   });
 
   it('the demo file referenced in §9 exists', () => {
-    const demoFiles = [
-      'examples/ide-demo/src/catalog.tsx',
-      'examples/ide-demo/src/App.tsx',
-    ];
+    const demoFiles = ['examples/ide-demo/src/catalog.tsx', 'examples/ide-demo/src/App.tsx'];
     const missing = demoFiles.filter((p) => !existsSync(resolve(REPO, p)));
     expect(missing).toEqual([]);
   });

@@ -26,7 +26,7 @@ export interface AddToolMenuProps {
    * ones, keyed by `toolId`. Typically wired from
    * `useSavedToolConfigurations`.
    */
-  savedConfigurations?: Record<string, ToolConfiguration<unknown>[]>;
+  savedConfigurations?: Record<string, ToolConfiguration[]>;
   /** Fires when the user picks a tool (and optionally a configuration). */
   onPick: (pick: ToolPick) => void;
   /** Optional heading. */
@@ -116,9 +116,7 @@ export function AddToolMenu({
       aria-label={label ?? 'Add tool'}
       className={cx('shell-add-tool-menu', className)}
     >
-      {label !== undefined && (
-        <div className="shell-add-tool-menu-label">{label}</div>
-      )}
+      {label !== undefined && <div className="shell-add-tool-menu-label">{label}</div>}
       {groups.map((group) => (
         <div
           key={group.groupId}
@@ -127,9 +125,7 @@ export function AddToolMenu({
           aria-label={group.groupLabel}
         >
           {group.groupId !== '__default__' && (
-            <div className="shell-add-tool-menu-group-label">
-              {group.groupLabel}
-            </div>
+            <div className="shell-add-tool-menu-group-label">{group.groupLabel}</div>
           )}
           {group.toolIds.map((toolId) => {
             const tool = registry.getDescriptor(toolId);
@@ -145,7 +141,7 @@ export function AddToolMenu({
                   type="button"
                   role="menuitem"
                   className="shell-add-tool-menu-item"
-                  onClick={() =>
+                  onClick={() => {
                     onPick({
                       toolId,
                       // Collapsed mode auto-picks the first configuration
@@ -158,8 +154,8 @@ export function AddToolMenu({
                         : saved[0]
                           ? { configId: saved[0].id, configSource: 'auto' as const }
                           : {}),
-                    })
-                  }
+                    });
+                  }}
                 >
                   {tool.icon !== undefined && (
                     <span className="shell-add-tool-menu-icon" aria-hidden="true">
@@ -197,19 +193,17 @@ export function AddToolMenu({
                         type="button"
                         role="menuitem"
                         className="shell-add-tool-menu-config"
-                        onClick={() =>
+                        onClick={() => {
                           onPick({
                             toolId,
                             configId: c.id,
                             configSource: 'builtin',
-                          })
-                        }
+                          });
+                        }}
                       >
                         <span>{c.label}</span>
                         {c.description !== undefined && (
-                          <span className="shell-add-tool-menu-config-desc">
-                            {c.description}
-                          </span>
+                          <span className="shell-add-tool-menu-config-desc">{c.description}</span>
                         )}
                       </button>
                     ))}
@@ -220,19 +214,17 @@ export function AddToolMenu({
                         role="menuitem"
                         className="shell-add-tool-menu-config"
                         data-source="saved"
-                        onClick={() =>
+                        onClick={() => {
                           onPick({
                             toolId,
                             configId: c.id,
                             configSource: 'saved',
-                          })
-                        }
+                          });
+                        }}
                       >
                         <span>{c.label}</span>
                         {c.description !== undefined && (
-                          <span className="shell-add-tool-menu-config-desc">
-                            {c.description}
-                          </span>
+                          <span className="shell-add-tool-menu-config-desc">{c.description}</span>
                         )}
                       </button>
                     ))}
@@ -242,7 +234,9 @@ export function AddToolMenu({
                     type="button"
                     role="menuitem"
                     className="shell-add-tool-menu-config"
-                    onClick={() => onPick({ toolId })}
+                    onClick={() => {
+                      onPick({ toolId });
+                    }}
                   >
                     Open
                   </button>

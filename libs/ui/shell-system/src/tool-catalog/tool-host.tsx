@@ -1,4 +1,4 @@
-import * as React from 'react';
+import type * as React from 'react';
 import type { ToolRegistry } from './types';
 
 export interface ToolHostProps<TParams = unknown> {
@@ -45,10 +45,12 @@ export function ToolHost<TParams = unknown>({
   if (!descriptor) {
     if (process.env.NODE_ENV !== 'production') {
       console.warn(
-        `[shell-system] ToolHost: unknown toolId '${toolId}'. Available: ${registry
-          .listTools()
-          .map((t) => t.id)
-          .join(', ') || '(none)'}.`,
+        `[shell-system] ToolHost: unknown toolId '${toolId}'. Available: ${
+          registry
+            .listTools()
+            .map((t) => t.id)
+            .join(', ') || '(none)'
+        }.`,
       );
     }
     return fallback ?? null;

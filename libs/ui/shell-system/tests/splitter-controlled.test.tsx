@@ -45,9 +45,7 @@ describe('useSplitter — uncontrolled mode', () => {
 
   it('onPositionChange fires when setPosition runs (uncontrolled)', () => {
     const onPositionChange = vi.fn<(n: number) => void>();
-    const { result } = renderHook(() =>
-      useSplitter({ axis: 'x', initial: 100, onPositionChange }),
-    );
+    const { result } = renderHook(() => useSplitter({ axis: 'x', initial: 100, onPositionChange }));
     act(() => {
       result.current.setPosition(180);
     });
@@ -57,9 +55,7 @@ describe('useSplitter — uncontrolled mode', () => {
 
   it('does not emit onPositionChange on mount', () => {
     const onPositionChange = vi.fn();
-    renderHook(() =>
-      useSplitter({ axis: 'x', initial: 100, onPositionChange }),
-    );
+    renderHook(() => useSplitter({ axis: 'x', initial: 100, onPositionChange }));
     expect(onPositionChange).not.toHaveBeenCalled();
   });
 });

@@ -1,4 +1,4 @@
-import * as React from 'react';
+import type * as React from 'react';
 import { cx } from '../internal/cx';
 
 export type PanelTone = 'default' | 'muted' | 'accent';
@@ -8,8 +8,7 @@ export interface PanelProps extends React.HTMLAttributes<HTMLDivElement> {
   tone?: PanelTone;
 }
 
-export interface PanelHeaderProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
+export interface PanelHeaderProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
   /** Optional icon shown to the left of the title (typically a 14px svg). */
   icon?: React.ReactNode;
   /** Title text or inline content. Falls through to `children` if omitted. */
@@ -40,13 +39,7 @@ export interface PanelBodyProps extends React.HTMLAttributes<HTMLDivElement> {
  *   </Panel>
  */
 function PanelRoot({ tone = 'default', className, ...props }: PanelProps) {
-  return (
-    <div
-      data-tone={tone}
-      className={cx('shell-panel', className)}
-      {...props}
-    />
-  );
+  return <div data-tone={tone} className={cx('shell-panel', className)} {...props} />;
 }
 
 function PanelHeader({ icon, title, actions, className, children, ...props }: PanelHeaderProps) {

@@ -59,8 +59,8 @@ export interface ToolCatalog {
  * `useSavedToolConfigurations`.
  */
 export interface SavedConfigurationsStorage {
-  read(toolId: string): ToolConfiguration<unknown>[];
-  write(toolId: string, configurations: ToolConfiguration<unknown>[]): void;
+  read(toolId: string): ToolConfiguration[];
+  write(toolId: string, configurations: ToolConfiguration[]): void;
 }
 
 /**
@@ -72,12 +72,9 @@ export interface ToolRegistry {
   /** Flat record for `<DockSurface tools={…}>`. */
   tools: Record<string, DockTool<any>>;
   /** Get the full ToolDescriptor by id, or undefined if unknown. */
-  getDescriptor: (toolId: string) => ToolDescriptor<unknown> | undefined;
+  getDescriptor: (toolId: string) => ToolDescriptor | undefined;
   /** Get a single configuration by (toolId, configId), or undefined. */
-  getConfiguration: (
-    toolId: string,
-    configId: string,
-  ) => ToolConfiguration<unknown> | undefined;
+  getConfiguration: (toolId: string, configId: string) => ToolConfiguration | undefined;
   /** Resolve a (toolId, configId) tuple to the raw params, or undefined. */
   resolveParams: (toolId: string, configId: string) => unknown;
   /**
@@ -101,9 +98,9 @@ export interface ToolRegistry {
     title?: string;
     params?: unknown;
     position?: DockPanelSpec['position'];
-  }) => DockPanelSpec<unknown>;
+  }) => DockPanelSpec;
   /** All tools in catalog order (built-ins). Stable reference per registry. */
-  listTools: () => ToolDescriptor<unknown>[];
+  listTools: () => ToolDescriptor[];
   /** All configurations for a tool (built-in only — savable configs are surfaced separately via the hook). */
-  listConfigurations: (toolId: string) => ToolConfiguration<unknown>[];
+  listConfigurations: (toolId: string) => ToolConfiguration[];
 }

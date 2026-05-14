@@ -17,9 +17,7 @@ const registryA = createToolRegistry({
       id: 'shared',
       label: 'A version',
       Component: A,
-      configurations: [
-        { id: 'x', label: 'X-A', params: { a: 'x' } },
-      ],
+      configurations: [{ id: 'x', label: 'X-A', params: { a: 'x' } }],
     },
     {
       id: 'only-a',
@@ -35,9 +33,7 @@ const registryB = createToolRegistry({
       id: 'shared',
       label: 'B version',
       Component: A2,
-      configurations: [
-        { id: 'y', label: 'Y-B', params: { a: 'y' } },
-      ],
+      configurations: [{ id: 'y', label: 'Y-B', params: { a: 'y' } }],
     },
     {
       id: 'only-b',
@@ -51,11 +47,12 @@ describe('composeRegistries', () => {
   it('merges tools from multiple registries, later wins on duplicates', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const merged = composeRegistries(registryA, registryB);
-    expect(merged.listTools().map((t) => t.id).sort()).toEqual([
-      'only-a',
-      'only-b',
-      'shared',
-    ]);
+    expect(
+      merged
+        .listTools()
+        .map((t) => t.id)
+        .sort(),
+    ).toEqual(['only-a', 'only-b', 'shared']);
     expect(merged.getDescriptor('shared')?.label).toBe('B version');
     expect(merged.tools.shared).toBe(A2);
     expect(warn).toHaveBeenCalled();
@@ -73,10 +70,12 @@ describe('composeRegistries', () => {
   it('returns an equivalent registry when called with one input', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const sole = composeRegistries(registryA);
-    expect(sole.listTools().map((t) => t.id).sort()).toEqual([
-      'only-a',
-      'shared',
-    ]);
+    expect(
+      sole
+        .listTools()
+        .map((t) => t.id)
+        .sort(),
+    ).toEqual(['only-a', 'shared']);
     expect(warn).not.toHaveBeenCalled();
     warn.mockRestore();
   });
@@ -112,9 +111,7 @@ describe('composeRegistries', () => {
     });
     const merged = composeRegistries(registryA, overrideConfig);
     expect(merged.resolveParams('shared', 'x')).toEqual({ a: 'x2' });
-    const configWarns = warn.mock.calls.filter((c) =>
-      String(c[0]).includes("configuration 'x'"),
-    );
+    const configWarns = warn.mock.calls.filter((c) => String(c[0]).includes("configuration 'x'"));
     expect(configWarns.length).toBeGreaterThanOrEqual(1);
     warn.mockRestore();
   });

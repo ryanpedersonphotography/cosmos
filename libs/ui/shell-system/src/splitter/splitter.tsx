@@ -42,9 +42,7 @@ export const SplitterHandle = React.forwardRef<HTMLDivElement, SplitterHandlePro
     const defaultTabIndex = isDisabled ? -1 : 0;
     const commonProps = {
       role: 'separator' as const,
-      'aria-orientation': (axis === 'x' ? 'vertical' : 'horizontal') as
-        | 'vertical'
-        | 'horizontal',
+      'aria-orientation': axis === 'x' ? ('vertical' as const) : ('horizontal' as const),
       'data-axis': axis,
       'data-dragging': isDragging ? 'true' : undefined,
       className: cx('shell-splitter-handle', className),
@@ -52,12 +50,7 @@ export const SplitterHandle = React.forwardRef<HTMLDivElement, SplitterHandlePro
       ...props,
     };
     if (asChild) {
-      return (
-        <Slot
-          ref={ref as React.Ref<HTMLElement>}
-          {...(commonProps as unknown as React.HTMLAttributes<HTMLElement>)}
-        />
-      );
+      return <Slot ref={ref} {...commonProps} />;
     }
     return <div ref={ref} {...commonProps} />;
   },

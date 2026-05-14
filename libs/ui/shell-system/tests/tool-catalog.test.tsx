@@ -81,7 +81,9 @@ describe('createToolRegistry', () => {
     const spec = r.makePanelSpec({ id: 'p3', toolId: 'ghost' });
     expect(spec).toEqual({ id: 'p3', toolId: 'ghost' });
     expect(warn).toHaveBeenCalled();
-    expect(String(warn.mock.calls.find((c) => String(c[0]).includes("'ghost'"))?.[0] ?? '')).toContain('unknown toolId');
+    expect(
+      String(warn.mock.calls.find((c) => String(c[0]).includes("'ghost'"))?.[0] ?? ''),
+    ).toContain('unknown toolId');
 
     warn.mockClear();
     const spec2 = r.makePanelSpec({
@@ -92,9 +94,7 @@ describe('createToolRegistry', () => {
     expect(spec2).toEqual({ id: 'p4', toolId: 'editor' });
     expect(
       String(
-        warn.mock.calls.find((c) =>
-          String(c[0]).includes("no configuration 'missing'"),
-        )?.[0] ?? '',
+        warn.mock.calls.find((c) => String(c[0]).includes("no configuration 'missing'"))?.[0] ?? '',
       ),
     ).toContain('missing');
     warn.mockRestore();
@@ -103,10 +103,7 @@ describe('createToolRegistry', () => {
   it('listTools and listConfigurations return catalog data in order', () => {
     const r = createToolRegistry(catalog);
     expect(r.listTools().map((t) => t.id)).toEqual(['editor', 'notes']);
-    expect(r.listConfigurations('editor').map((c) => c.id)).toEqual([
-      'main',
-      'app',
-    ]);
+    expect(r.listConfigurations('editor').map((c) => c.id)).toEqual(['main', 'app']);
     expect(r.listConfigurations('notes')).toEqual([]);
     expect(r.listConfigurations('ghost')).toEqual([]);
   });

@@ -95,9 +95,7 @@ describe('useSplitter — keyboard arrow navigation', () => {
   });
 
   it('uses shiftStep when Shift is held', () => {
-    render(
-      <HookHarness axis="x" initial={100} min={0} max={1000} step={10} shiftStep={100} />,
-    );
+    render(<HookHarness axis="x" initial={100} min={0} max={1000} step={10} shiftStep={100} />);
     press('ArrowRight', { shiftKey: true });
     expect(getPos()).toBe(200);
   });

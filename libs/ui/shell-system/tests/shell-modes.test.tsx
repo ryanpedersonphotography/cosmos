@@ -11,7 +11,12 @@ function ActiveModeReporter() {
 function ModeSwitcher({ to }: { to: string }) {
   const { setActiveMode } = useMode();
   return (
-    <button type="button" onClick={() => setActiveMode(to)}>
+    <button
+      type="button"
+      onClick={() => {
+        setActiveMode(to);
+      }}
+    >
       go-{to}
     </button>
   );
@@ -53,7 +58,7 @@ describe('Shell — modes', () => {
       </Shell>,
     );
     expect(order).toEqual(['code:enter']);
-    act(() => fireEvent.click(getByText('go-focus')));
+    void act(() => fireEvent.click(getByText('go-focus')));
     expect(order).toEqual(['code:enter', 'code:exit', 'focus:enter']);
   });
 
@@ -78,7 +83,7 @@ describe('Shell — modes', () => {
         </Shell.Center>
       </Shell>,
     );
-    act(() => fireEvent.click(getByText('fire')));
+    void act(() => fireEvent.click(getByText('fire')));
     expect(start).toHaveBeenCalledTimes(1);
     expect(reset).not.toHaveBeenCalled();
   });
@@ -87,11 +92,7 @@ describe('Shell — modes', () => {
     const onActiveModeChange = vi.fn();
     const modes: Record<string, ModeConfig> = { a: {}, b: {} };
     const { getByText, getByTestId } = render(
-      <Shell
-        modes={modes}
-        activeMode="a"
-        onActiveModeChange={onActiveModeChange}
-      >
+      <Shell modes={modes} activeMode="a" onActiveModeChange={onActiveModeChange}>
         <Shell.Center>
           <ActiveModeReporter />
           <ModeSwitcher to="b" />
@@ -99,7 +100,7 @@ describe('Shell — modes', () => {
       </Shell>,
     );
     expect(getByTestId('active-mode').textContent).toBe('a');
-    act(() => fireEvent.click(getByText('go-b')));
+    void act(() => fireEvent.click(getByText('go-b')));
     expect(onActiveModeChange).toHaveBeenCalledWith('b');
     // Controlled — internal state did not flip; consumer must mirror via prop.
     expect(getByTestId('active-mode').textContent).toBe('a');

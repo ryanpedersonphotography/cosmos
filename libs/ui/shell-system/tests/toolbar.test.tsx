@@ -26,16 +26,15 @@ describe('Toolbar', () => {
         <Toolbar.Item>Outline</Toolbar.Item>
         <Toolbar.Divider />
         <Toolbar.Spacer />
-        <Toolbar.Item iconOnly aria-label="Settings">⚙</Toolbar.Item>
+        <Toolbar.Item iconOnly aria-label="Settings">
+          ⚙
+        </Toolbar.Item>
       </Toolbar>,
     );
 
     expect(screen.getByText('View')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Outline' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Settings' })).toHaveAttribute(
-      'data-icon',
-      'true',
-    );
+    expect(screen.getByRole('button', { name: 'Settings' })).toHaveAttribute('data-icon', 'true');
     expect(screen.getAllByRole('separator')).toHaveLength(1);
   });
 
@@ -46,10 +45,7 @@ describe('Toolbar', () => {
         <Toolbar.Item>Idle</Toolbar.Item>
       </Toolbar>,
     );
-    expect(screen.getByRole('button', { name: 'Active' })).toHaveAttribute(
-      'data-active',
-      'true',
-    );
+    expect(screen.getByRole('button', { name: 'Active' })).toHaveAttribute('data-active', 'true');
     expect(screen.getByRole('button', { name: 'Idle' })).not.toHaveAttribute('data-active');
   });
 
@@ -85,7 +81,9 @@ describe('Toolbar', () => {
       render(
         <Toolbar>
           <Toolbar.Item asChild>
-            <a className="custom-link" href="/x">x</a>
+            <a className="custom-link" href="/x">
+              x
+            </a>
           </Toolbar.Item>
         </Toolbar>,
       );

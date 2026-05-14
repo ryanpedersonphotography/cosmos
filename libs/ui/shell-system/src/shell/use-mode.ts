@@ -22,6 +22,9 @@ export const ShellModeContext = React.createContext<UseModeResult | null>(null);
 
 const NOOP_RESULT: UseModeResult = {
   activeMode: undefined,
+  // Outside a <Shell> tree mode-switching is undefined; the no-op keeps the
+  // hook's shape stable so consumers can call it unconditionally in dev.
+  // eslint-disable-next-line @typescript-eslint/no-empty-function
   setActiveMode: () => {},
   actions: {},
   mode: undefined,

@@ -63,7 +63,11 @@ describe('PanelAction', () => {
   it('fires onClick when activated', async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
-    render(<PanelAction aria-label="Save" onClick={onClick}>S</PanelAction>);
+    render(
+      <PanelAction aria-label="Save" onClick={onClick}>
+        S
+      </PanelAction>,
+    );
     await user.click(screen.getByRole('button', { name: 'Save' }));
     expect(onClick).toHaveBeenCalledTimes(1);
   });

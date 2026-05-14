@@ -52,7 +52,7 @@ export default defineConfig({
     });
     if (parts.length > 0) {
       mkdirSync('dist', { recursive: true });
-      writeFileSync('dist/styles.css', parts.join('\n\n') + '\n');
+      writeFileSync('dist/styles.css', `${parts.join('\n\n')}\n`);
     }
   },
 });

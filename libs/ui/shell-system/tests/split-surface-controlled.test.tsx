@@ -18,10 +18,7 @@ describe('SplitSurface — controlled-seed layout', () => {
 
   it('falls back to defaultLayout when `layout` is omitted', () => {
     const { container } = render(
-      <SplitSurface
-        orientation="horizontal"
-        defaultLayout={{ a: 25, b: 75 }}
-      >
+      <SplitSurface orientation="horizontal" defaultLayout={{ a: 25, b: 75 }}>
         <SplitSurface.Pane id="a">A</SplitSurface.Pane>
         <SplitSurface.Pane id="b">B</SplitSurface.Pane>
       </SplitSurface>,

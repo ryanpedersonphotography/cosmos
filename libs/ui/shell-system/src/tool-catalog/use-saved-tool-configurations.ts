@@ -1,8 +1,5 @@
 import * as React from 'react';
-import type {
-  SavedConfigurationsStorage,
-  ToolConfiguration,
-} from './types';
+import type { SavedConfigurationsStorage, ToolConfiguration } from './types';
 
 export interface UseSavedToolConfigurationsOptions {
   /**
@@ -23,19 +20,15 @@ export interface UseSavedToolConfigurationsOptions {
 
 export interface UseSavedToolConfigurationsResult {
   /** Saved configurations keyed by toolId (always tagged `source: 'saved'`). */
-  configurations: Record<string, ToolConfiguration<unknown>[]>;
+  configurations: Record<string, ToolConfiguration[]>;
   /** Persist a new (or replacement) configuration for a tool. */
-  save: (toolId: string, configuration: ToolConfiguration<unknown>) => void;
+  save: (toolId: string, configuration: ToolConfiguration) => void;
   /** Patch a single field of a configuration by (toolId, configId). */
-  update: (
-    toolId: string,
-    configId: string,
-    patch: Partial<ToolConfiguration<unknown>>,
-  ) => void;
+  update: (toolId: string, configId: string, patch: Partial<ToolConfiguration>) => void;
   /** Remove a configuration by id. */
   remove: (toolId: string, configId: string) => void;
   /** Replace the full saved-config array for a tool. */
-  replaceAll: (toolId: string, configurations: ToolConfiguration<unknown>[]) => void;
+  replaceAll: (toolId: string, configurations: ToolConfiguration[]) => void;
   /** Wipe every saved configuration for every tool. */
   clear: () => void;
   /**
@@ -76,15 +69,13 @@ export function useSavedToolConfigurations(
   const storage = React.useMemo<SavedConfigurationsStorage>(
     () =>
       options.storage ??
-      createLocalStorageAdapter(
-        options.localStoragePrefix ?? 'shell-system.tool-config.',
-      ),
+      createLocalStorageAdapter(options.localStoragePrefix ?? 'shell-system.tool-config.'),
     [options.storage, options.localStoragePrefix],
   );
 
-  const [configurations, setConfigurations] = React.useState<
-    Record<string, ToolConfiguration<unknown>[]>
-  >({});
+  const [configurations, setConfigurations] = React.useState<Record<string, ToolConfiguration[]>>(
+    {},
+  );
 
   // Stable string key so the preload effect only re-runs when the actual
   // set of toolIds changes — not on every parent render.
@@ -93,9 +84,7 @@ export function useSavedToolConfigurations(
   const preload = React.useCallback(
     (toolId: string) => {
       const loaded = storage.read(toolId).map(stamp);
-      setConfigurations((prev) =>
-        toolId in prev ? prev : { ...prev, [toolId]: loaded },
-      );
+      setConfigurations((prev) => (toolId in prev ? prev : { ...prev, [toolId]: loaded }));
     },
     [storage],
   );
@@ -104,7 +93,7 @@ export function useSavedToolConfigurations(
   // No proxy / no in-render side effects: explicit, predictable hydration.
   React.useEffect(() => {
     if (!toolIdsKey) return;
-    const initial: Record<string, ToolConfiguration<unknown>[]> = {};
+    const initial: Record<string, ToolConfiguration[]> = {};
     for (const toolId of toolIdsKey.split('|')) {
       initial[toolId] = storage.read(toolId).map(stamp);
     }
@@ -112,15 +101,13 @@ export function useSavedToolConfigurations(
   }, [toolIdsKey, storage]);
 
   const save = React.useCallback(
-    (toolId: string, configuration: ToolConfiguration<unknown>) => {
+    (toolId: string, configuration: ToolConfiguration) => {
       setConfigurations((prev) => {
         const list = prev[toolId] ?? storage.read(toolId).map(stamp);
         const stamped = stamp(configuration);
         const existing = list.findIndex((c) => c.id === stamped.id);
         const next =
-          existing >= 0
-            ? list.map((c, i) => (i === existing ? stamped : c))
-            : [...list, stamped];
+          existing >= 0 ? list.map((c, i) => (i === existing ? stamped : c)) : [...list, stamped];
         storage.write(toolId, next);
         return { ...prev, [toolId]: next };
       });
@@ -129,16 +116,10 @@ export function useSavedToolConfigurations(
   );
 
   const update = React.useCallback(
-    (
-      toolId: string,
-      configId: string,
-      patch: Partial<ToolConfiguration<unknown>>,
-    ) => {
+    (toolId: string, configId: string, patch: Partial<ToolConfiguration>) => {
       setConfigurations((prev) => {
         const list = prev[toolId] ?? storage.read(toolId).map(stamp);
-        const next = list.map((c) =>
-          c.id === configId ? stamp({ ...c, ...patch, id: c.id }) : c,
-        );
+        const next = list.map((c) => (c.id === configId ? stamp({ ...c, ...patch, id: c.id }) : c));
         storage.write(toolId, next);
         return { ...prev, [toolId]: next };
       });
@@ -159,7 +140,7 @@ export function useSavedToolConfigurations(
   );
 
   const replaceAll = React.useCallback(
-    (toolId: string, next: ToolConfiguration<unknown>[]) => {
+    (toolId: string, next: ToolConfiguration[]) => {
       const stamped = next.map(stamp);
       storage.write(toolId, stamped);
       setConfigurations((prev) => ({ ...prev, [toolId]: stamped }));
@@ -185,10 +166,8 @@ export function useSavedToolConfigurations(
   };
 }
 
-function stamp(configuration: ToolConfiguration<unknown>): ToolConfiguration<unknown> {
-  return configuration.source === 'saved'
-    ? configuration
-    : { ...configuration, source: 'saved' };
+function stamp(configuration: ToolConfiguration): ToolConfiguration {
+  return configuration.source === 'saved' ? configuration : { ...configuration, source: 'saved' };
 }
 
 function createLocalStorageAdapter(prefix: string): SavedConfigurationsStorage {
@@ -200,7 +179,7 @@ function createLocalStorageAdapter(prefix: string): SavedConfigurationsStorage {
         const raw = window.localStorage.getItem(keyFor(toolId));
         if (raw === null) return [];
         const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? (parsed as ToolConfiguration<unknown>[]) : [];
+        return Array.isArray(parsed) ? (parsed as ToolConfiguration[]) : [];
       } catch {
         return [];
       }
@@ -208,10 +187,7 @@ function createLocalStorageAdapter(prefix: string): SavedConfigurationsStorage {
     write(toolId, configurations) {
       if (typeof window === 'undefined') return;
       try {
-        window.localStorage.setItem(
-          keyFor(toolId),
-          JSON.stringify(configurations),
-        );
+        window.localStorage.setItem(keyFor(toolId), JSON.stringify(configurations));
       } catch (err) {
         if (process.env.NODE_ENV !== 'production') {
           console.warn(

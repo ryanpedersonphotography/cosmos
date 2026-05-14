@@ -43,12 +43,9 @@ export type SerializedShellLayoutUpdater =
 export function useLocalStorageLayout(
   key: string,
   fallback?: SerializedShellLayout,
-): [
-  SerializedShellLayout | undefined,
-  (next: SerializedShellLayoutUpdater) => void,
-] {
-  const [value, setValue] = React.useState<SerializedShellLayout | undefined>(
-    () => readFromStorage(key, fallback),
+): [SerializedShellLayout | undefined, (next: SerializedShellLayoutUpdater) => void] {
+  const [value, setValue] = React.useState<SerializedShellLayout | undefined>(() =>
+    readFromStorage(key, fallback),
   );
 
   const keyRef = React.useRef(key);
@@ -67,18 +64,10 @@ export function useLocalStorageLayout(
 
   const write = React.useCallback((next: SerializedShellLayoutUpdater) => {
     setValue((prev) => {
-      const resolved =
-        typeof next === 'function'
-          ? (next as (
-              p: SerializedShellLayout | undefined,
-            ) => SerializedShellLayout)(prev)
-          : next;
+      const resolved = typeof next === 'function' ? next(prev) : next;
       if (typeof window !== 'undefined') {
         try {
-          window.localStorage.setItem(
-            keyRef.current,
-            JSON.stringify(resolved),
-          );
+          window.localStorage.setItem(keyRef.current, JSON.stringify(resolved));
         } catch (err) {
           if (process.env.NODE_ENV !== 'production') {
             console.warn(

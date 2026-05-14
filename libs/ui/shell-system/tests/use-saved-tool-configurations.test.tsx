@@ -15,13 +15,13 @@ beforeEach(() => {
 describe('useSavedToolConfigurations — default localStorage adapter', () => {
   it('save persists a configuration and exposes it via configurations[toolId]', () => {
     const { result } = renderHook(() => useSavedToolConfigurations());
-    act(() =>
+    act(() => {
       result.current.save('editor', {
         id: 'fav',
         label: 'Favorite',
         params: { filename: 'fav.tsx' },
-      }),
-    );
+      });
+    });
     expect(result.current.configurations.editor).toEqual([
       {
         id: 'fav',
@@ -30,9 +30,7 @@ describe('useSavedToolConfigurations — default localStorage adapter', () => {
         source: 'saved',
       },
     ]);
-    expect(
-      JSON.parse(window.localStorage.getItem(`${PREFIX}editor`)!),
-    ).toEqual([
+    expect(JSON.parse(window.localStorage.getItem(`${PREFIX}editor`)!)).toEqual([
       {
         id: 'fav',
         label: 'Favorite',
@@ -56,41 +54,39 @@ describe('useSavedToolConfigurations — default localStorage adapter', () => {
         params: {},
       });
     });
-    act(() => result.current.remove('editor', 'a'));
-    expect(
-      (result.current.configurations.editor ?? []).map((c) => c.id),
-    ).toEqual(['b']);
+    act(() => {
+      result.current.remove('editor', 'a');
+    });
+    expect((result.current.configurations.editor ?? []).map((c) => c.id)).toEqual(['b']);
   });
 
   it('replaceAll overwrites the full array', () => {
     const { result } = renderHook(() => useSavedToolConfigurations());
-    act(() =>
+    act(() => {
       result.current.replaceAll('editor', [
         { id: 'x', label: 'X', params: {} },
         { id: 'y', label: 'Y', params: {} },
-      ]),
-    );
-    expect(
-      (result.current.configurations.editor ?? []).map((c) => c.id),
-    ).toEqual(['x', 'y']);
+      ]);
+    });
+    expect((result.current.configurations.editor ?? []).map((c) => c.id)).toEqual(['x', 'y']);
   });
 
   it('save replaces an existing entry with the same id', () => {
     const { result } = renderHook(() => useSavedToolConfigurations());
-    act(() =>
+    act(() => {
       result.current.save('editor', {
         id: 'a',
         label: 'A',
         params: { v: 1 },
-      }),
-    );
-    act(() =>
+      });
+    });
+    act(() => {
       result.current.save('editor', {
         id: 'a',
         label: 'A (updated)',
         params: { v: 2 },
-      }),
-    );
+      });
+    });
     expect(result.current.configurations.editor).toEqual([
       {
         id: 'a',
@@ -106,9 +102,7 @@ describe('useSavedToolConfigurations — default localStorage adapter', () => {
       `${PREFIX}editor`,
       JSON.stringify([{ id: 's', label: 'Stored', params: {}, source: 'saved' }]),
     );
-    const { result } = renderHook(() =>
-      useSavedToolConfigurations({ toolIds: ['editor'] }),
-    );
+    const { result } = renderHook(() => useSavedToolConfigurations({ toolIds: ['editor'] }));
     expect((result.current.configurations.editor ?? []).map((c) => c.id)).toEqual(['s']);
   });
 
@@ -119,25 +113,27 @@ describe('useSavedToolConfigurations — default localStorage adapter', () => {
     );
     const { result } = renderHook(() => useSavedToolConfigurations());
     expect(result.current.configurations.editor).toBeUndefined();
-    act(() => result.current.preload('editor'));
+    act(() => {
+      result.current.preload('editor');
+    });
     expect((result.current.configurations.editor ?? []).map((c) => c.id)).toEqual(['p']);
   });
 
   it('update(toolId, configId, patch) patches a saved configuration in place', () => {
     const { result } = renderHook(() => useSavedToolConfigurations());
-    act(() =>
+    act(() => {
       result.current.save('editor', {
         id: 'a',
         label: 'Old label',
         params: { v: 1 },
-      }),
-    );
-    act(() =>
+      });
+    });
+    act(() => {
       result.current.update('editor', 'a', {
         label: 'New label',
         description: 'patched',
-      }),
-    );
+      });
+    });
     expect(result.current.configurations.editor).toEqual([
       {
         id: 'a',
@@ -155,7 +151,9 @@ describe('useSavedToolConfigurations — default localStorage adapter', () => {
       result.current.save('editor', { id: 'a', label: 'A', params: {} });
       result.current.save('notes', { id: 'b', label: 'B', params: {} });
     });
-    act(() => result.current.clear());
+    act(() => {
+      result.current.clear();
+    });
     expect(Object.keys(result.current.configurations)).toEqual([]);
     expect(window.localStorage.getItem(`${PREFIX}editor`)).toBe('[]');
     expect(window.localStorage.getItem(`${PREFIX}notes`)).toBe('[]');
@@ -164,7 +162,7 @@ describe('useSavedToolConfigurations — default localStorage adapter', () => {
 
 describe('useSavedToolConfigurations — pluggable storage', () => {
   it('reads + writes via a custom storage adapter', () => {
-    const mem: Record<string, ToolConfiguration<unknown>[]> = {};
+    const mem: Record<string, ToolConfiguration[]> = {};
     const adapter: SavedConfigurationsStorage = {
       read: (toolId) => mem[toolId] ?? [],
       write: (toolId, configs) => {
@@ -174,9 +172,9 @@ describe('useSavedToolConfigurations — pluggable storage', () => {
     const readSpy = vi.spyOn(adapter, 'read');
     const writeSpy = vi.spyOn(adapter, 'write');
     const { result } = renderHook(() => useSavedToolConfigurations({ storage: adapter }));
-    act(() =>
-      result.current.save('editor', { id: 'a', label: 'A', params: {} }),
-    );
+    act(() => {
+      result.current.save('editor', { id: 'a', label: 'A', params: {} });
+    });
     expect(writeSpy).toHaveBeenCalled();
     expect(mem.editor?.length).toBe(1);
     readSpy.mockRestore();

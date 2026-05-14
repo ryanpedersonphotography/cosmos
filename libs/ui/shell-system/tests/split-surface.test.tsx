@@ -23,10 +23,7 @@ describe('SplitSurface', () => {
         <SplitSurface.Pane id="b">B</SplitSurface.Pane>
       </SplitSurface>,
     );
-    expect(container.querySelector('[data-group]')).toHaveAttribute(
-      'data-orientation',
-      'vertical',
-    );
+    expect(container.querySelector('[data-group]')).toHaveAttribute('data-orientation', 'vertical');
   });
 
   it('renders one Panel per SplitSurface.Pane child', () => {

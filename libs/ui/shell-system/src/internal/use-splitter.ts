@@ -106,14 +106,7 @@ const HANDLED_KEYS_Y: ReadonlySet<string> = new Set([
  */
 export function useSplitter(options: UseSplitterOptions): UseSplitterResult {
   const result = useResizable(options as never);
-  const {
-    axis,
-    min,
-    max,
-    disabled,
-    position: controlledPosition,
-    onPositionChange,
-  } = options;
+  const { axis, min, max, disabled, position: controlledPosition, onPositionChange } = options;
   const isControlled = controlledPosition !== undefined;
 
   // Latest callback in a ref so identity changes never trigger emissions.
@@ -133,9 +126,7 @@ export function useSplitter(options: UseSplitterOptions): UseSplitterResult {
 
   const reportedPosition = isControlled ? controlledPosition : result.position;
 
-  const setPosition = React.useCallback<
-    React.Dispatch<React.SetStateAction<number>>
-  >(
+  const setPosition = React.useCallback<React.Dispatch<React.SetStateAction<number>>>(
     (value) => {
       const current = isControlled ? controlledPosition : result.position;
       const next = typeof value === 'function' ? value(current) : value;
@@ -155,12 +146,9 @@ export function useSplitter(options: UseSplitterOptions): UseSplitterResult {
     [isControlled, controlledPosition, result],
   );
 
-  const wrappedOnKeyDown = React.useCallback<
-    React.KeyboardEventHandler<HTMLElement>
-  >(
+  const wrappedOnKeyDown = React.useCallback<React.KeyboardEventHandler<HTMLElement>>(
     (event) => {
-      const handled =
-        axis === 'x' ? HANDLED_KEYS_X.has(event.key) : HANDLED_KEYS_Y.has(event.key);
+      const handled = axis === 'x' ? HANDLED_KEYS_X.has(event.key) : HANDLED_KEYS_Y.has(event.key);
       if (!handled) {
         return;
       }
@@ -190,13 +178,13 @@ export function useSplitter(options: UseSplitterOptions): UseSplitterResult {
       if (isControlled) {
         // Compute the next position the way react-resizable-layout would
         // (step size + reverse), starting from the reported position.
-        const stepSize =
-          event.shiftKey
-            ? options.shiftStep ?? 50
-            : options.step ?? 10;
+        const stepSize = event.shiftKey ? (options.shiftStep ?? 50) : (options.step ?? 10);
         const reverse = options.reverse ?? false;
-        const decrement = (event.key === 'ArrowLeft' || event.key === 'Left' ||
-          event.key === 'ArrowUp' || event.key === 'Up') !== reverse;
+        const decrement =
+          (event.key === 'ArrowLeft' ||
+            event.key === 'Left' ||
+            event.key === 'ArrowUp' ||
+            event.key === 'Up') !== reverse;
         const delta = decrement ? -stepSize : stepSize;
         const candidate = (reportedPosition ?? 0) + delta;
         const clampMin = min ?? 0;
@@ -209,11 +197,22 @@ export function useSplitter(options: UseSplitterOptions): UseSplitterResult {
         }
         return;
       }
-      result.separatorProps.onKeyDown?.(
-        event as unknown as React.KeyboardEvent<HTMLHRElement>,
-      );
+      result.separatorProps.onKeyDown?.(event as unknown as React.KeyboardEvent<HTMLHRElement>);
     },
-    [axis, disabled, result, min, max, isControlled, reportedPosition, setPosition, options.step, options.shiftStep, options.reverse, options.initial],
+    [
+      axis,
+      disabled,
+      result,
+      min,
+      max,
+      isControlled,
+      reportedPosition,
+      setPosition,
+      options.step,
+      options.shiftStep,
+      options.reverse,
+      options.initial,
+    ],
   );
 
   const separatorProps: React.ComponentPropsWithoutRef<'hr'> = {

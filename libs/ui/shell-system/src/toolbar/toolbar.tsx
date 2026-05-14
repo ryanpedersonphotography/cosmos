@@ -71,34 +71,32 @@ function ToolbarRoot({
   );
 }
 
-const ToolbarItem = React.forwardRef<HTMLButtonElement, ToolbarItemProps>(
-  function ToolbarItem(
-    { asChild, iconOnly, active, className, type = 'button', ...props },
-    ref,
-  ) {
-    if (asChild) {
-      return (
-        <Slot
-          ref={ref}
-          data-icon={iconOnly ? 'true' : undefined}
-          data-active={active ? 'true' : undefined}
-          className={cx('shell-toolbar-item', className)}
-          {...(props as React.HTMLAttributes<HTMLElement>)}
-        />
-      );
-    }
+const ToolbarItem = React.forwardRef<HTMLButtonElement, ToolbarItemProps>(function ToolbarItem(
+  { asChild, iconOnly, active, className, type = 'button', ...props },
+  ref,
+) {
+  if (asChild) {
     return (
-      <button
+      <Slot
         ref={ref}
-        type={type}
         data-icon={iconOnly ? 'true' : undefined}
         data-active={active ? 'true' : undefined}
         className={cx('shell-toolbar-item', className)}
         {...props}
       />
     );
-  },
-);
+  }
+  return (
+    <button
+      ref={ref}
+      type={type}
+      data-icon={iconOnly ? 'true' : undefined}
+      data-active={active ? 'true' : undefined}
+      className={cx('shell-toolbar-item', className)}
+      {...props}
+    />
+  );
+});
 
 function ToolbarSpacer({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return <div aria-hidden="true" className={cx('shell-toolbar-spacer', className)} {...props} />;

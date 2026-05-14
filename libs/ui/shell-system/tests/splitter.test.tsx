@@ -32,14 +32,7 @@ describe('Splitter — component', () => {
   it('clamps at min and max via Home/End', () => {
     const onChange = vi.fn();
     render(
-      <Splitter
-        axis="x"
-        initial={250}
-        min={120}
-        max={480}
-        onChange={onChange}
-        aria-label="x"
-      />,
+      <Splitter axis="x" initial={250} min={120} max={480} onChange={onChange} aria-label="x" />,
     );
     const handle = screen.getByRole('separator');
     fireEvent.keyDown(handle, { key: 'Home' });
@@ -107,14 +100,7 @@ describe('Splitter — onChange stability (fix #3)', () => {
     const onChange = vi.fn();
     render(
       <React.StrictMode>
-        <Splitter
-          axis="x"
-          initial={200}
-          min={0}
-          max={1000}
-          onChange={onChange}
-          aria-label="x"
-        />
+        <Splitter axis="x" initial={200} min={0} max={1000} onChange={onChange} aria-label="x" />
       </React.StrictMode>,
     );
 
@@ -133,16 +119,7 @@ describe('Splitter — onChange stability (fix #3)', () => {
     const second = vi.fn();
 
     function Host({ cb }: { cb: (p: number) => void }) {
-      return (
-        <Splitter
-          axis="x"
-          initial={200}
-          min={0}
-          max={1000}
-          onChange={cb}
-          aria-label="x"
-        />
-      );
+      return <Splitter axis="x" initial={200} min={0} max={1000} onChange={cb} aria-label="x" />;
     }
 
     const { rerender } = render(<Host cb={first} />);

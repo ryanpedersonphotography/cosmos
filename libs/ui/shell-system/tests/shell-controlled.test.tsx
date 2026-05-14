@@ -14,7 +14,7 @@ describe('Shell — controlled sizes', () => {
         <Shell.Left>L</Shell.Left>
       </Shell>,
     );
-    const root = container.querySelector('.shell') as HTMLElement;
+    const root = container.querySelector<HTMLElement>('.shell')!;
     expect(root.style.gridTemplateColumns).toContain('320px');
     rerender(
       <Shell defaultSizes={{ left: 240 }} sizes={{ left: 180 }}>
@@ -30,21 +30,18 @@ describe('Shell — controlled sizes', () => {
         <Shell.Left>L</Shell.Left>
       </Shell>,
     );
-    const root = container.querySelector('.shell') as HTMLElement;
+    const root = container.querySelector<HTMLElement>('.shell')!;
     expect(root.style.gridTemplateColumns).toContain('240px');
   });
 
   it('mixed-control: leaves `right` uncontrolled while `left` is controlled', () => {
     const { container } = render(
-      <Shell
-        defaultSizes={{ left: 240, right: 280 }}
-        sizes={{ left: 320 }}
-      >
+      <Shell defaultSizes={{ left: 240, right: 280 }} sizes={{ left: 320 }}>
         <Shell.Left>L</Shell.Left>
         <Shell.Right>R</Shell.Right>
       </Shell>,
     );
-    const root = container.querySelector('.shell') as HTMLElement;
+    const root = container.querySelector<HTMLElement>('.shell')!;
     expect(root.style.gridTemplateColumns).toContain('320px'); // controlled left
     expect(root.style.gridTemplateColumns).toContain('280px'); // uncontrolled right
   });
@@ -77,7 +74,12 @@ describe('Shell — controlled collapsed', () => {
     function ToggleBtn() {
       const { toggle } = useShell();
       return (
-        <button type="button" onClick={() => toggle('left')}>
+        <button
+          type="button"
+          onClick={() => {
+            toggle('left');
+          }}
+        >
           toggle
         </button>
       );
@@ -94,7 +96,7 @@ describe('Shell — controlled collapsed', () => {
         </Shell.Center>
       </Shell>,
     );
-    act(() => fireEvent.click(getByText('toggle')));
+    void act(() => fireEvent.click(getByText('toggle')));
     expect(onCollapsedChange).toHaveBeenCalledTimes(1);
     expect(onCollapsedChange.mock.calls[0]?.[0]?.left).toBe(true);
   });
@@ -104,7 +106,12 @@ describe('Shell — controlled collapsed', () => {
       const { toggle, collapsed } = useShell();
       return (
         <>
-          <button type="button" onClick={() => toggle('left')}>
+          <button
+            type="button"
+            onClick={() => {
+              toggle('left');
+            }}
+          >
             toggle
           </button>
           <span data-testid="left-collapsed">{String(collapsed.left)}</span>
@@ -119,7 +126,7 @@ describe('Shell — controlled collapsed', () => {
       </Shell>,
     );
     expect(getByTestId('left-collapsed').textContent).toBe('false');
-    act(() => fireEvent.click(getByText('toggle')));
+    void act(() => fireEvent.click(getByText('toggle')));
     expect(getByTestId('left-collapsed').textContent).toBe('true');
   });
 });

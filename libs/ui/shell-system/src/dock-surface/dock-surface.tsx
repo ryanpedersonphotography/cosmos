@@ -41,8 +41,7 @@ export interface DockPanelSpec<TParams = unknown> {
   };
 }
 
-export interface DockSurfaceProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children'> {
+export interface DockSurfaceProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children'> {
   /**
    * Registry of tool components keyed by id. Each tool receives a
    * `params` prop matching `DockTool<TParams>`. Tools are wrapped in an
@@ -164,10 +163,7 @@ export function DockSurface({
       const warnedToolIds = new Set<string>();
       for (const spec of initialLayoutRef.current) {
         if (!(spec.toolId in currentTools)) {
-          if (
-            process.env.NODE_ENV !== 'production' &&
-            !warnedToolIds.has(spec.toolId)
-          ) {
+          if (process.env.NODE_ENV !== 'production' && !warnedToolIds.has(spec.toolId)) {
             warnedToolIds.add(spec.toolId);
             console.warn(
               `[shell-system] DockSurface: panel '${spec.id}' references unknown toolId '${spec.toolId}'. ` +
@@ -221,22 +217,19 @@ export function DockSurface({
       lastSyncedJsonRef.current = snapStr;
       onLayoutChangeRef.current?.(snap);
     });
-    return () => disposable.dispose();
+    return () => {
+      disposable.dispose();
+    };
   }, [api]);
 
   return (
-    <div
-      className={cx('shell-dock-surface', 'shell-dockview-theme', className)}
-      {...rest}
-    >
+    <div className={cx('shell-dock-surface', 'shell-dockview-theme', className)} {...rest}>
       <DockviewReact components={components} onReady={handleReady} />
     </div>
   );
 }
 
-function createToolAdapter(
-  Tool: DockTool<unknown>,
-): React.FunctionComponent<IDockviewPanelProps> {
+function createToolAdapter(Tool: DockTool<unknown>): React.FunctionComponent<IDockviewPanelProps> {
   function DockSurfaceToolAdapter(props: IDockviewPanelProps) {
     return <Tool params={props.params} />;
   }

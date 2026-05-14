@@ -1,9 +1,5 @@
 import type { DockTool, DockPanelSpec } from '../dock-surface';
-import type {
-  ToolDescriptor,
-  ToolConfiguration,
-  ToolRegistry,
-} from './types';
+import type { ToolDescriptor, ToolConfiguration, ToolRegistry } from './types';
 
 /**
  * `composeRegistries` — merge multiple `ToolRegistry`s into a single
@@ -55,13 +51,11 @@ import type {
  *     app.makePanelSpec({ id: 'p2', toolId: 'db-explorer', configId: 'sql' }),
  *   ]} />
  */
-export function composeRegistries(
-  ...registries: ToolRegistry[]
-): ToolRegistry {
+export function composeRegistries(...registries: ToolRegistry[]): ToolRegistry {
   // Re-build through ToolDescriptor objects so the merged registry behaves
   // exactly like a freshly-created one. This avoids subtle differences
   // between `tools` and `getDescriptor` lookup paths.
-  const merged = new Map<string, ToolDescriptor<unknown>>();
+  const merged = new Map<string, ToolDescriptor>();
   const orderedIds: string[] = [];
 
   for (const registry of registries) {
@@ -72,9 +66,12 @@ export function composeRegistries(
             `[shell-system] composeRegistries: duplicate toolId '${descriptor.id}' — the later registry overrides.`,
           );
         }
+        // Justified non-null: the surrounding `if (merged.has(descriptor.id))`
+        // guard guarantees the entry exists at this point.
+        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
         const existing = merged.get(descriptor.id)!;
         // Merge configurations: later configuration with same id wins.
-        const configById = new Map<string, ToolConfiguration<unknown>>();
+        const configById = new Map<string, ToolConfiguration>();
         for (const c of existing.configurations ?? []) configById.set(c.id, c);
         for (const c of descriptor.configurations ?? []) {
           if (configById.has(c.id) && process.env.NODE_ENV !== 'production') {
@@ -96,12 +93,14 @@ export function composeRegistries(
     }
   }
 
+  // Justified non-null: every id in `orderedIds` was pushed alongside a
+  // `merged.set(id, ...)` call above; the map is guaranteed populated.
+  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
   const toolsList = orderedIds.map((id) => merged.get(id)!);
   const tools: Record<string, DockTool<unknown>> = {};
-  for (const d of toolsList) tools[d.id] = d.Component as DockTool<unknown>;
+  for (const d of toolsList) tools[d.id] = d.Component;
 
-  const getDescriptor: ToolRegistry['getDescriptor'] = (toolId) =>
-    merged.get(toolId);
+  const getDescriptor: ToolRegistry['getDescriptor'] = (toolId) => merged.get(toolId);
   const getConfiguration: ToolRegistry['getConfiguration'] = (toolId, configId) =>
     merged.get(toolId)?.configurations?.find((c) => c.id === configId);
   const resolveParams: ToolRegistry['resolveParams'] = (toolId, configId) =>
@@ -117,16 +116,14 @@ export function composeRegistries(
   }) => {
     const descriptor = merged.get(toolId);
     if (process.env.NODE_ENV !== 'production' && !descriptor) {
-      console.warn(
-        `[shell-system] makePanelSpec: unknown toolId '${toolId}'.`,
-      );
+      console.warn(`[shell-system] makePanelSpec: unknown toolId '${toolId}'.`);
     }
     const config = configId
       ? descriptor?.configurations?.find((c) => c.id === configId)
       : undefined;
     const resolvedTitle = title ?? config?.label;
     const resolvedParams = params ?? config?.params;
-    const spec: DockPanelSpec<unknown> = {
+    const spec: DockPanelSpec = {
       id,
       toolId,
       ...(resolvedTitle !== undefined ? { title: resolvedTitle } : {}),

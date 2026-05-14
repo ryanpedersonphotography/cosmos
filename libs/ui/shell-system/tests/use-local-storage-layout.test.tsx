@@ -12,7 +12,7 @@ describe('useLocalStorageLayout', () => {
 
   it('returns fallback when key is empty', () => {
     const fallback: SerializedShellLayout = {
-      shell: { sizes: { left: 200 } as never },
+      shell: { sizes: { left: 200 } },
     };
     const { result } = renderHook(() => useLocalStorageLayout(KEY, fallback));
     expect(result.current[0]).toEqual(fallback);
@@ -27,7 +27,9 @@ describe('useLocalStorageLayout', () => {
 
   it('writes through to localStorage on the writer call', () => {
     const { result } = renderHook(() => useLocalStorageLayout(KEY));
-    act(() => result.current[1]({ activeMode: 'code' }));
+    act(() => {
+      result.current[1]({ activeMode: 'code' });
+    });
     expect(JSON.parse(window.localStorage.getItem(KEY)!)).toEqual({
       activeMode: 'code',
     });
@@ -43,13 +45,15 @@ describe('useLocalStorageLayout', () => {
 
   it('writer accepts a (prev) => next function-updater', () => {
     const { result } = renderHook(() => useLocalStorageLayout(KEY));
-    act(() => result.current[1]({ activeMode: 'a' }));
-    act(() =>
+    act(() => {
+      result.current[1]({ activeMode: 'a' });
+    });
+    act(() => {
       result.current[1]((prev) => ({
         ...prev,
-        shell: { sizes: { left: 200 } as never },
-      })),
-    );
+        shell: { sizes: { left: 200 } },
+      }));
+    });
     expect(result.current[0]).toEqual({
       activeMode: 'a',
       shell: { sizes: { left: 200 } },
@@ -75,15 +79,15 @@ describe('useLocalStorageLayout', () => {
 
   it('swallows write errors (quota exceeded etc.) without throwing', () => {
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const setItemSpy = vi
-      .spyOn(Storage.prototype, 'setItem')
-      .mockImplementation(() => {
-        throw new Error('QuotaExceededError');
-      });
+    const setItemSpy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('QuotaExceededError');
+    });
     const { result } = renderHook(() => useLocalStorageLayout(KEY));
-    expect(() =>
-      act(() => result.current[1]({ activeMode: 'big' })),
-    ).not.toThrow();
+    expect(() => {
+      act(() => {
+        result.current[1]({ activeMode: 'big' });
+      });
+    }).not.toThrow();
     expect(warnSpy).toHaveBeenCalledTimes(1);
     expect(String(warnSpy.mock.calls[0]?.[0] ?? '')).toContain('QuotaExceeded');
     // In-memory state still updates so the UI reflects the new value.

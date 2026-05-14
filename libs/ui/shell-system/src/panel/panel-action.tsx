@@ -29,28 +29,16 @@ export interface PanelActionProps extends React.ButtonHTMLAttributes<HTMLButtonE
  *   </PanelAction>
  */
 export const PanelAction = React.forwardRef<HTMLButtonElement, PanelActionProps>(
-  function PanelAction(
-    { asChild, icon, className, type = 'button', children, ...props },
-    ref,
-  ) {
+  function PanelAction({ asChild, icon, className, type = 'button', children, ...props }, ref) {
     if (asChild) {
       return (
-        <Slot
-          ref={ref}
-          className={cx('shell-panel-action', className)}
-          {...(props as React.HTMLAttributes<HTMLElement>)}
-        >
+        <Slot ref={ref} className={cx('shell-panel-action', className)} {...props}>
           {children}
         </Slot>
       );
     }
     return (
-      <button
-        ref={ref}
-        type={type}
-        className={cx('shell-panel-action', className)}
-        {...props}
-      >
+      <button ref={ref} type={type} className={cx('shell-panel-action', className)} {...props}>
         {icon ?? children}
       </button>
     );

@@ -39,10 +39,7 @@ describe('Shell — region rendering', () => {
     render(<AllSixRegions />);
     expect(screen.getByRole('banner')).toHaveAttribute('data-region', 'top');
     expect(screen.getByRole('main')).toHaveAttribute('data-region', 'center');
-    expect(screen.getByRole('contentinfo')).toHaveAttribute(
-      'data-region',
-      'footer',
-    );
+    expect(screen.getByRole('contentinfo')).toHaveAttribute('data-region', 'footer');
     const asides = screen
       .getAllByRole('complementary')
       .map((a) => a.getAttribute('data-region'))
@@ -81,7 +78,7 @@ describe('Shell — region rendering', () => {
 
   it('writes grid-template-columns + rows based on sizes', () => {
     const { container } = render(<AllSixRegions />);
-    const shell = container.querySelector('.shell') as HTMLElement;
+    const shell = container.querySelector<HTMLElement>('.shell')!;
     expect(shell.style.gridTemplateColumns).toBe('240px 1fr 280px');
     expect(shell.style.gridTemplateRows).toBe('32px 1fr 200px 22px');
   });
@@ -135,7 +132,9 @@ describe('Shell — useShell context', () => {
       </Shell>,
     );
     expect(screen.getByText('left')).toBeInTheDocument();
-    act(() => latest!.setCollapsed('left', true));
+    act(() => {
+      latest!.setCollapsed('left', true);
+    });
     expect(screen.queryByText('left')).not.toBeInTheDocument();
     expect(latest!.collapsed.left).toBe(true);
     expect(latest!.sizes.left).toBe(0);
@@ -151,9 +150,13 @@ describe('Shell — useShell context', () => {
       </Shell>,
     );
     expect(screen.getByText('right')).toBeInTheDocument();
-    act(() => latest!.toggle('right'));
+    act(() => {
+      latest!.toggle('right');
+    });
     expect(screen.queryByText('right')).not.toBeInTheDocument();
-    act(() => latest!.toggle('right'));
+    act(() => {
+      latest!.toggle('right');
+    });
     expect(screen.getByText('right')).toBeInTheDocument();
     // Restored to its initial size, not lost.
     expect(latest!.sizes.right).toBe(280);
@@ -168,8 +171,10 @@ describe('Shell — useShell context', () => {
         <Shell.Center>center</Shell.Center>
       </Shell>,
     );
-    act(() => latest!.setSize('left', 320));
-    const shell = container.querySelector('.shell') as HTMLElement;
+    act(() => {
+      latest!.setSize('left', 320);
+    });
+    const shell = container.querySelector<HTMLElement>('.shell')!;
     expect(shell.style.gridTemplateColumns).toBe('320px 1fr 280px');
     expect(latest!.sizes.left).toBe(320);
   });
@@ -183,7 +188,9 @@ describe('Shell — useShell context', () => {
       </Shell>,
     );
     const before = latest!.sizes.footer;
-    act(() => latest!.setSize('footer', 999));
+    act(() => {
+      latest!.setSize('footer', 999);
+    });
     expect(latest!.sizes.footer).toBe(before);
   });
 });
@@ -217,16 +224,14 @@ describe('Shell — edge resizers (keyboard a11y via useSplitter)', () => {
   it('Tab moves focus through the edges; ArrowRight resizes the left edge', async () => {
     const user = userEvent.setup();
     const { container } = render(<AllSixRegions />);
-    const leftEdge = container.querySelector(
-      '.shell-edge[data-region="left"]',
-    ) as HTMLElement;
+    const leftEdge = container.querySelector<HTMLElement>('.shell-edge[data-region="left"]')!;
 
     // Focus the left edge directly and verify arrow moves position.
     leftEdge.focus();
     expect(document.activeElement).toBe(leftEdge);
     fireEvent.keyDown(leftEdge, { key: 'ArrowRight' });
 
-    const shell = container.querySelector('.shell') as HTMLElement;
+    const shell = container.querySelector<HTMLElement>('.shell')!;
     // initial left = 240, step = 10 → 250
     expect(shell.style.gridTemplateColumns).toBe('250px 1fr 280px');
 
@@ -243,11 +248,9 @@ describe('Shell — edge resizers (keyboard a11y via useSplitter)', () => {
         <Shell.Center>c</Shell.Center>
       </Shell>,
     );
-    const leftEdge = container.querySelector(
-      '.shell-edge[data-region="left"]',
-    ) as HTMLElement;
+    const leftEdge = container.querySelector<HTMLElement>('.shell-edge[data-region="left"]')!;
     fireEvent.keyDown(leftEdge, { key: 'Home' });
-    const shell = container.querySelector('.shell') as HTMLElement;
+    const shell = container.querySelector<HTMLElement>('.shell')!;
     expect(shell.style.gridTemplateColumns.startsWith('120px ')).toBe(true);
     fireEvent.keyDown(leftEdge, { key: 'End' });
     expect(shell.style.gridTemplateColumns.startsWith('400px ')).toBe(true);
@@ -255,9 +258,7 @@ describe('Shell — edge resizers (keyboard a11y via useSplitter)', () => {
 
   it('preventDefaults handled keys on the left edge (no native scroll)', () => {
     const { container } = render(<AllSixRegions />);
-    const leftEdge = container.querySelector(
-      '.shell-edge[data-region="left"]',
-    ) as HTMLElement;
+    const leftEdge = container.querySelector<HTMLElement>('.shell-edge[data-region="left"]')!;
     // axis-x edge: ArrowLeft, ArrowRight, Home, End, Enter all consumed
     for (const key of ['ArrowLeft', 'ArrowRight', 'Home', 'End', 'Enter']) {
       expect(fireEvent.keyDown(leftEdge, { key })).toBe(false);
@@ -286,7 +287,7 @@ describe('Shell — omitted regions default to 0 (no reserved tracks)', () => {
         <Shell.Center>c</Shell.Center>
       </Shell>,
     );
-    const shell = container.querySelector('.shell') as HTMLElement;
+    const shell = container.querySelector<HTMLElement>('.shell')!;
     expect(shell.style.gridTemplateColumns).toBe('0px 1fr 0px');
     expect(shell.style.gridTemplateRows).toBe('0px 1fr 0px 0px');
     expect(container.querySelector('.shell-region-left')).toBeNull();
@@ -300,7 +301,7 @@ describe('Shell — omitted regions default to 0 (no reserved tracks)', () => {
         <Shell.Center>c</Shell.Center>
       </Shell>,
     );
-    const shell = container.querySelector('.shell') as HTMLElement;
+    const shell = container.querySelector<HTMLElement>('.shell')!;
     expect(shell.style.gridTemplateColumns).toBe('0px 1fr 0px');
     expect(shell.style.gridTemplateRows).toBe('0px 1fr 0px 0px');
   });
@@ -311,7 +312,7 @@ describe('Shell — omitted regions default to 0 (no reserved tracks)', () => {
         <Shell.Center>c</Shell.Center>
       </Shell>,
     );
-    const shell = container.querySelector('.shell') as HTMLElement;
+    const shell = container.querySelector<HTMLElement>('.shell')!;
     expect(shell.style.gridTemplateColumns).toBe('0px 1fr 0px');
     expect(shell.style.gridTemplateRows).toBe('0px 1fr 0px 0px');
     expect(container.querySelector('.shell-region-top')).toBeNull();
@@ -344,18 +345,15 @@ describe('Shell — text selection', () => {
         <Shell.Center>c</Shell.Center>
       </Shell>,
     );
-    const shell = document.querySelector('.shell') as HTMLElement;
+    const shell = document.querySelector<HTMLElement>('.shell')!;
     // Inline style is what Shell sets directly (grid template), not user-select.
     expect(shell.style.userSelect).toBe('');
   });
 
   it('shell.css does not declare user-select on .shell', async () => {
-    const css = await readFile(
-      resolve(__dirname, '../src/shell/shell.css'),
-      'utf8',
-    );
+    const css = await readFile(resolve(__dirname, '../src/shell/shell.css'), 'utf8');
     // Match the .shell { ... } block (not .shell-edge / .shell-region / etc.).
-    const shellBlock = css.match(/\.shell\s*\{[^}]*\}/);
+    const shellBlock = /\.shell\s*\{[^}]*\}/.exec(css);
     expect(shellBlock).not.toBeNull();
     expect(shellBlock![0]).not.toMatch(/user-select/);
     expect(shellBlock![0]).not.toMatch(/-webkit-user-select/);

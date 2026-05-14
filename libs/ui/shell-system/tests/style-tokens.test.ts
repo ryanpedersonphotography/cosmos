@@ -21,10 +21,9 @@ const STYLE_SOHO = resolve(ROOT, 'src/tokens/styles/soho.css');
 function parseCustomProps(css: string): Map<string, string> {
   const out = new Map<string, string>();
   const re = /(--shell-[a-z0-9-]+)\s*:\s*([^;]+);/g;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(css)) !== null) {
-    const name = m[1]!.trim();
-    const value = m[2]!
+  for (const match of css.matchAll(re)) {
+    const name = match[1]!.trim();
+    const value = match[2]!
       .trim()
       .replace(/\s*\/\*\*?[^*]*\*\/\s*$/, '')
       .trim();
@@ -89,7 +88,10 @@ describe('style-axis tokens', () => {
       for (const [token, value] of manhattan) {
         if (baseline.get(token) === value) dead.push(`${token}=${value}`);
       }
-      expect(dead, `Manhattan overrides match baseline — dead overrides: ${dead.join(', ')}`).toEqual([]);
+      expect(
+        dead,
+        `Manhattan overrides match baseline — dead overrides: ${dead.join(', ')}`,
+      ).toEqual([]);
     });
 
     it('SoHo does not override any token to its baseline value', () => {
@@ -97,7 +99,9 @@ describe('style-axis tokens', () => {
       for (const [token, value] of soho) {
         if (baseline.get(token) === value) dead.push(`${token}=${value}`);
       }
-      expect(dead, `SoHo overrides match baseline — dead overrides: ${dead.join(', ')}`).toEqual([]);
+      expect(dead, `SoHo overrides match baseline — dead overrides: ${dead.join(', ')}`).toEqual(
+        [],
+      );
     });
 
     it('Manhattan and SoHo do not share an override at the same value', () => {

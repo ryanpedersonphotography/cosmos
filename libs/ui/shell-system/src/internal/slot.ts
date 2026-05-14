@@ -24,36 +24,27 @@ export interface SlotProps {
   children?: React.ReactNode;
 }
 
-export const Slot = React.forwardRef<
-  HTMLElement,
-  SlotProps & React.HTMLAttributes<HTMLElement>
->(function Slot({ children, ...slotProps }, forwardedRef) {
-  if (!React.isValidElement(children)) {
-    if (
-      process.env.NODE_ENV !== 'production' &&
-      React.Children.count(children) > 1
-    ) {
-      throw new Error(
-        'shell-system Slot: expected exactly one React element child.',
-      );
+export const Slot = React.forwardRef<HTMLElement, SlotProps & React.HTMLAttributes<HTMLElement>>(
+  function Slot({ children, ...slotProps }, forwardedRef) {
+    if (!React.isValidElement(children)) {
+      if (process.env.NODE_ENV !== 'production' && React.Children.count(children) > 1) {
+        throw new Error('shell-system Slot: expected exactly one React element child.');
+      }
+      return null;
     }
-    return null;
-  }
-  const childProps = children.props as Record<string, unknown>;
-  // In React 19, refs are regular props (`props.ref`). In React 18 and
-  // earlier they live on the element itself. Read both paths so the same
-  // Slot works across both major versions without a deprecation warning.
-  const childRef =
-    (childProps.ref as React.Ref<HTMLElement> | undefined) ??
-    ((children as { ref?: React.Ref<HTMLElement> }).ref);
-  return React.cloneElement(
-    children as React.ReactElement<Record<string, unknown>>,
-    {
+    const childProps = children.props as Record<string, unknown>;
+    // In React 19, refs are regular props (`props.ref`). In React 18 and
+    // earlier they live on the element itself. Read both paths so the same
+    // Slot works across both major versions without a deprecation warning.
+    const childRef =
+      (childProps.ref as React.Ref<HTMLElement> | undefined) ??
+      (children as { ref?: React.Ref<HTMLElement> }).ref;
+    return React.cloneElement(children as React.ReactElement<Record<string, unknown>>, {
       ...mergeProps(slotProps as Record<string, unknown>, childProps),
       ref: mergeRefs([forwardedRef, childRef]),
-    },
-  );
-});
+    });
+  },
+);
 
 function mergeProps(
   slot: Record<string, unknown>,
@@ -67,8 +58,8 @@ function mergeProps(
       merged[key] = [childVal, slotVal].filter(Boolean).join(' ') || undefined;
     } else if (key === 'style') {
       merged[key] = {
-        ...((slotVal as object | undefined) ?? {}),
-        ...((childVal as object | undefined) ?? {}),
+        ...(slotVal ?? {}),
+        ...(childVal ?? {}),
       };
     } else if (
       key.startsWith('on') &&
@@ -91,14 +82,12 @@ function mergeProps(
   return merged;
 }
 
-function mergeRefs<T>(
-  refs: ReadonlyArray<React.Ref<T> | undefined>,
-): React.RefCallback<T> {
+function mergeRefs<T>(refs: readonly (React.Ref<T> | undefined)[]): React.RefCallback<T> {
   return (value) => {
     for (const ref of refs) {
       if (typeof ref === 'function') ref(value);
       else if (ref && 'current' in ref) {
-        (ref as React.MutableRefObject<T | null>).current = value;
+        ref.current = value;
       }
     }
   };

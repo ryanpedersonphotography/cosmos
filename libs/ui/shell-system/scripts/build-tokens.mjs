@@ -19,12 +19,7 @@ StyleDictionary.registerTransform({
   transform: (token) => `shell-${token.path.join('-')}`,
 });
 
-const CSS_TRANSFORMS = [
-  'attribute/cti',
-  'name/shell',
-  'time/seconds',
-  'color/css',
-];
+const CSS_TRANSFORMS = ['attribute/cti', 'name/shell', 'time/seconds', 'color/css'];
 
 const header = (extra) => () => [
   'shell-system tokens — generated from tokens/*.json by style-dictionary.',

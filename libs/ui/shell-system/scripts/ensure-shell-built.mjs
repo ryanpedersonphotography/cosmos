@@ -19,14 +19,7 @@
  * so it works from any example's cwd.
  */
 import { spawnSync } from 'node:child_process';
-import {
-  closeSync,
-  existsSync,
-  openSync,
-  readdirSync,
-  statSync,
-  unlinkSync,
-} from 'node:fs';
+import { closeSync, existsSync, openSync, readdirSync, statSync, unlinkSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -86,10 +79,15 @@ async function main() {
     while (existsSync(LOCK_PATH)) {
       if (Date.now() > deadline) {
         console.error(
-          '[ensure-shell-built] timed out waiting for ' + LOCK_PATH +
+          '[ensure-shell-built] timed out waiting for ' +
+            LOCK_PATH +
             ' — removing stale lock and retrying.',
         );
-        try { unlinkSync(LOCK_PATH); } catch { /* best-effort cleanup */ }
+        try {
+          unlinkSync(LOCK_PATH);
+        } catch {
+          /* best-effort cleanup */
+        }
         return main();
       }
       await new Promise((r) => setTimeout(r, POLL_INTERVAL_MS));
@@ -103,12 +101,20 @@ async function main() {
     closeSync(fd);
     runBuild();
   } finally {
-    try { unlinkSync(LOCK_PATH); } catch { /* best-effort cleanup */ }
+    try {
+      unlinkSync(LOCK_PATH);
+    } catch {
+      /* best-effort cleanup */
+    }
   }
 }
 
 main().catch((err) => {
   console.error('[ensure-shell-built] error:', err);
-  try { unlinkSync(LOCK_PATH); } catch { /* best-effort cleanup */ }
+  try {
+    unlinkSync(LOCK_PATH);
+  } catch {
+    /* best-effort cleanup */
+  }
   process.exit(1);
 });

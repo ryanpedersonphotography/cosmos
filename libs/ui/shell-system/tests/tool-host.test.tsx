@@ -1,11 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render } from '@testing-library/react';
-import {
-  createToolRegistry,
-  ToolHost,
-  type DockTool,
-  type ToolCatalog,
-} from '@/index';
+import { createToolRegistry, ToolHost, type DockTool, type ToolCatalog } from '@/index';
 
 const Editor: DockTool<{ filename: string }> = ({ params }) => (
   <div data-testid="ed">{params?.filename ?? '(none)'}</div>
@@ -17,9 +12,7 @@ const catalog: ToolCatalog = {
       id: 'editor',
       label: 'Editor',
       Component: Editor,
-      configurations: [
-        { id: 'main', label: 'main.tsx', params: { filename: 'main.tsx' } },
-      ],
+      configurations: [{ id: 'main', label: 'main.tsx', params: { filename: 'main.tsx' } }],
     },
   ],
 };
@@ -27,9 +20,7 @@ const catalog: ToolCatalog = {
 describe('ToolHost', () => {
   it('renders the tool with the resolved configuration params', () => {
     const r = createToolRegistry(catalog);
-    const { getByTestId } = render(
-      <ToolHost registry={r} toolId="editor" configId="main" />,
-    );
+    const { getByTestId } = render(<ToolHost registry={r} toolId="editor" configId="main" />);
     expect(getByTestId('ed').textContent).toBe('main.tsx');
   });
 
@@ -61,12 +52,7 @@ describe('ToolHost', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const r = createToolRegistry(catalog);
     const { getByText } = render(
-      <ToolHost
-        registry={r}
-        toolId="editor"
-        configId="missing"
-        fallback={<span>fb</span>}
-      />,
+      <ToolHost registry={r} toolId="editor" configId="missing" fallback={<span>fb</span>} />,
     );
     expect(getByText('fb')).toBeDefined();
     expect(warn).toHaveBeenCalled();

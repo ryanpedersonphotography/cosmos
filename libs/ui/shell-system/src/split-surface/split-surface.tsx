@@ -97,10 +97,7 @@ function SplitSurfacePane({ className, ...props }: SplitSurfacePaneProps) {
  * - Any other valid element triggers a clear dev-only error; in production we
  *   silently drop it to avoid crashing render.
  */
-function flattenPanes(
-  children: React.ReactNode,
-  out: React.ReactElement[],
-): void {
+function flattenPanes(children: React.ReactNode, out: React.ReactElement[]): void {
   React.Children.forEach(children, (child) => {
     if (child == null || typeof child === 'boolean') return;
     if (!React.isValidElement(child)) {
@@ -116,10 +113,7 @@ function flattenPanes(
       return;
     }
     if (child.type === React.Fragment) {
-      flattenPanes(
-        (child.props as { children?: React.ReactNode }).children,
-        out,
-      );
+      flattenPanes((child.props as { children?: React.ReactNode }).children, out);
       return;
     }
     if (process.env.NODE_ENV !== 'production') {

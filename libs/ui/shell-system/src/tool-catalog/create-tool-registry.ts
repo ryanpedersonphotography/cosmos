@@ -1,10 +1,5 @@
 import type { DockTool, DockPanelSpec } from '../dock-surface';
-import type {
-  ToolCatalog,
-  ToolConfiguration,
-  ToolDescriptor,
-  ToolRegistry,
-} from './types';
+import type { ToolCatalog, ToolConfiguration, ToolDescriptor, ToolRegistry } from './types';
 
 /**
  * `createToolRegistry` — flattens a `ToolCatalog` into the lookup helpers
@@ -30,7 +25,7 @@ import type {
  *   ]} />
  */
 export function createToolRegistry(catalog: ToolCatalog): ToolRegistry {
-  const byId = new Map<string, ToolDescriptor<unknown>>();
+  const byId = new Map<string, ToolDescriptor>();
   const tools: Record<string, DockTool<unknown>> = {};
 
   for (const tool of catalog.tools) {
@@ -39,24 +34,16 @@ export function createToolRegistry(catalog: ToolCatalog): ToolRegistry {
         `[shell-system] createToolRegistry: duplicate tool id '${tool.id}' — the later entry overwrites the earlier one.`,
       );
     }
-    byId.set(tool.id, tool as ToolDescriptor<unknown>);
+    byId.set(tool.id, tool as ToolDescriptor);
     tools[tool.id] = tool.Component as DockTool<unknown>;
   }
 
-  const toolsList = catalog.tools as ToolDescriptor<unknown>[];
+  const toolsList = catalog.tools as ToolDescriptor[];
 
-  const getDescriptor: ToolRegistry['getDescriptor'] = (toolId) =>
-    byId.get(toolId);
+  const getDescriptor: ToolRegistry['getDescriptor'] = (toolId) => byId.get(toolId);
 
-  const getConfiguration: ToolRegistry['getConfiguration'] = (
-    toolId,
-    configId,
-  ) =>
-    byId
-      .get(toolId)
-      ?.configurations?.find(
-        (c): c is ToolConfiguration<unknown> => c.id === configId,
-      );
+  const getConfiguration: ToolRegistry['getConfiguration'] = (toolId, configId) =>
+    byId.get(toolId)?.configurations?.find((c): c is ToolConfiguration => c.id === configId);
 
   const resolveParams: ToolRegistry['resolveParams'] = (toolId, configId) =>
     getConfiguration(toolId, configId)?.params;
@@ -78,19 +65,14 @@ export function createToolRegistry(catalog: ToolCatalog): ToolRegistry {
     const config = configId
       ? descriptor?.configurations?.find((c) => c.id === configId)
       : undefined;
-    if (
-      process.env.NODE_ENV !== 'production' &&
-      configId !== undefined &&
-      !config &&
-      descriptor
-    ) {
+    if (process.env.NODE_ENV !== 'production' && configId !== undefined && !config && descriptor) {
       console.warn(
         `[shell-system] makePanelSpec: tool '${toolId}' has no configuration '${configId}'. Available: ${(descriptor.configurations ?? []).map((c) => c.id).join(', ') || '(none)'}.`,
       );
     }
     const resolvedTitle = title ?? config?.label;
     const resolvedParams = params ?? config?.params;
-    const spec: DockPanelSpec<unknown> = {
+    const spec: DockPanelSpec = {
       id,
       toolId,
       ...(resolvedTitle !== undefined ? { title: resolvedTitle } : {}),
