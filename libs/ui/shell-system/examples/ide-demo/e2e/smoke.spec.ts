@@ -53,23 +53,29 @@ test.describe('ide-demo smoke', () => {
     expect(count).toBeGreaterThanOrEqual(4);
   });
 
-  test('Light mode toggle adds .shell-light to <html>', async ({ page }) => {
+  test('Light mode applies shell-wide .shell-light', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Toggle light mode' }).click();
-    await expect(page.locator('html.shell-light')).toHaveCount(1);
-    // Status bar reflects the active mode.
-    await expect(page.getByText('light', { exact: false })).toBeVisible();
+    await page.getByRole('button', { name: 'Set mode light' }).click();
+    await expect(page.locator('.shell.shell-light')).toHaveCount(1);
+    await expect(page.locator('.shell[data-mode="light"]')).toHaveCount(1);
+    await expect(
+      page.locator('.ide-statusbar-item', {
+        hasText: 'theme: default · style: default · light',
+      }),
+    ).toBeVisible();
   });
 
-  test('Ocean theme toggle adds .shell-theme-ocean to <html>', async ({ page }) => {
+  test('Ocean theme applies shell-wide .shell-theme-ocean', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Toggle ocean theme' }).click();
-    await expect(page.locator('html.shell-theme-ocean')).toHaveCount(1);
+    await page.getByRole('button', { name: 'Set theme ocean' }).click();
+    await expect(page.locator('.shell.shell-theme-ocean')).toHaveCount(1);
+    await expect(page.locator('.shell[data-theme="ocean"]')).toHaveCount(1);
   });
 
-  test('Manhattan style toggle adds .shell-style-manhattan to <html>', async ({ page }) => {
+  test('Manhattan style applies shell-wide .shell-style-manhattan', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Toggle manhattan style' }).click();
-    await expect(page.locator('html.shell-style-manhattan')).toHaveCount(1);
+    await page.getByRole('button', { name: 'Set style manhattan' }).click();
+    await expect(page.locator('.shell.shell-style-manhattan')).toHaveCount(1);
+    await expect(page.locator('.shell[data-style="manhattan"]')).toHaveCount(1);
   });
 });

@@ -8,7 +8,7 @@ import 'shell-system/dockview-theme.css';
 import 'dockview-react/dist/styles/dockview.css';
 import './App.css';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Shell,
   Panel,
@@ -30,6 +30,12 @@ import { Console } from './tools/Console';
 import { Outline } from './tools/Outline';
 import { PomodoroBusProvider, usePomodoroBus } from './PomodoroBus';
 import { demoRegistry } from './catalog';
+import { AppearanceControls } from './AppearanceControls';
+import {
+  DEFAULT_APPEARANCE,
+  getAppearanceClassName,
+  type Appearance,
+} from './appearance';
 
 // Pre-composed registry from per-system catalogs (see catalog.tsx for the
 // composeRegistries pattern; ARCHITECTURE.md §3.1 for the rationale).
@@ -160,10 +166,6 @@ export function App() {
   );
 }
 
-type ColorTheme = 'default' | 'ocean';
-type VisualStyle = 'default' | 'manhattan';
-type ColorMode = 'dark' | 'light';
-
 function AppInner() {
   const bus = usePomodoroBus();
   const [storedLayout, setStoredLayout] = useLocalStorageLayout(PERSIST_KEY, {
@@ -174,18 +176,9 @@ function AppInner() {
   const [activeMode, setActiveMode] = useState<string>(
     storedLayout?.activeMode ?? 'code',
   );
-  const [theme, setTheme] = useState<ColorTheme>('default');
-  const [style, setStyle] = useState<VisualStyle>('default');
-  const [colorMode, setColorMode] = useState<ColorMode>('dark');
-
-  // Sync the three theming axes onto the html element. Classes compose:
-  //   shell-theme-ocean shell-style-manhattan shell-light
-  useEffect(() => {
-    const root = document.documentElement;
-    root.classList.toggle('shell-theme-ocean', theme === 'ocean');
-    root.classList.toggle('shell-style-manhattan', style === 'manhattan');
-    root.classList.toggle('shell-light', colorMode === 'light');
-  }, [theme, style, colorMode]);
+  const [appearance, setAppearance] =
+    useState<Appearance>(DEFAULT_APPEARANCE);
+  const appearanceClassName = getAppearanceClassName(appearance);
 
   const dockLayout = useMemo(() => {
     if (activeMode === 'pomodoro') return pomodoroLayout;
@@ -258,6 +251,10 @@ function AppInner() {
 
   return (
     <Shell
+      className={appearanceClassName}
+      data-theme={appearance.theme}
+      data-style={appearance.style}
+      data-mode={appearance.mode}
       defaultSizes={staticModeLayouts.code.shell.sizes}
       modes={modes}
       activeMode={activeMode}
@@ -294,31 +291,10 @@ function AppInner() {
             + Add
           </Toolbar.Item>
           <Toolbar.Spacer />
-          <Toolbar.Item
-            active={theme === 'ocean'}
-            onClick={() => setTheme(theme === 'ocean' ? 'default' : 'ocean')}
-            aria-label="Toggle ocean theme"
-          >
-            Ocean
-          </Toolbar.Item>
-          <Toolbar.Item
-            active={style === 'manhattan'}
-            onClick={() =>
-              setStyle(style === 'manhattan' ? 'default' : 'manhattan')
-            }
-            aria-label="Toggle manhattan style"
-          >
-            Manhattan
-          </Toolbar.Item>
-          <Toolbar.Item
-            active={colorMode === 'light'}
-            onClick={() =>
-              setColorMode(colorMode === 'light' ? 'dark' : 'light')
-            }
-            aria-label="Toggle light mode"
-          >
-            {colorMode === 'light' ? '☀' : '☾'}
-          </Toolbar.Item>
+          <AppearanceControls
+            appearance={appearance}
+            onAppearanceChange={setAppearance}
+          />
         </Toolbar>
       </Shell.Top>
 
@@ -426,7 +402,7 @@ function AppInner() {
           <span className="ide-statusbar-item ide-statusbar-item--ok">● Ready</span>
           <span className="ide-statusbar-item">mode: {activeMode}</span>
           <span className="ide-statusbar-item">
-            theme: {theme} · style: {style} · {colorMode}
+            theme: {appearance.theme} · style: {appearance.style} · {appearance.mode}
           </span>
           <span className="ide-statusbar-item">⚑ 0 issues</span>
           <span className="ide-statusbar-spacer" />
