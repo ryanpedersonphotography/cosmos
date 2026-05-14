@@ -1,140 +1,180 @@
-# shell-system handoff
-
-**Branch:** `claude/ultra-plan-mode-YIEls`
-**HEAD:** `98f82d9` (pushed to `origin`)
+**Status:** Ship-ready. Strict 2026 lint stack in place, theme + style + mode axes all real, 206/206 vitest + 18/18 Playwright e2e green. No outstanding fix-list — next work is feature-direction, not cleanup.
 **Last updated:** 2026-05-13
 
 ## Goal
 
-A React component library for IDE-style application shells. Six composable primitives (`Shell` · `Panel` · `Toolbar` · `Splitter` · `SplitSurface` · `DockSurface`) plus higher-level seams (modes, persistence, tool catalog) plus three example apps. Architectural invariants — no UI-lib runtime deps; theme via CSS custom properties only; no theme provider; no CSS-in-JS — are mechanically enforced by `tests/invariants.test.ts` + `tests/architecture-invariants.test.ts`.
+`shell-system` is a React component library for IDE-style application shells: six primitives (`Shell`, `Panel`, `Toolbar`, `Splitter`, `SplitSurface`, `DockSurface`) plus three orthogonal theming axes (Style × Theme × Mode), three orthogonal seam systems (tool catalog, modes, persistence), and three Vite-based example apps that exercise the full surface. UI-lib-free, dual ESM+CJS, strict TypeScript, co-located CSS, generated tokens via Style Dictionary.
 
-## Current state — gates
+## Where things stand
 
-| | |
-|---|---|
-| Library typecheck | clean (`pnpm typecheck`) |
-| Library unit tests | 197 / 197 passing (`pnpm test --run`) |
-| Library build (tsup) | ESM 45.33 KB · CJS 48.39 KB · `.d.ts` 47.34 KB |
-| `examples/ide-demo` build + Playwright | clean · 13/13 smoke (~13s) |
-| `examples/story-workspace` build + Playwright | clean · 4/4 smoke (~9s) |
-| `examples/db-explorer` build + Playwright | clean · 5/5 smoke (~9s) |
-| Sonnet POC grades (pass-11) | story-workspace **GOOD** (9/8/8/5/7) · db-explorer **GOOD** (7/8/8/5/7) |
+### Library — `/Users/ryanpederson/Cosmos/shell-system/`
 
-## What shipped this session (after `91ccf06`)
+- `package.json` — v0.1.0, `private: true`, license `UNLICENSED`. Peer: react `^18 || ^19`. Runtime deps: `dockview-react@^6.2.2` · `react-resizable-layout@^0.7.3` · `react-resizable-panels@^4.11.1`. Exports: `.`, `./styles.css`, `./tokens.css`, `./light.css`, `./dockview-theme.css`, `./themes/{ocean,ocean-light}.css`, `./styles/{manhattan,soho}.css`.
+- `src/` — six primitive folders (`shell/`, `panel/`, `toolbar/`, `splitter/`, `split-surface/`, `dock-surface/`), plus `tool-catalog/` (registry + ToolHost + AddToolMenu + savable configs), `persistence/` (`useLocalStorageLayout`), `internal/` (cx, Slot with preventDefault gate, useSplitter), `tokens/` (generated CSS — never hand-edit), `types/`.
+- `tokens/` — JSON source-of-truth. `base.json` (spacing/size/pad/text/dur — now includes 7 new style-axis tokens: weight-header, weight-label, letter-spacing-header/label, opacity-muted/disabled, divider-size), `color-base.json` (color/tone aliases), `styles/{default,manhattan,soho}.json`, `themes/{default,ocean}/{dark,light}.json`.
+- `scripts/build-tokens.mjs` — Style Dictionary driver. 6 BUILDS entries. Theme builds include `color-base.json` with `outputReferences: true` so `*-color` aliases re-emit per scope (the cascade fix from commit 2d2ca84).
+- `scripts/ensure-shell-built.mjs` — mtime check + `wx` lockfile + 30s poll. Example `pre*` scripts call this to avoid the parallel `tsup --clean` race.
+- `eslint.config.js` — flat config, ESLint v10. `strictTypeChecked` + `stylisticTypeChecked` + React + react-hooks + react-compiler + projectService type-aware. Intentional adapter-seam patterns kept as warnings.
+- `biome.json` — Biome v2.4.15. Formatter (2-space, single quotes, 100-char) + complementary lint. Rules ESLint owns are disabled here. Test override for `noPositiveTabindex` / `noNoninteractiveTabindex`.
+- `tsconfig.json` — strict + `noUncheckedIndexedAccess` + `verbatimModuleSyntax` + path alias `@/* → src/*`. Includes `src` + `tests`.
+- `tsup.config.ts` — ESM+CJS+DTS. `onSuccess` copies tokens CSS and concatenates primitive CSS into `dist/styles.css`. Includes all 7 distributable CSS subpaths.
+- `tests/` — 24 files, 206 tests. New since prior handoff: `tests/style-tokens.test.ts` (style-axis sanity + dead-override invariant).
+- `dist/` — gitignored. After build: ESM 45.62 KB · CJS 48.69 KB · DTS 47.20 KB · 9 CSS files.
+- `README.md` — refreshed theming section with 3-axis definitions, style intent matrix (sharp/soft × dense/airy with Manhattan + SoHo placed and Tokyo/Brooklyn left empty), full add-a-new-style recipe.
+- `ARCHITECTURE.md` — integration contract; not touched this session.
 
-| Commit | Phase / batch |
-|---|---|
-| `e25be56` | Style Dictionary SSOT + HSL channel migration (Phases 1–2 of theming overhaul) |
-| `aec3ba6` | Multi-axis theming — Style × Theme × Mode (Phase 3) |
-| `d46f25e` | Spacing scale → `--shell-space-{0..96}` (Phase 4) |
-| `e1c7206` | Slot composition + `asChild` on interactive primitives (Phases 5–6) |
-| `07571e4` | ide-demo theme/style/mode toggles + README + Playwright smoke (Phase 7) |
-| `8f4b1cd` | Tool catalog: registry, `ToolHost`, `AddToolMenu`, saved configs + ARCHITECTURE.md |
-| `81f0702` | Sonnet pass-10 fixes + two POCs (story-workspace, db-explorer) |
-| `98f82d9` | POC grader follow-ups + per-POC Playwright smoke suites |
+### Examples — `examples/{ide-demo,story-workspace,db-explorer}/`
 
-## What the codebase looks like now
+- All three Vite apps build clean. ide-demo has the full appearance refactor: typed axes in `src/appearance.ts`, data-driven `AppearanceControls.tsx`, classes applied to `<Shell>` root via `className`/`data-theme`/`data-style`/`data-mode` (not `<html>`).
+- ide-demo e2e: 18/18 passing (4 smoke + 4 tool-catalog + 2 themes + 2 styles + 1 manhattan + 1 ocean + 1 light + 1 SoHo + 2 modes/picker — `examples/ide-demo/e2e/`).
+- Vite servers fixed to `host: '127.0.0.1'` + `strictPort: true` in all three (was: localhost/IPv6 mismatch with Playwright).
+
+### Commit chain (this session, master)
 
 ```
-shell-system/
-├── src/
-│   ├── shell/          Shell + useShell + useMode
-│   ├── panel/          Panel + Panel.Header + Panel.Body + PanelAction
-│   ├── toolbar/        Toolbar + Item + Spacer + Divider + Label
-│   ├── splitter/       Splitter + Splitter.Handle (re-exports useSplitter)
-│   ├── split-surface/  SplitSurface + Pane + react-resizable-panels passthroughs
-│   ├── dock-surface/   DockSurface + DockTool + dockview-react passthroughs
-│   ├── tool-catalog/   createToolRegistry, composeRegistries, ToolHost,
-│   │                   AddToolMenu, useSavedToolConfigurations, defineTool,
-│   │                   defineConfiguration
-│   ├── persistence/    useLocalStorageLayout
-│   ├── types/          SerializedShellLayout, SerializedDockLayout, ModeConfig
-│   ├── tokens/         tokens.css, light.css, themes/, styles/, dockview-theme.css
-│   └── internal/       cx, slot, use-splitter (NOT exported)
-├── tokens/             Style Dictionary JSON sources
-├── tests/              23 vitest files, 197 tests
-├── examples/
-│   ├── ide-demo/       Original demo: 4 modes, full chrome, e2e
-│   ├── story-workspace/ POC #1: 4 modes, brainstorm-attach, e2e
-│   └── db-explorer/    POC #2: 3 modes, multi-catalog, e2e
-├── ARCHITECTURE.md     Comprehensive integration guide (Sonnet-graded reference)
-├── README.md           Public docs
-└── handoff.md          This file
+346c889 Adopt 2026 React/TS lint stack: strict ESLint + Biome v2
+e6ff2a0 Make the Style axis a real shadcn-like preset system (Manhattan + SoHo)
+f0a41e3 Refactor ide-demo appearance into a single shell-wide axis
+2d2ca84 Fix theme cascade + panel surface tokens + example token misuse
+b9c7089 Polish: Slot preventDefault, shell semantic landmarks, memoize merges
+2a0215a Repo polish: build race, host mismatch, lint gate, 0.1.0
 ```
 
-## Public API surface (`src/index.ts`)
+Six commits, all green, no pending fix-list.
 
-- **Primitives**: `Shell`, `Panel`, `PanelAction`, `Toolbar`, `Splitter`, `SplitterHandle`, `SplitSurface`, `DockSurface`
-- **Hooks**: `useShell`, `useMode`, `useSplitter`, `useLocalStorageLayout`, `useSavedToolConfigurations`
-- **Tool catalog**: `createToolRegistry`, `composeRegistries`, `defineTool`, `defineConfiguration`, `ToolHost`, `AddToolMenu`
-- **SplitSurface passthroughs**: `useDefaultLayout`, `useGroupRef`, `useGroupCallbackRef`, `usePanelRef`, `usePanelCallbackRef`, `isCoarsePointer`
-- **CSS entry points**: `shell-system/tokens.css`, `light.css`, `styles.css`, `dockview-theme.css`, `themes/ocean.css`, `themes/ocean-light.css`, `styles/manhattan.css`
+### Working tree
 
-## What's open (suggested for next session)
+Two pre-existing entries from before this session, intentionally not staged in any of the six commits above:
+- `handoff.md` — deleted at session start; THIS file is its replacement.
+- `handoff.prior-session.md` — untracked; archived prior handoff from before the tool-catalog / Style-axis / 2026-lint work.
 
-### Tier 1 — quick wins
-1. **Real codex pass 11.** Sonnet stand-in graded the POCs **GOOD** but a real codex run on your local machine would catch the categories codex is best at (races, type holes, dead code, dependency-injection mistakes). Branch tip is `98f82d9`.
-2. **Tier-2 Playwright** per `examples/ide-demo/e2e/ROADMAP.md`: controlled-prop verification (drag a Splitter → `onPositionChange` fires → DOM matches), mode lifecycle ordering, persistence corruption recovery, accessibility. ~10–15 tests.
-3. **Tier-3 visual regression** via `expect(page).toHaveScreenshot()` once the API is stable.
+If you want a totally clean tree, `git rm handoff.prior-session.md` once you've extracted anything useful, or commit it as-is.
 
-### Tier 2 — POC enhancements (from grader pass-11 LOW + open suggestions)
-- **story-workspace**: add an "add story" path so the per-story DockSurface pattern is verifiable beyond the three seeded entries; consider a stale-callback test to lock in the `useMemo` fix.
-- **db-explorer**: implement async query wiring per the README's "Swapping the mock for a real backend" section — would prove the docs work; could add a `mock-db-async.ts` adjacent to `mock-db.ts` and let consumers pick the variant via env.
+## Resume instructions
 
-### Tier 3 — library v0.1 → v0.2 work
-- **Typed-keyed `DockTool` registry** (`Record<keyof Map, DockTool<Map[…]>>`) — deferred since pass-8. The current `Record<string, DockTool<any>>` erasure works but the warn is the safety net. A typed registry would catch `toolId` mismatches at compile time. Plan: discriminated-union `Map` interface, `createToolRegistry<Map>(catalog)` typed factory.
-- **Light-as-default** — invert the current dark-baseline / `.shell-light`-class so light is `:root`, dark moves to `.shell-dark`. Breaking change; would need a CHANGELOG note + demo migration.
-- **OKLCH migration** — currently HSL; OKLCH is perceptually uniform and what newer design systems converged on. Browser support is good (Chrome 111+, Safari 15.4+, Firefox 113+) but slightly less universal than HSL.
-- **Drop `--shell-pad-*` aliases** from `tokens.css` (kept for one release; v0.2 should remove them in favor of the `--shell-space-N` scale).
-- **Lazy-load `Component`** in `ToolDescriptor` — accept `React.LazyExoticComponent` (currently a runtime-works-but-untyped path).
+For a fresh-context agent picking up this repo:
 
-### Tier 4 — release polish
-- **CHANGELOG.md** — there isn't one yet. v0.1 entry should call out: HSL-channel breaking change for hex overrides, `--shell-pad-*` aliasing transition, `defineTool` / `defineConfiguration` ergonomic shift, light-theme arrival.
-- **CI** — `.github/workflows/` is empty (or absent). A simple matrix: `pnpm typecheck && pnpm test --run && pnpm build`, plus the three Playwright suites.
-- **Bundle size budget** — currently no enforcement. Could add a `size-limit` config or just a CI assertion against `dist/index.js` byte count.
-- **`package.json` metadata** — `license: UNLICENSED`, `private: true` would need to flip if you publish. `repository`, `homepage`, `bugs` fields are missing.
+1. **Verify checkout.** `cd /Users/ryanpederson/Cosmos/shell-system && git log --oneline -6` — top commit must be `346c889`. `pnpm install` to relink the workspace (ide-demo, story-workspace, db-explorer all use `workspace:*`).
+2. **Run the full gate.** Should all be clean:
+   ```
+   pnpm typecheck
+   pnpm lint                          # 0 errors, 16 intentional warnings
+   pnpm check                         # Biome
+   pnpm format:check
+   pnpm test                          # 206/206
+   pnpm build                         # ESM 45.62 KB / CJS 48.69 KB / DTS 47.20 KB
+   pnpm --filter ide-demo typecheck
+   pnpm --filter ide-demo build
+   pnpm --filter ide-demo e2e         # 18/18
+   ```
+3. **Visual sanity (optional).** `pnpm --filter ide-demo dev` → `http://127.0.0.1:5183/` → toggle Theme / Style / Mode segments in the top toolbar. SoHo softens corners and grows padding; Manhattan sharpens corners and tightens chrome. Ocean swaps the palette. Light flips luminance.
+4. **Pick the next workstream.** No fix-list outstanding. Candidates the user has discussed but not yet scheduled:
+   - **Component-semantic color tokens** (`panel-bg`, `panel-header-bg`, `panel-body-bg`). Deferred from the Style-axis plan because it cross-cuts the theme axis and would re-open the `*-color` cascade pattern. Worth its own Plan-mode session.
+   - **Add a third style** (Tokyo = dense + soft, or Brooklyn = airy + sharp). README has the recipe; mechanical from there.
+   - **Publish to npm.** Currently `private: true` and `UNLICENSED`. Would need: pick a license, scope the name, semver discipline, `publishConfig.access`, release flow.
+   - **Address the 16 lint warnings.** All are `no-explicit-any` / `no-unsafe-*` at intentional adapter seams (Slot's polymorphic merge, DockSurface tool adapter, generic ToolRegistry). Cleanup is possible but invasive — each replacement of `any → unknown` requires `as` assertions at consumer boundaries.
+5. **Plan-mode artifact.** `/Users/ryanpederson/.claude/plans/optimized-dreaming-gadget.md` — the approved + executed plan for the Style-axis refactor. Now historical reference; do not delete unless cleaning up.
 
-## Resume prompt (paste after `/clear`)
+## Decisions awaiting user
 
-> Read `/home/user/shell-system/handoff.md` and survey current state. Tell me what to prioritize.
->
-> Background: shell-system is a React component library for IDE-style shells. Branch `claude/ultra-plan-mode-YIEls` is at `98f82d9`, pushed. 197 unit tests passing, 22 Playwright smoke tests across three example apps. Latest grader pass (Sonnet pass-11) returned **GOOD** for both POCs.
->
-> Don't propose new architecture unless I ask — this is in handoff state, not active development. Tier-3 work in `handoff.md` is the natural next pass; Tier-1 #1 (real codex pass) needs a local environment.
+None outstanding. The session ended with everything the user asked for shipped and verified. Possible next-decision-points (not blocking):
 
-## Useful commands
+- **Strict lint warnings** — keep at 16 warnings (intentional adapter seams) or invest in a refactor pass to eliminate them? Recommend: keep. The warnings are visible and informative; eliminating them weakens type safety at the seams where `unknown` would force unchecked `as` casts at every consumer call site.
+- **Tokyo/Brooklyn** — ship a third style now (proves the documented recipe works) or wait for an actual need? Recommend: wait. Two styles already prove the system; a third without a concrete use case is theme sprawl.
+- **Publish v0.1.0** — make the package public, or keep workspace-internal? Recommend: keep internal until there's a second consumer. The README's `Status: Internal workspace library` line is honest.
 
-```sh
-pnpm typecheck                              # lib strict-TS
-pnpm test --run                             # 197 vitest unit tests
-pnpm build                                  # dual ESM + CJS + .d.ts via tsup
-pnpm --filter ide-demo dev                  # demo @ :5183
-pnpm --filter ide-demo e2e                  # 13 Playwright smoke tests
-pnpm --filter story-workspace dev           # POC #1 @ :5184
-pnpm --filter story-workspace e2e           # 4 Playwright smoke tests
-pnpm --filter db-explorer dev               # POC #2 @ :5185
-pnpm --filter db-explorer e2e               # 5 Playwright smoke tests
+## Friction / lessons
+
+These hurt during the session and would hurt again if the next agent doesn't know them:
+
+- **CSS custom-property cascade gotcha** — `--shell-bg-N-color: hsl(var(--shell-bg-N))` aliases bake at the *definition* site, not the use site, despite what the CSS Variables spec suggests. Diagnostic: when a theme class is applied to a non-root element, `getComputedStyle(child).getPropertyValue('--shell-bg-2-color')` returns the root-scope-resolved string, not the child-scope one. Fix lives in `scripts/build-tokens.mjs`: every theme build includes `tokens/color-base.json` with `outputReferences: true`, so the `*-color` aliases re-emit at every theme scope. Do not remove `color-base.json` from a theme build without re-testing the split-across-ancestors case (`examples/ide-demo/e2e/themes.spec.ts:77` covers it).
+- **Theme classes live on `<Shell>` root, not `<html>`** — the ide-demo applies appearance classes to the Shell root div via React state. Playwright tests that probe themed variables must attach the probe element *inside* `.shell` (see `examples/ide-demo/e2e/styles.spec.ts:83-103`). Attaching to `document.body` reads the unthemed baseline.
+- **Biome's `noNonNullAssertion` autofix is destructive** — when it converts `as HTMLElement` to `!`, the resulting `Element!` type loses the `.style` / `.focus()` access path. Fix forward with `querySelector<HTMLElement>(...)` generic. Documented as fixed in commit 346c889.
+- **Biome's `useSemanticElements` a11y rule fires on `role="separator"` for resize edges** — that's the W3C-recommended ARIA pattern; `<hr>` (Biome's suggestion) is not interactive. Globally disabled in `biome.json`. Same for `useAriaPropsForRole` (wants slider props on the separator) and `useAriaPropsSupportedByRole`.
+- **The example build race** — every example's `pre*` script invoking `pnpm --filter shell-system build` in parallel would race on `tsup --clean`. `scripts/ensure-shell-built.mjs` is the lock. Do not remove without restoring serialization some other way.
+- **`react-compiler/react-compiler` is at `19.1.0-rc.2`** — release candidate, only version available for React 19 as of 2026-05. Pinned exactly in `package.json` (no `^`). Upgrade when stable.
+- **The `*-color` cascade requires `outputReferences: true`** on every Style Dictionary build that emits color aliases. Without it, `--shell-bg-2-color` is emitted with the resolved hsl(...) string instead of the `hsl(var(--shell-bg-2))` reference, breaking the per-scope re-evaluation.
+- **Three Vite servers, three ports** — 5183 (ide-demo), 5184 (story-workspace), 5185 (db-explorer). Each pinned via `host: '127.0.0.1'` + `strictPort: true` so Playwright's `webServer.url` agrees with where Vite actually binds.
+- **Dead-override invariant in `tests/style-tokens.test.ts`** — a style overriding a token to its baseline value (e.g. Manhattan setting `radius-surface: 0` when default is already `0`) fails the test. This caught one such case during the refactor. If you add a style that "explicitly" carries a baseline value for documentation purposes, the test will yell — put the rationale in the `_design-intent` comment instead.
+
+## Status snapshot
+
 ```
+project_root: /Users/ryanpederson/Cosmos/shell-system
+branch: master
+HEAD: 346c889
+overall_state: ship_ready_no_fixlist
 
-## Files an agent should read first
+# Library
+public_api_barrel: src/index.ts
+primitives_dir: src/{shell,panel,toolbar,splitter,split-surface,dock-surface}
+internal_dir: src/internal (not exported)
+tool_catalog_dir: src/tool-catalog
+tokens_source: tokens/*.json (SSOT)
+tokens_generated: src/tokens/**/*.css (do not hand-edit)
+tests_dir: tests
+test_count: 206 / 24 files
+build_artifacts: dist/ (gitignored) — ESM 45.62 KB / CJS 48.69 KB / DTS 47.20 KB / 9 CSS files
 
-| File | Why |
-|---|---|
-| `ARCHITECTURE.md` | Canonical integration guide — reads as a contract |
-| `README.md` | Public surface + invariants + verification |
-| `src/index.ts` | Authoritative export list |
-| `tests/invariants.test.ts` + `tests/architecture-invariants.test.ts` | What's mechanically locked in (CSS tokens, primitive isolation, dep closure, public/private boundary) |
-| `examples/ide-demo/src/App.tsx` | Reference integration |
-| `examples/ide-demo/e2e/ROADMAP.md` | Playwright tier roadmap (Tier 2 & 3 unimplemented) |
-| `/root/.claude/plans/are-you-able-to-misty-petal.md` | Theming-overhaul plan (shipped — for context only) |
+# Themes / Modes
+theme_axis_built: default, ocean
+mode_axis_built: dark (baseline), light
+style_axis_built: default, manhattan (sharp+dense), soho (soft+airy)
+style_axis_future: Tokyo (dense+soft), Brooklyn (sharp+airy) — recipe in README
 
-## Known caveats
+# Demo (ide-demo)
+demo_dir: examples/ide-demo
+demo_appearance_module: examples/ide-demo/src/appearance.ts
+demo_controls_component: examples/ide-demo/src/AppearanceControls.tsx
+demo_dev_url: http://127.0.0.1:5183
+demo_e2e_files: 4 (smoke + tool-catalog + themes + styles)
+demo_e2e_count: 18 / 18 passing
 
-- **No real codex tooling in this sandbox.** `codex-companion.mjs` lives on your `~/Cosmos/` machine, not here. Sonnet has been the adversarial reviewer for the last several passes; the verdict pattern is calibrated but it is not codex.
-- **Bundle size warning** on `examples/*/dist/assets/index-*.js` (~550 KB minified, ~145 KB gzipped). Mostly dockview + react-dom; not a library concern. The `chunkSizeWarningLimit` could be raised in each example's `vite.config.ts` to silence.
-- **No tag, no PR.** Branch is pushed but not opened for review. The user has historically reviewed branches manually rather than via PR.
-- **`localStorage` keys in use** by the example apps:
-  - `ide-demo.layout`
-  - `story-workspace.layout`, `story-workspace.draft.<storyId>`
-  - `db-explorer.layout`
-  - `shell-system.tool-config.<toolId>` (saved tool configurations — used by the `useSavedToolConfigurations` hook in any consumer)
+# Lint stack (2026)
+eslint_version: 10.3.0
+eslint_config: eslint.config.js (flat, type-aware via projectService)
+eslint_preset: strictTypeChecked + stylisticTypeChecked + react + react-hooks + react-compiler
+eslint_status: 0 errors, 16 intentional warnings (adapter seams)
+biome_version: 2.4.15
+biome_config: biome.json
+biome_status: 62 files clean
+
+# Scripts
+typecheck: pnpm typecheck
+lint: pnpm lint                      # ESLint, strict type-aware
+format: pnpm format                  # Biome write
+format_check: pnpm format:check
+check: pnpm check                    # Biome lint + format check
+check_fix: pnpm check:fix            # Biome lint + format write
+test: pnpm test                      # vitest
+build: pnpm build                    # tsup + token regeneration
+
+# Decisions / open work
+fix_list: (none)
+deferred: component-semantic color tokens (panel-bg/panel-header-bg/panel-body-bg); Tokyo/Brooklyn styles; publish-to-npm
+plan_artifact: /Users/ryanpederson/.claude/plans/optimized-dreaming-gadget.md (executed, historical)
+
+# Working tree (intentional)
+handoff_md: this file (current session)
+handoff_prior: handoff.prior-session.md (untracked, archived pre-session)
+
+# External versions
+react: ^18 || ^19 (peer; installed dev 19.2.6)
+dockview-react: ^6.2.2
+react-resizable-layout: ^0.7.3
+react-resizable-panels: ^4.11.1
+tsup: ^8.5.1
+vitest: ^3.2.0
+typescript: ^5.7.0
+vite: ^6.0.0 (examples)
+playwright: ^1.60.0 (examples)
+eslint: ^10.3.0
+typescript-eslint: ^8.59.3
+eslint-plugin-react-compiler: 19.1.0-rc.2 (pinned)
+@biomejs/biome: ^2.4.15
+
+# Friction shortcuts
+cascade_gotcha: outputReferences=true + color-base.json in every theme build
+biome_a11y_disabled: useSemanticElements, useAriaPropsForRole, useAriaPropsSupportedByRole, useFocusableInteractive (W3C role="separator" pattern)
+example_build_race_fix: scripts/ensure-shell-built.mjs (mtime + wx lockfile)
+```

@@ -58,6 +58,7 @@ describe('ARCHITECTURE.md is honest about the codebase', () => {
       'src/tokens/themes/ocean.css',
       'src/tokens/themes/ocean-light.css',
       'src/tokens/styles/manhattan.css',
+      'src/tokens/styles/soho.css',
       'src/tokens/dockview-theme.css',
     ];
     const missing = cssPaths.filter((p) => !existsSync(resolve(REPO, p)));

@@ -10,7 +10,7 @@ A React component library for IDE-style application shells. Six primitive compon
 
 | Primitive | Purpose | Notable seams |
 |---|---|---|
-| `Shell` | Six-region CSS-grid scaffold (`top`, `left`, `center`, `right`, `bottom`, `footer`) | controlled `sizes`/`collapsed`, modes, `useMode()` |
+| `Shell` | Six-region CSS-grid scaffold (`top`, `left`, `center`, `right`, `bottom`, `footer`); regions render semantic HTML5 landmarks (see §3.6) | controlled `sizes`/`collapsed`, modes, `useMode()` |
 | `Panel` | Header + body container; `tone` variants | `tone` prop, `asChild` on `PanelAction` |
 | `Toolbar` | Horizontal/vertical menu bar | `tone`, `size`, `orientation`; `asChild` on `Toolbar.Item` |
 | `Splitter` | Single resizable divider | controlled `position`/`onPositionChange`; `asChild` on `SplitterHandle` |
@@ -63,9 +63,10 @@ shell-system
 └── CSS entry points (peer imports in the consumer)
     ├── shell-system/tokens.css            (default :root dark palette + base scale)
     ├── shell-system/light.css             (.shell-light class override)
-    ├── shell-system/themes/ocean.css      (alternative theme)
-    ├── shell-system/themes/ocean-light.css
-    ├── shell-system/styles/manhattan.css  (alternative visual style)
+    ├── shell-system/themes/ocean.css      (alternative theme — dark)
+    ├── shell-system/themes/ocean-light.css (compound + ancestor-split selectors)
+    ├── shell-system/styles/manhattan.css  (sharp + dense visual style)
+    ├── shell-system/styles/soho.css       (soft + airy visual style)
     ├── shell-system/styles.css            (primitive component styles)
     └── shell-system/dockview-theme.css    (dockview-react theme bridge)
 ```
@@ -164,13 +165,24 @@ useSavedToolConfigurations({
 
 ### 3.4 Theming — three independent axes
 
-- **Color mode** (`dark` / `light`) — via `.shell-light` class on `<html>` or any subtree
-- **Theme palette** (`default` / `ocean` / consumer-authored) — via `.shell-theme-<name>` class
-- **Visual style** (`default` / `manhattan` / consumer-authored) — via `.shell-style-<name>` class
+- **Mode** (`dark` / `light`) — via `.shell-light` class. Dark is the baseline (`:root`).
+- **Theme palette** (`default` / `ocean` / consumer-authored) — via `.shell-theme-<name>` class. Controls color.
+- **Visual style** (`default` / `manhattan` (sharp + dense) / `soho` (soft + airy) / consumer-authored) — via `.shell-style-<name>` class. Controls shape, density, padding, typography — NOT color.
 
-These compose freely: `<html class="shell-light shell-theme-ocean shell-style-manhattan">`. All three are CSS-class-driven; no JS theme provider, no React context.
+These compose freely: `<html class="shell-light shell-theme-ocean shell-style-manhattan">`. All three are CSS-class-driven; no JS theme provider, no React context. The three classes can also be split across ancestor elements (`<html class="shell-theme-ocean"><body class="shell-light">`) — `tokens/themes/ocean-light.css` selector handles compound + both ancestor orderings.
 
-Tokens are HSL-channel encoded — `--shell-accent: 20 71% 58%` — so derived alpha tokens (`--shell-accent-soft`) track overrides automatically. Hex-form `-color` aliases (`--shell-accent-color`) exist for one release of backward compat.
+**Tokens are HSL-channel encoded** — `--shell-accent: 20 71% 58%` — so derived alpha tokens (`--shell-accent-soft: hsl(var(--shell-accent) / 0.14)`) track overrides automatically. Components consume the wrapped `-color` aliases (`--shell-accent-color: hsl(var(--shell-accent))`) — these are the **primary** consumable form, NOT a backward-compat layer.
+
+**Cascade rule (critical for theme authors).** The `*-color` aliases are emitted at every theme scope's selector, not just `:root`. This is what makes cross-scope theme composition work — without it, an alias defined on `:root` would bake `:root`'s channel value and inheriting elements would see the wrong color. If you add a new theme: include `tokens/color-base.json` in its build's `source` array and set `outputReferences: true` in `scripts/build-tokens.mjs`. The dock-surface theme bridge (`src/tokens/dockview-theme.css`) also depends on this — it maps `--dv-*` onto `--shell-*-color`, so the bridge inherits cascade-correctness for free.
+
+**Style intent matrix** (informs where future styles slot in):
+
+|        | Sharp | Soft |
+|---|---|---|
+| **Dense** | `manhattan` | _(future: Tokyo)_ |
+| **Airy**  | _(future: Brooklyn)_ | `soho` |
+
+A new style overrides any of the style-axis tokens declared in `tokens/base.json`: `radius-*`, `size-*`, `pad-*`, `text-*`, `weight-header/label`, `letter-spacing-header/label`, `opacity-muted/disabled`, `divider-size`. See README's "Adding a new style" recipe for the full file checklist.
 
 ### 3.5 Composition — `asChild` via internal Slot
 
@@ -181,6 +193,23 @@ Every interactive primitive accepts `asChild` and clones a single child element 
   <Link to="/docs">Docs</Link>
 </Toolbar.Item>
 ```
+
+**Event composition contract.** When a child handler and the slot's handler both fire (e.g. both have `onClick`), the child runs first. The slot's handler is skipped if the child called `event.preventDefault()` — matches Radix Slot semantics. Children can therefore opt-out of slot-default behavior on a per-event basis without dropping `asChild`.
+
+### 3.6 Semantic landmarks — Shell regions
+
+`Shell.{Top,Left,Right,Center,Bottom,Footer}` render semantic HTML5 elements so screen readers can navigate the shell skeleton structurally without an outline of generic divs. The mapping is part of the public contract:
+
+| Region | Element | Implicit ARIA role |
+|---|---|---|
+| `Shell.Top` | `<header>` | `banner` |
+| `Shell.Left` | `<aside>` | `complementary` |
+| `Shell.Right` | `<aside>` | `complementary` |
+| `Shell.Center` | `<main>` | `main` |
+| `Shell.Bottom` | `<aside>` | `complementary` (a tool panel — terminal/output) |
+| `Shell.Footer` | `<footer>` | `contentinfo` (statusbar) |
+
+Consumers may rely on these landmarks when wiring `aria-labelledby`, skip-links, or programmatic focus moves. The contract is enforced by `tests/shell.test.tsx`'s landmark assertion test. **Do not regress this mapping without updating both** — the implicit role becomes a hidden API contract once consumers depend on it.
 
 ## 4. Architectural invariants (mechanically enforced by `tests/invariants.test.ts`)
 
@@ -425,8 +454,8 @@ When a future system contributes to shell-system, choose the right seam:
 | A new tool | `ToolDescriptor` in a `ToolCatalog` | `<system>/src/tools/<Tool>.tsx` + entry in `<system>/src/catalog.ts` |
 | A new configuration for an existing tool | `ToolConfiguration` in the descriptor | `<system>/src/configurations/<config>.ts` |
 | A new mode | `ModeConfig` map passed to `<Shell modes>` | host-app side; modes are NOT contributed by systems |
-| A new theme | new CSS file at `src/tokens/themes/<name>.css` + register class | `.shell-theme-<name>` |
-| A new visual style | CSS file at `src/tokens/styles/<name>.css` | `.shell-style-<name>` |
+| A new theme | `tokens/themes/<name>/{dark,light}.json` + BUILDS entry in `scripts/build-tokens.mjs` (include `tokens/color-base.json` in source, `outputReferences: true` — see §3.4 cascade rule) + `tsup.config.ts` `TOKEN_CSS` row + `package.json` exports + `tests/css-exports.test.ts` coverage | `.shell-theme-<name>` |
+| A new visual style | `tokens/styles/<name>.json` (override any style-axis tokens — see §3.4) + BUILDS entry + tsup row + exports + coverage + (optional) extend ide-demo `AppearanceStyle` in `examples/ide-demo/src/appearance.ts` | `.shell-style-<name>` |
 | A new primitive | NEW top-level dir under `src/<primitive>/` | follows the existing primitive shape; `index.ts` barrel, co-located CSS, `tests/<primitive>.test.tsx` |
 | A new persistence backend | implement `SavedConfigurationsStorage` and/or a custom `useLayout` hook | consumer-side; no library change |
 | A new picker UI | use `registry.listTools()` + `registry.listConfigurations()` directly | replace `<AddToolMenu>` |
@@ -474,12 +503,13 @@ This is **consumer-side glue** — the library does not provide a `RegistryConte
 
 `examples/ide-demo/` is the integration reference. It demonstrates every seam:
 
-- Catalog: `examples/ide-demo/src/catalog.tsx`
-- Tools: `examples/ide-demo/src/tools/*` (zero shell-system imports)
-- Modes (including brainstorm): `examples/ide-demo/src/App.tsx`
-- Persistence: `useLocalStorageLayout` in `App.tsx`
-- Theming: three-axis toggles in the toolbar
-- AddToolMenu: opens via "+ Add" toolbar item
+- **Catalog**: `examples/ide-demo/src/catalog.tsx`
+- **Tools**: `examples/ide-demo/src/tools/*` (zero shell-system imports — enforced by `tests/invariants.test.ts`)
+- **Modes** (including brainstorm): `examples/ide-demo/src/App.tsx`
+- **Persistence**: `useLocalStorageLayout` in `App.tsx`
+- **Theming axes**: `examples/ide-demo/src/appearance.ts` (typed `AppearanceTheme | AppearanceStyle | AppearanceMode` unions + option arrays + `getAppearanceClassName()` helper) and `examples/ide-demo/src/AppearanceControls.tsx` (data-driven `<Toolbar.Item>` segments). Classes are applied to the `<Shell>` root via `className` + `data-theme` / `data-style` / `data-mode` (NOT to `<html>` — themes scope to the Shell subtree, which is what enables theme isolation per Shell).
+- **AddToolMenu**: opens via "+ Add" toolbar item
+- **E2E coverage**: `examples/ide-demo/e2e/{smoke,tool-catalog,themes,styles}.spec.ts` — exercise every seam through the live demo
 
 When in doubt, copy from there.
 
