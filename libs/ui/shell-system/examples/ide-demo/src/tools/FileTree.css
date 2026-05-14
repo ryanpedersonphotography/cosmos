@@ -3,7 +3,7 @@
   flex-direction: column;
   padding: var(--shell-pad-xs) 0;
   font-size: var(--shell-text-sm);
-  color: var(--shell-fg-muted);
+  color: var(--shell-fg-muted-color);
 }
 
 .ft-row {
@@ -23,17 +23,17 @@
 }
 
 .ft-row:hover {
-  background: var(--shell-bg-3);
-  color: var(--shell-fg);
+  background: var(--shell-bg-3-color);
+  color: var(--shell-fg-color);
 }
 
 .ft-row[data-selected='true'] {
   background: var(--shell-accent-soft);
-  color: var(--shell-fg);
+  color: var(--shell-fg-color);
 }
 
 .ft-row:focus-visible {
-  outline: 1px solid var(--shell-accent);
+  outline: 1px solid var(--shell-accent-color);
   outline-offset: -1px;
 }
 
@@ -42,7 +42,7 @@
   align-items: center;
   justify-content: center;
   width: 10px;
-  color: var(--shell-fg-dim);
+  color: var(--shell-fg-dim-color);
   font-size: 9px;
 }
 

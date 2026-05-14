@@ -12,29 +12,29 @@
   min-height: 0;
   overflow: auto;
   padding: var(--shell-pad-sm) var(--shell-pad-md);
-  background: var(--shell-bg-1);
+  background: var(--shell-bg-1-color);
 }
 
 .cn-line {
   white-space: pre-wrap;
   line-height: 1.55;
-  color: var(--shell-fg-muted);
+  color: var(--shell-fg-muted-color);
 }
 
 .cn-line[data-kind='info'] {
-  color: var(--shell-fg-muted);
+  color: var(--shell-fg-muted-color);
 }
 
 .cn-line[data-kind='warn'] {
-  color: var(--shell-status-warn);
+  color: var(--shell-status-warn-color);
 }
 
 .cn-line[data-kind='error'] {
-  color: var(--shell-status-err);
+  color: var(--shell-status-err-color);
 }
 
 .cn-line[data-kind='log'] {
-  color: var(--shell-fg);
+  color: var(--shell-fg-color);
 }
 
 .cn-prompt {
@@ -43,12 +43,12 @@
   gap: var(--shell-pad-xs);
   padding: 0 var(--shell-pad-md);
   height: 28px;
-  border-top: 1px solid var(--shell-border);
-  background: var(--shell-bg-2);
+  border-top: 1px solid var(--shell-border-color);
+  background: var(--shell-bg-2-color);
 }
 
 .cn-prompt-glyph {
-  color: var(--shell-accent);
+  color: var(--shell-accent-color);
   font-weight: 600;
 }
 
@@ -60,12 +60,12 @@
   background: transparent;
   border: 0;
   outline: none;
-  color: var(--shell-fg);
+  color: var(--shell-fg-color);
   font: inherit;
 }
 
 .cn-input::placeholder {
-  color: var(--shell-fg-dim);
+  color: var(--shell-fg-dim-color);
 }
 
 .cn-input:focus {

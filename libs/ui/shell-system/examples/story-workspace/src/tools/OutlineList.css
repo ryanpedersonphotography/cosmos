@@ -39,7 +39,7 @@
 }
 
 .outline-row[data-status='done'] .outline-status {
-  color: var(--shell-status-ok);
+  color: var(--shell-status-ok-color);
   background: var(--shell-accent-soft);
 }
 

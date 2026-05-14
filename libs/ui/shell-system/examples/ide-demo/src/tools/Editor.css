@@ -2,8 +2,8 @@
   display: flex;
   height: 100%;
   min-height: 0;
-  background: var(--shell-bg-0);
-  color: var(--shell-fg);
+  background: var(--shell-bg-0-color);
+  color: var(--shell-fg-color);
   font-family: var(--shell-font-mono);
   font-size: var(--shell-text-md);
   line-height: 1.55;
@@ -14,11 +14,11 @@
   flex-direction: column;
   flex: 0 0 auto;
   padding: var(--shell-pad-md) var(--shell-pad-sm);
-  background: var(--shell-bg-0);
-  color: var(--shell-fg-dim);
+  background: var(--shell-bg-0-color);
+  color: var(--shell-fg-dim-color);
   text-align: right;
   user-select: none;
-  border-right: 1px solid var(--shell-border);
+  border-right: 1px solid var(--shell-border-color);
 }
 
 .ed-lineno {

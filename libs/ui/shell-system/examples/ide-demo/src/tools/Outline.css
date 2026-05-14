@@ -12,31 +12,31 @@
   gap: var(--shell-pad-sm);
   height: 22px;
   padding-right: var(--shell-pad-sm);
-  color: var(--shell-fg-muted);
+  color: var(--shell-fg-muted-color);
   transition: background var(--shell-dur-fast) var(--shell-ease);
 }
 
 .ol-row:hover {
-  background: var(--shell-bg-3);
-  color: var(--shell-fg);
+  background: var(--shell-bg-3-color);
+  color: var(--shell-fg-color);
 }
 
 .ol-sigil {
   width: 14px;
   text-align: center;
-  color: var(--shell-fg-dim);
+  color: var(--shell-fg-dim-color);
 }
 
 .ol-row[data-kind='function'] .ol-sigil {
-  color: var(--shell-accent);
+  color: var(--shell-accent-color);
 }
 
 .ol-row[data-kind='const'] .ol-sigil {
-  color: var(--shell-status-info);
+  color: var(--shell-status-info-color);
 }
 
 .ol-row[data-kind='class'] .ol-sigil {
-  color: var(--shell-status-ok);
+  color: var(--shell-status-ok-color);
 }
 
 .ol-name {

@@ -26,4 +26,33 @@
   --shell-tab-group-pink: 326 41% 64%;
   --shell-tab-group-purple: 256 35% 67%;
   --shell-tab-group-cyan: 175 45% 61%;
+  --shell-bg-0-color: hsl(var(--shell-bg-0));
+  --shell-bg-1-color: hsl(var(--shell-bg-1));
+  --shell-bg-2-color: hsl(var(--shell-bg-2));
+  --shell-bg-3-color: hsl(var(--shell-bg-3));
+  --shell-bg-4-color: hsl(var(--shell-bg-4));
+  --shell-fg-color: hsl(var(--shell-fg));
+  --shell-fg-muted-color: hsl(var(--shell-fg-muted));
+  --shell-fg-dim-color: hsl(var(--shell-fg-dim));
+  --shell-fg-faint-color: hsl(var(--shell-fg-faint));
+  --shell-border-color: hsl(var(--shell-border));
+  --shell-border-strong-color: hsl(var(--shell-border-strong));
+  --shell-border-bright-color: hsl(var(--shell-border-bright));
+  --shell-accent-color: hsl(var(--shell-accent));
+  --shell-accent-soft: hsl(var(--shell-accent) / 0.14); /** Accent at 14% opacity — tracks --shell-accent overrides */
+  --shell-accent-line: hsl(var(--shell-accent) / 0.45); /** Accent at 45% opacity — tracks --shell-accent overrides */
+  --shell-status-info-color: hsl(var(--shell-status-info));
+  --shell-status-warn-color: hsl(var(--shell-status-warn));
+  --shell-status-err-color: hsl(var(--shell-status-err));
+  --shell-status-ok-color: hsl(var(--shell-status-ok));
+  --shell-tab-group-pink-color: hsl(var(--shell-tab-group-pink));
+  --shell-tab-group-purple-color: hsl(var(--shell-tab-group-purple));
+  --shell-tab-group-cyan-color: hsl(var(--shell-tab-group-cyan));
+  --shell-shadow-float: 0 6px 24px hsl(0 0% 0% / 0.5); /** Floating group shadow — color stays neutral across themes */
+  --shell-tone-default-bg: var(--shell-bg-2-color);
+  --shell-tone-default-fg: var(--shell-fg-color);
+  --shell-tone-muted-bg: var(--shell-bg-1-color);
+  --shell-tone-muted-fg: var(--shell-fg-muted-color);
+  --shell-tone-accent-bg: var(--shell-bg-2-color);
+  --shell-tone-accent-fg: var(--shell-accent-color);
 }

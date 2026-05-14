@@ -17,7 +17,7 @@
 }
 
 .pomodoro[data-phase='focus'] .pomodoro-phase {
-  color: var(--shell-accent);
+  color: var(--shell-accent-color);
 }
 
 .pomodoro[data-phase='break'] .pomodoro-phase {
@@ -39,15 +39,15 @@
   padding: var(--shell-pad-sm) var(--shell-pad-lg);
   font-family: inherit;
   font-size: var(--shell-font-size-sm);
-  background: var(--shell-bg-2);
+  background: var(--shell-bg-2-color);
   color: var(--shell-text);
-  border: 1px solid var(--shell-border);
+  border: 1px solid var(--shell-border-color);
   border-radius: var(--shell-radius-sm, 4px);
   cursor: pointer;
 }
 
 .pomodoro-controls button:hover:not(:disabled) {
-  background: var(--shell-bg-3);
+  background: var(--shell-bg-3-color);
 }
 
 .pomodoro-controls button:disabled {

@@ -8,8 +8,8 @@ body,
   height: 100%;
   margin: 0;
   padding: 0;
-  background: var(--shell-bg-0);
-  color: var(--shell-fg);
+  background: var(--shell-bg-0-color);
+  color: var(--shell-fg-color);
   font-family: var(--shell-font-sans);
   font-size: var(--shell-text-md);
 }
@@ -22,8 +22,8 @@ body,
   height: 100%;
   padding: 0 var(--shell-pad-md);
   gap: var(--shell-pad-md);
-  background: var(--shell-bg-2);
-  color: var(--shell-fg-muted);
+  background: var(--shell-bg-2-color);
+  color: var(--shell-fg-muted-color);
   font-size: var(--shell-text-xs);
 }
 
@@ -34,7 +34,7 @@ body,
 }
 
 .ide-statusbar-item--ok {
-  color: var(--shell-status-ok);
+  color: var(--shell-status-ok-color);
 }
 
 .ide-statusbar-spacer {

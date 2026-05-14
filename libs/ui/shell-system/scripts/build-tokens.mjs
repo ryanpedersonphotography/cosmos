@@ -61,10 +61,15 @@ const BUILDS = [
   },
   {
     name: 'theme-default-light',
-    source: ['tokens/themes/default/light.json'],
+    // color-base.json must be included so the `*-color` aliases re-resolve at
+    // this selector's scope. Without it, `--shell-bg-2-color` would only
+    // exist on :root and would bake :root's `--shell-bg-2`, defeating
+    // ancestor composition (e.g. <html class="…dark…"><body class="shell-light">).
+    source: ['tokens/themes/default/light.json', 'tokens/color-base.json'],
     buildPath: 'src/tokens/',
     destination: 'light.css',
     selector: ':root.shell-light, .shell-light',
+    outputReferences: true,
     headerExtra: [
       '',
       'Default theme — light mode. Apply `.shell-light` on <html>, <body>, or any subtree.',
@@ -72,10 +77,11 @@ const BUILDS = [
   },
   {
     name: 'theme-ocean-dark',
-    source: ['tokens/themes/ocean/dark.json'],
+    source: ['tokens/themes/ocean/dark.json', 'tokens/color-base.json'],
     buildPath: 'src/tokens/themes/',
     destination: 'ocean.css',
     selector: ':root.shell-theme-ocean, .shell-theme-ocean',
+    outputReferences: true,
     headerExtra: [
       '',
       'Ocean theme — dark mode. Apply `.shell-theme-ocean` on <html>, <body>, or any subtree.',
@@ -83,13 +89,19 @@ const BUILDS = [
   },
   {
     name: 'theme-ocean-light',
-    source: ['tokens/themes/ocean/light.json'],
+    source: ['tokens/themes/ocean/light.json', 'tokens/color-base.json'],
     buildPath: 'src/tokens/themes/',
     destination: 'ocean-light.css',
-    selector: '.shell-theme-ocean.shell-light',
+    selector:
+      '.shell-theme-ocean.shell-light, ' +
+      '.shell-theme-ocean .shell-light, ' +
+      '.shell-light .shell-theme-ocean',
+    outputReferences: true,
     headerExtra: [
       '',
-      'Ocean theme — light mode. Requires BOTH `.shell-theme-ocean` AND `.shell-light` classes.',
+      'Ocean theme — light mode. Both `.shell-theme-ocean` and `.shell-light`',
+      'must be active in the same ancestor chain (compound on one element,',
+      'or split across ancestors in either order).',
     ],
   },
   {

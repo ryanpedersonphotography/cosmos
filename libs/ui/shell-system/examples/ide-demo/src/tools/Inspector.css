@@ -18,7 +18,7 @@
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--shell-fg-dim);
+  color: var(--shell-fg-dim-color);
 }
 
 .insp-table {
@@ -34,13 +34,13 @@
 }
 
 .insp-key {
-  color: var(--shell-fg-dim);
+  color: var(--shell-fg-dim-color);
   font-family: var(--shell-font-mono);
 }
 
 .insp-value {
   margin: 0;
-  color: var(--shell-fg);
+  color: var(--shell-fg-color);
   font-family: var(--shell-font-mono);
   overflow: hidden;
   text-overflow: ellipsis;
