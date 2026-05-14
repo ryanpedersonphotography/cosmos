@@ -1,0 +1,14 @@
+{
+  "_design-intent": "SoHo = soft, airy, relaxed. Counter-direction to Manhattan. Sits in the airy+soft quadrant of the style intent matrix.",
+
+  "radius-input": { "value": "6px", "type": "dimension", "comment": "Softer inputs/buttons" },
+  "radius-chip":  { "value": "8px", "type": "dimension", "comment": "Softer chips" },
+
+  "size-header":       { "value": "32px", "type": "dimension" },
+  "size-toolbar":      { "value": "36px", "type": "dimension" },
+  "size-toolbar-item": { "value": "30px", "type": "dimension" },
+  "size-action":       { "value": "24px", "type": "dimension" },
+
+  "pad-panel-header": { "value": "14px", "type": "dimension" },
+  "pad-toolbar-item": { "value": "8px",  "type": "dimension" }
+}

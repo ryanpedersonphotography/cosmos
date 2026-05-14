@@ -24,6 +24,7 @@ const LIGHT_CSS = resolve(DIST, 'light.css');
 const OCEAN_DARK_CSS = resolve(DIST, 'themes/ocean.css');
 const OCEAN_LIGHT_CSS = resolve(DIST, 'themes/ocean-light.css');
 const STYLE_MANHATTAN_CSS = resolve(DIST, 'styles/manhattan.css');
+const STYLE_SOHO_CSS = resolve(DIST, 'styles/soho.css');
 
 function readNonEmpty(path: string): string {
   expect(existsSync(path), `expected build artifact: ${path}`).toBe(true);
@@ -42,6 +43,7 @@ describe('public CSS exports', () => {
       OCEAN_DARK_CSS,
       OCEAN_LIGHT_CSS,
       STYLE_MANHATTAN_CSS,
+      STYLE_SOHO_CSS,
     ];
     if (artifacts.some((p) => !existsSync(p))) {
       execSync('pnpm build', { cwd: ROOT, stdio: 'inherit' });
@@ -90,6 +92,12 @@ describe('public CSS exports', () => {
     expect(css).toMatch(/--shell-radius-input\s*:\s*0/);
   });
 
+  it('produces dist/styles/soho.css with the .shell-style-soho selector', () => {
+    const css = readNonEmpty(STYLE_SOHO_CSS);
+    expect(css).toContain('.shell-style-soho');
+    expect(css).toMatch(/--shell-radius-input\s*:\s*6px/);
+  });
+
   it('declares every public CSS in package.json `exports`', () => {
     const pkgPath = resolve(ROOT, 'package.json');
     const pkg = JSON.parse(readFileSync(pkgPath, 'utf8')) as {
@@ -105,5 +113,6 @@ describe('public CSS exports', () => {
     expect(exports['./themes/ocean.css']).toBe('./dist/themes/ocean.css');
     expect(exports['./themes/ocean-light.css']).toBe('./dist/themes/ocean-light.css');
     expect(exports['./styles/manhattan.css']).toBe('./dist/styles/manhattan.css');
+    expect(exports['./styles/soho.css']).toBe('./dist/styles/soho.css');
   });
 });

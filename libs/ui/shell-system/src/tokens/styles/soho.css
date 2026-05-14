@@ -1,0 +1,18 @@
+/**
+ * shell-system tokens — generated from tokens/*.json by style-dictionary.
+ * Do NOT hand-edit. Run `pnpm tokens` to regenerate after changing JSON sources.
+ * 
+ * SoHo style — softer radii, airier chrome. Counter-direction to Manhattan.
+ * Apply `.shell-style-soho` on <html>, <body>, or any subtree.
+ */
+
+:root.shell-style-soho, .shell-style-soho {
+  --shell-radius-input: 6px; /** Softer inputs/buttons */
+  --shell-radius-chip: 8px; /** Softer chips */
+  --shell-size-header: 32px;
+  --shell-size-toolbar: 36px;
+  --shell-size-toolbar-item: 30px;
+  --shell-size-action: 24px;
+  --shell-pad-panel-header: 14px;
+  --shell-pad-toolbar-item: 8px;
+}

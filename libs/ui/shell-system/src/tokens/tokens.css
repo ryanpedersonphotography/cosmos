@@ -30,6 +30,7 @@
   --shell-pad-chip: 2px 8px; /** Tab-group chip padding (composite) */
   --shell-size-handle: 1px;
   --shell-size-handle-hit: 7px;
+  --shell-divider-size: 1px; /** Toolbar/menu divider cross-axis dimension */
   --shell-size-header: 28px;
   --shell-size-toolbar: 32px;
   --shell-size-toolbar-thin: 24px;
@@ -48,6 +49,12 @@
   --shell-text-lg: 13.5px;
   --shell-leading-tight: 1.25;
   --shell-leading-base: 1.4;
+  --shell-weight-header: 500; /** Panel/menu header font-weight */
+  --shell-weight-label: 600; /** Toolbar/menu label font-weight */
+  --shell-letter-spacing-header: 0.02em; /** Panel header tracking */
+  --shell-letter-spacing-label: 0.06em; /** Toolbar/menu label tracking */
+  --shell-opacity-muted: 0.85; /** Idle icon opacity */
+  --shell-opacity-disabled: 0.4; /** Disabled state opacity */
   --shell-dur-fast: 0.12s;
   --shell-dur-med: 0.18s;
   --shell-ease: cubic-bezier(0.2, 0.7, 0.3, 1);

@@ -91,7 +91,7 @@
 }
 
 .shell-toolbar-item:disabled {
-  opacity: 0.4;
+  opacity: var(--shell-opacity-disabled);
   cursor: not-allowed;
 }
 
@@ -104,7 +104,7 @@
 /* Divider — 1px separator between groups */
 
 .shell-toolbar-divider {
-  flex: 0 0 1px;
+  flex: 0 0 var(--shell-divider-size);
   align-self: stretch;
   margin: var(--shell-pad-sm) var(--shell-pad-sm);
   background: var(--shell-border-strong-color);
@@ -112,9 +112,9 @@
 
 .shell-toolbar[data-orientation='vertical'] .shell-toolbar-divider {
   width: auto;
-  height: 1px;
+  height: var(--shell-divider-size);
   margin: var(--shell-pad-sm) var(--shell-pad-divider-cross);
-  flex-basis: 1px;
+  flex-basis: var(--shell-divider-size);
 }
 
 /* Label — uppercase caption text */
@@ -125,6 +125,6 @@
   padding: 0 var(--shell-pad-sm);
   color: var(--shell-fg-dim-color);
   font-size: var(--shell-text-xs);
-  letter-spacing: 0.06em;
+  letter-spacing: var(--shell-letter-spacing-label);
   text-transform: uppercase;
 }

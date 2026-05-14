@@ -1,4 +1,26 @@
 {
-  "radius-input": { "value": "0", "type": "dimension", "comment": "Sharp corners — manhattan style override" },
-  "radius-chip":  { "value": "0", "type": "dimension", "comment": "Sharp chip corners" }
+  "_design-intent": "Manhattan = sharp, dense, grid-like, heavier tracking, flat (no opacity tricks). Sits in the dense+sharp quadrant of the style intent matrix. radius-surface is already 0 in the baseline so it doesn't appear here.",
+
+  "radius-input":   { "value": "0", "type": "dimension", "comment": "Sharp inputs/buttons" },
+  "radius-chip":    { "value": "0", "type": "dimension", "comment": "Sharp chips" },
+
+  "size-header":         { "value": "24px", "type": "dimension" },
+  "size-toolbar":        { "value": "28px", "type": "dimension" },
+  "size-toolbar-thin":   { "value": "22px", "type": "dimension" },
+  "size-toolbar-item":   { "value": "24px", "type": "dimension" },
+  "size-toolbar-icon":   { "value": "22px", "type": "dimension" },
+  "size-tab-height":     { "value": "24px", "type": "dimension" },
+  "size-action":         { "value": "20px", "type": "dimension" },
+
+  "pad-panel-header": { "value": "8px", "type": "dimension" },
+  "pad-toolbar-item": { "value": "5px", "type": "dimension" },
+
+  "text-xs": { "value": "10px", "type": "dimension" },
+  "text-sm": { "value": "11px", "type": "dimension" },
+  "text-md": { "value": "12px", "type": "dimension" },
+  "text-lg": { "value": "13px", "type": "dimension" },
+
+  "weight-header":         { "value": "600",    "type": "fontWeight", "comment": "Heavier headers" },
+  "letter-spacing-header": { "value": "0.04em", "type": "dimension",  "comment": "More header tracking" },
+  "opacity-muted":         { "value": "1",      "type": "number",     "comment": "Flat icons — no opacity tricks" }
 }

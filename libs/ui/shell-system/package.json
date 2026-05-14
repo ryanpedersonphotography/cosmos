@@ -24,7 +24,8 @@
     "./dockview-theme.css": "./dist/dockview-theme.css",
     "./themes/ocean.css": "./dist/themes/ocean.css",
     "./themes/ocean-light.css": "./dist/themes/ocean-light.css",
-    "./styles/manhattan.css": "./dist/styles/manhattan.css"
+    "./styles/manhattan.css": "./dist/styles/manhattan.css",
+    "./styles/soho.css": "./dist/styles/soho.css"
   },
   "sideEffects": [
     "**/*.css"

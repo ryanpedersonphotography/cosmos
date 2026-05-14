@@ -14,6 +14,7 @@ const TOKEN_CSS: Array<[string, string]> = [
   ['src/tokens/themes/ocean-light.css', 'dist/themes/ocean-light.css'],
   // Alternative styles.
   ['src/tokens/styles/manhattan.css', 'dist/styles/manhattan.css'],
+  ['src/tokens/styles/soho.css', 'dist/styles/soho.css'],
 ];
 
 const PRIMITIVE_CSS: string[] = [

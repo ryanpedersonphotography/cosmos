@@ -21,8 +21,8 @@
   background: var(--shell-bg-3-color);
   color: var(--shell-fg-color);
   font-size: var(--shell-text-sm);
-  font-weight: 500;
-  letter-spacing: 0.02em;
+  font-weight: var(--shell-weight-header);
+  letter-spacing: var(--shell-letter-spacing-header);
   text-transform: uppercase;
   border-bottom: 1px solid var(--shell-border-color);
 }
@@ -42,7 +42,7 @@
   width: var(--shell-size-icon);
   height: var(--shell-size-icon);
   color: currentColor;
-  opacity: 0.85;
+  opacity: var(--shell-opacity-muted);
 }
 
 .shell-panel-header-title {
@@ -108,6 +108,6 @@
 }
 
 .shell-panel-action:disabled {
-  opacity: 0.4;
+  opacity: var(--shell-opacity-disabled);
   cursor: not-allowed;
 }

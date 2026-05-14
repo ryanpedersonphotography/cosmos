@@ -1,5 +1,5 @@
 export type AppearanceTheme = 'default' | 'ocean';
-export type AppearanceStyle = 'default' | 'manhattan';
+export type AppearanceStyle = 'default' | 'manhattan' | 'soho';
 export type AppearanceMode = 'dark' | 'light';
 
 export interface Appearance {
@@ -22,6 +22,7 @@ export const APPEARANCE_THEMES = [
 export const APPEARANCE_STYLES = [
   { id: 'default', label: 'Default', className: undefined },
   { id: 'manhattan', label: 'Manhattan', className: 'shell-style-manhattan' },
+  { id: 'soho', label: 'SoHo', className: 'shell-style-soho' },
 ] as const satisfies readonly AppearanceOption<AppearanceStyle>[];
 
 export const APPEARANCE_MODES = [

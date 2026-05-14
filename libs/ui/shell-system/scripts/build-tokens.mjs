@@ -112,8 +112,20 @@ const BUILDS = [
     selector: ':root.shell-style-manhattan, .shell-style-manhattan',
     headerExtra: [
       '',
-      'Manhattan style — sharper radii, denser feel.',
+      'Manhattan style — sharp, dense, grid-like, heavier tracking, flat.',
       'Apply `.shell-style-manhattan` on <html>, <body>, or any subtree.',
+    ],
+  },
+  {
+    name: 'style-soho',
+    source: ['tokens/styles/soho.json'],
+    buildPath: 'src/tokens/styles/',
+    destination: 'soho.css',
+    selector: ':root.shell-style-soho, .shell-style-soho',
+    headerExtra: [
+      '',
+      'SoHo style — softer radii, airier chrome. Counter-direction to Manhattan.',
+      'Apply `.shell-style-soho` on <html>, <body>, or any subtree.',
     ],
   },
 ];

@@ -78,4 +78,11 @@ test.describe('ide-demo smoke', () => {
     await expect(page.locator('.shell.shell-style-manhattan')).toHaveCount(1);
     await expect(page.locator('.shell[data-style="manhattan"]')).toHaveCount(1);
   });
+
+  test('SoHo style applies shell-wide .shell-style-soho', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Set style soho' }).click();
+    await expect(page.locator('.shell.shell-style-soho')).toHaveCount(1);
+    await expect(page.locator('.shell[data-style="soho"]')).toHaveCount(1);
+  });
 });

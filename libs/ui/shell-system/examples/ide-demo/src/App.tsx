@@ -3,6 +3,7 @@ import 'shell-system/light.css';
 import 'shell-system/themes/ocean.css';
 import 'shell-system/themes/ocean-light.css';
 import 'shell-system/styles/manhattan.css';
+import 'shell-system/styles/soho.css';
 import 'shell-system/styles.css';
 import 'shell-system/dockview-theme.css';
 import 'dockview-react/dist/styles/dockview.css';

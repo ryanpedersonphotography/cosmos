@@ -2,11 +2,27 @@
  * shell-system tokens — generated from tokens/*.json by style-dictionary.
  * Do NOT hand-edit. Run `pnpm tokens` to regenerate after changing JSON sources.
  * 
- * Manhattan style — sharper radii, denser feel.
+ * Manhattan style — sharp, dense, grid-like, heavier tracking, flat.
  * Apply `.shell-style-manhattan` on <html>, <body>, or any subtree.
  */
 
 :root.shell-style-manhattan, .shell-style-manhattan {
-  --shell-radius-input: 0; /** Sharp corners — manhattan style override */
-  --shell-radius-chip: 0; /** Sharp chip corners */
+  --shell-radius-input: 0; /** Sharp inputs/buttons */
+  --shell-radius-chip: 0; /** Sharp chips */
+  --shell-size-header: 24px;
+  --shell-size-toolbar: 28px;
+  --shell-size-toolbar-thin: 22px;
+  --shell-size-toolbar-item: 24px;
+  --shell-size-toolbar-icon: 22px;
+  --shell-size-tab-height: 24px;
+  --shell-size-action: 20px;
+  --shell-pad-panel-header: 8px;
+  --shell-pad-toolbar-item: 5px;
+  --shell-text-xs: 10px;
+  --shell-text-sm: 11px;
+  --shell-text-md: 12px;
+  --shell-text-lg: 13px;
+  --shell-weight-header: 600; /** Heavier headers */
+  --shell-letter-spacing-header: 0.04em; /** More header tracking */
+  --shell-opacity-muted: 1; /** Flat icons — no opacity tricks */
 }

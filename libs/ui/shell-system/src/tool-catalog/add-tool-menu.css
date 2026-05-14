@@ -15,8 +15,8 @@
 .shell-add-tool-menu-label {
   padding: var(--shell-space-1) var(--shell-space-2);
   font-size: var(--shell-text-xs);
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-weight: var(--shell-weight-label);
+  letter-spacing: var(--shell-letter-spacing-label);
   text-transform: uppercase;
   color: var(--shell-fg-muted-color);
 }
@@ -89,7 +89,7 @@
   align-items: center;
   gap: var(--shell-space-2);
   padding: var(--shell-space-1) var(--shell-space-2);
-  font-weight: 500;
+  font-weight: var(--shell-weight-header);
   color: var(--shell-fg-color);
 }
 

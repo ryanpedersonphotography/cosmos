@@ -34,6 +34,7 @@
 
   "size-handle":         { "value": "1px",  "type": "dimension" },
   "size-handle-hit":     { "value": "7px",  "type": "dimension" },
+  "divider-size":        { "value": "1px",  "type": "dimension", "comment": "Toolbar/menu divider cross-axis dimension" },
   "size-header":         { "value": "28px", "type": "dimension" },
   "size-toolbar":        { "value": "32px", "type": "dimension" },
   "size-toolbar-thin":   { "value": "24px", "type": "dimension" },
@@ -59,6 +60,14 @@
   "text-lg": { "value": "13.5px", "type": "dimension" },
   "leading-tight": { "value": "1.25", "type": "number" },
   "leading-base":  { "value": "1.4",  "type": "number" },
+
+  "weight-header": { "value": "500", "type": "fontWeight", "comment": "Panel/menu header font-weight" },
+  "weight-label":  { "value": "600", "type": "fontWeight", "comment": "Toolbar/menu label font-weight" },
+  "letter-spacing-header": { "value": "0.02em", "type": "dimension", "comment": "Panel header tracking" },
+  "letter-spacing-label":  { "value": "0.06em", "type": "dimension", "comment": "Toolbar/menu label tracking" },
+
+  "opacity-muted":    { "value": "0.85", "type": "number", "comment": "Idle icon opacity" },
+  "opacity-disabled": { "value": "0.4",  "type": "number", "comment": "Disabled state opacity" },
 
   "dur-fast": { "value": "0.12s", "type": "duration" },
   "dur-med":  { "value": "0.18s", "type": "duration" },

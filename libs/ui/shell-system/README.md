@@ -42,7 +42,8 @@ import 'dockview-react/dist/styles/dockview.css'; // Dockview structural CSS
 import 'shell-system/light.css';                  // Default theme — light mode (.shell-light)
 import 'shell-system/themes/ocean.css';           // Ocean theme — dark (.shell-theme-ocean)
 import 'shell-system/themes/ocean-light.css';     // Ocean theme — light (compound class)
-import 'shell-system/styles/manhattan.css';       // Manhattan style — sharper radii
+import 'shell-system/styles/manhattan.css';       // Manhattan style — sharp + dense
+import 'shell-system/styles/soho.css';            // SoHo style — soft + airy
 ```
 
 ## Composition seam
@@ -62,11 +63,13 @@ Tools (leaf components rendered inside Panel / SplitSurface.Pane / DockSurface t
 
 ## Theming — three orthogonal axes
 
-shadcn-style composition: pick a **style** (visual treatment — radii, density), a **theme** (color brand), and a **mode** (light/dark). The library ships:
+shadcn-style composition. The three axes are independent and compose freely:
 
-|        | Styles                 | Themes                  | Modes      |
-|--------|------------------------|-------------------------|------------|
-| Built  | `default`, `manhattan` | `default`, `ocean`      | dark, light |
+| Axis | What it controls | Built-in values |
+|---|---|---|
+| **theme** | color palette | `default`, `ocean` |
+| **mode** | light vs dark | dark (baseline), light |
+| **style** | component feel — shape, density, padding, typography | `default`, `manhattan` (sharp + dense), `soho` (soft + airy) |
 
 Consumers compose by adding classes to any ancestor element. Empty class set = the baseline (default style, default theme, dark):
 
@@ -79,21 +82,41 @@ Consumers compose by adding classes to any ancestor element. Empty class set = t
 
 // Full triple — manhattan style + ocean theme + light mode
 <html className="shell-style-manhattan shell-theme-ocean shell-light">
+
+// SoHo style + ocean theme — softer corners, ocean colors
+<html className="shell-style-soho shell-theme-ocean">
 ```
 
 Tokens are encoded as HSL channels (`--shell-accent: 25 71% 58%`) with pre-wrapped consumable aliases (`--shell-accent-color: hsl(var(--shell-accent))`) and free alpha composition (`--shell-accent-soft: hsl(var(--shell-accent) / 0.14)`). Override `--shell-accent` channels at any scope and every derivative (soft, line, tones) automatically tracks.
 
+**Style intent matrix** — `default` sits between the two extremes; future styles fill the unclaimed quadrants:
+
+|        | Sharp | Soft |
+|---|---|---|
+| **Dense** | `manhattan` | _(future: Tokyo)_ |
+| **Airy**  | _(future: Brooklyn)_ | `soho` |
+
 **Adding a new theme** (see `scripts/build-tokens.mjs`):
 
 1. Create `tokens/themes/{name}/{dark,light}.json` — channel values only (~20 lines each; `-color` and tone aliases cascade automatically).
-2. Add two build specs to the script's `BUILDS` array.
+2. Add two build specs to the script's `BUILDS` array (include `tokens/color-base.json` in `source` and set `outputReferences: true` so the `-color` aliases re-emit per theme scope and cascade correctly under ancestor composition).
 3. Wire `dist/themes/{name}-{dark,light}.css` into `tsup.config.ts` + `package.json` exports.
 4. Add coverage to `tests/css-exports.test.ts`.
 
-**Adding a new style** (e.g., sharper radii, denser padding):
+**Adding a new style** (e.g., `tokens/styles/tokyo.json`):
 
-1. Create `tokens/styles/{name}.json` — only the overridden tokens.
-2. Same build-spec + tsup + exports + test recipe.
+1. **Token JSON** — `tokens/styles/{name}.json`. Override any of these style-axis tokens; leave the rest to inherit the baseline:
+   - shape: `radius-surface`, `radius-input`, `radius-chip`
+   - density (sizes): `size-header`, `size-toolbar`, `size-toolbar-thin`, `size-toolbar-item`, `size-toolbar-icon`, `size-tab-height`, `size-action`
+   - padding: `pad-panel-header`, `pad-toolbar-item`
+   - typography: `text-xs/sm/md/lg`, `weight-header`, `weight-label`, `letter-spacing-header`, `letter-spacing-label`
+   - chrome: `opacity-muted`, `opacity-disabled`, `divider-size`
+2. **Build entry** — add a spec to `BUILDS` in `scripts/build-tokens.mjs` (no `outputReferences` and no `color-base.json` source needed — styles emit literal overrides).
+3. **Distribution** — add a `TOKEN_CSS` row in `tsup.config.ts` and an entry in `package.json` `exports`.
+4. **Demo wiring** — extend `AppearanceStyle` and `APPEARANCE_STYLES` in `examples/ide-demo/src/appearance.ts`. The data-driven `AppearanceControls` toolbar segment will render the new button automatically.
+5. **Tests** — add an export check in `tests/css-exports.test.ts` and a value+invariant check in `tests/style-tokens.test.ts`.
+
+See `tokens/styles/manhattan.json` (~19 overrides, full preset) and `tokens/styles/soho.json` (~8 overrides, minimal counter-style) as canonical examples.
 
 The token build pipeline (`pnpm tokens`) is driven by Style Dictionary; tokens live in `tokens/*.json` and CSS in `src/tokens/` is generated. **Do not hand-edit the generated CSS** — re-run `pnpm tokens` after JSON changes (it runs automatically via `prebuild`/`predev` hooks).
 
@@ -348,7 +371,7 @@ src/
 tokens/                Token SSOT — Style Dictionary sources
 ├── base.json          Spacing scale, sizes, motion, typography (style+theme agnostic)
 ├── color-base.json    -color aliases + tone aliases (cascade via var())
-├── styles/            Per-style overrides — default.json, manhattan.json
+├── styles/            Per-style overrides — default.json, manhattan.json, soho.json
 └── themes/            Per-theme palettes — default/{dark,light}.json, ocean/{dark,light}.json
 
 scripts/
