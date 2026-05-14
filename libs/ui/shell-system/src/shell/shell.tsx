@@ -211,14 +211,29 @@ function ShellRoot({
   const [internalCollapsed, setInternalCollapsedState] =
     React.useState<ShellCollapsed>(initialCollapsed);
 
-  // Per-region merge: controlled key wins, internal fills the rest.
-  const collapsed: ShellCollapsed = {
-    top: controlledCollapsed?.top ?? internalCollapsed.top,
-    left: controlledCollapsed?.left ?? internalCollapsed.left,
-    right: controlledCollapsed?.right ?? internalCollapsed.right,
-    bottom: controlledCollapsed?.bottom ?? internalCollapsed.bottom,
-    footer: controlledCollapsed?.footer ?? internalCollapsed.footer,
-  };
+  // Per-region merge: controlled key wins, internal fills the rest. Memoized
+  // so callbacks/memos downstream can depend on the reference cleanly.
+  const collapsed = React.useMemo<ShellCollapsed>(
+    () => ({
+      top: controlledCollapsed?.top ?? internalCollapsed.top,
+      left: controlledCollapsed?.left ?? internalCollapsed.left,
+      right: controlledCollapsed?.right ?? internalCollapsed.right,
+      bottom: controlledCollapsed?.bottom ?? internalCollapsed.bottom,
+      footer: controlledCollapsed?.footer ?? internalCollapsed.footer,
+    }),
+    [
+      controlledCollapsed?.top,
+      controlledCollapsed?.left,
+      controlledCollapsed?.right,
+      controlledCollapsed?.bottom,
+      controlledCollapsed?.footer,
+      internalCollapsed.top,
+      internalCollapsed.left,
+      internalCollapsed.right,
+      internalCollapsed.bottom,
+      internalCollapsed.footer,
+    ],
+  );
 
   // Latest onSizesChange in a ref so callback identity doesn't trigger re-emit.
   const onSizesChangeRef = React.useRef(onSizesChange);
@@ -300,14 +315,25 @@ function ShellRoot({
     ? 0
     : (controlledSizes?.footer ?? initialSizes.footer);
 
-  // Derived sizes — collapsed regions render at 0.
-  const sizes: ShellSizes = {
-    top: collapsed.top ? 0 : topEdge.position,
-    left: collapsed.left ? 0 : leftEdge.position,
-    right: collapsed.right ? 0 : rightEdge.position,
-    bottom: collapsed.bottom ? 0 : bottomEdge.position,
-    footer: footerSize,
-  };
+  // Derived sizes — collapsed regions render at 0. Memoized so the context
+  // value below is stable when scalar inputs are.
+  const sizes = React.useMemo<ShellSizes>(
+    () => ({
+      top: collapsed.top ? 0 : topEdge.position,
+      left: collapsed.left ? 0 : leftEdge.position,
+      right: collapsed.right ? 0 : rightEdge.position,
+      bottom: collapsed.bottom ? 0 : bottomEdge.position,
+      footer: footerSize,
+    }),
+    [
+      collapsed,
+      topEdge.position,
+      leftEdge.position,
+      rightEdge.position,
+      bottomEdge.position,
+      footerSize,
+    ],
+  );
   sizesRef.current = sizes;
 
   const setSize = React.useCallback(
@@ -377,19 +403,8 @@ function ShellRoot({
       },
     }),
     [
-      sizes.top,
-      sizes.left,
-      sizes.right,
-      sizes.bottom,
-      sizes.footer,
-      // `collapsed` is now a freshly-merged object literal each render —
-      // depend on its scalar keys instead of the reference to avoid
-      // invalidating the context value on every render.
-      collapsed.top,
-      collapsed.left,
-      collapsed.right,
-      collapsed.bottom,
-      collapsed.footer,
+      sizes,
+      collapsed,
       setSize,
       setCollapsed,
       toggle,
@@ -518,91 +533,100 @@ function ShellEdge({ region }: ShellEdgeProps) {
   );
 }
 
-type ShellRegionDivProps = React.HTMLAttributes<HTMLDivElement>;
+type ShellRegionProps = React.HTMLAttributes<HTMLElement>;
 
-function ShellTop({ className, children, ...props }: ShellRegionDivProps) {
+// Each region renders a semantic HTML5 landmark element so screen readers can
+// navigate the shell skeleton structurally:
+//   Top    -> <header>  (banner)
+//   Left   -> <aside>   (complementary)
+//   Right  -> <aside>   (complementary)
+//   Center -> <main>    (main)
+//   Bottom -> <aside>   (complementary — auxiliary panel like terminal/output)
+//   Footer -> <footer>  (contentinfo — statusbar)
+
+function ShellTop({ className, children, ...props }: ShellRegionProps) {
   const { sizes } = useShellContext();
   if (sizes.top === 0) return null;
   return (
-    <div
+    <header
       data-region="top"
       className={cx('shell-region', 'shell-region-top', className)}
       {...props}
     >
       {children}
       <ShellEdge region="top" />
-    </div>
+    </header>
   );
 }
 
-function ShellLeft({ className, children, ...props }: ShellRegionDivProps) {
+function ShellLeft({ className, children, ...props }: ShellRegionProps) {
   const { sizes } = useShellContext();
   if (sizes.left === 0) return null;
   return (
-    <div
+    <aside
       data-region="left"
       className={cx('shell-region', 'shell-region-left', className)}
       {...props}
     >
       {children}
       <ShellEdge region="left" />
-    </div>
+    </aside>
   );
 }
 
-function ShellRight({ className, children, ...props }: ShellRegionDivProps) {
+function ShellRight({ className, children, ...props }: ShellRegionProps) {
   const { sizes } = useShellContext();
   if (sizes.right === 0) return null;
   return (
-    <div
+    <aside
       data-region="right"
       className={cx('shell-region', 'shell-region-right', className)}
       {...props}
     >
       {children}
       <ShellEdge region="right" />
-    </div>
+    </aside>
   );
 }
 
-function ShellCenter({ className, children, ...props }: ShellRegionDivProps) {
+function ShellCenter({ className, children, ...props }: ShellRegionProps) {
   return (
-    <div
+    <main
       data-region="center"
       className={cx('shell-region', 'shell-region-center', className)}
       {...props}
     >
       {children}
-    </div>
+    </main>
   );
 }
 
-function ShellBottom({ className, children, ...props }: ShellRegionDivProps) {
+function ShellBottom({ className, children, ...props }: ShellRegionProps) {
   const { sizes } = useShellContext();
   if (sizes.bottom === 0) return null;
   return (
-    <div
+    <aside
       data-region="bottom"
       className={cx('shell-region', 'shell-region-bottom', className)}
       {...props}
     >
       {children}
       <ShellEdge region="bottom" />
-    </div>
+    </aside>
   );
 }
 
-function ShellFooter({ className, children, ...props }: ShellRegionDivProps) {
+function ShellFooter({ className, children, ...props }: ShellRegionProps) {
   const { sizes } = useShellContext();
   if (sizes.footer === 0) return null;
   return (
-    <div
+    <footer
       data-region="footer"
       className={cx('shell-region', 'shell-region-footer', className)}
       {...props}
     >
       {children}
-    </div>
+    </footer>
   );
 }
 

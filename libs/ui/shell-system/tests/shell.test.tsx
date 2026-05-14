@@ -35,6 +35,21 @@ describe('Shell — region rendering', () => {
     }
   });
 
+  it('maps each region to a semantic HTML5 landmark', () => {
+    render(<AllSixRegions />);
+    expect(screen.getByRole('banner')).toHaveAttribute('data-region', 'top');
+    expect(screen.getByRole('main')).toHaveAttribute('data-region', 'center');
+    expect(screen.getByRole('contentinfo')).toHaveAttribute(
+      'data-region',
+      'footer',
+    );
+    const asides = screen
+      .getAllByRole('complementary')
+      .map((a) => a.getAttribute('data-region'))
+      .sort();
+    expect(asides).toEqual(['bottom', 'left', 'right']);
+  });
+
   it('does not render a region when its size is 0 (omitted region collapses)', () => {
     render(
       <Shell defaultSizes={{ left: 240, right: 280, footer: 22 }}>

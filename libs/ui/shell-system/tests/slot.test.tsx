@@ -46,6 +46,25 @@ describe('Slot', () => {
     expect(order).toEqual(['child', 'slot']);
   });
 
+  it('skips the slot handler when the child calls event.preventDefault()', () => {
+    const order: string[] = [];
+    const { getByText } = render(
+      <Slot onClick={() => order.push('slot')}>
+        <button
+          type="button"
+          onClick={(e) => {
+            order.push('child');
+            e.preventDefault();
+          }}
+        >
+          click
+        </button>
+      </Slot>,
+    );
+    fireEvent.click(getByText('click'));
+    expect(order).toEqual(['child']);
+  });
+
   it('forwards a ref from both forwardedRef and the child element', () => {
     const slotRef = React.createRef<HTMLDivElement>();
     const childRef = React.createRef<HTMLDivElement>();

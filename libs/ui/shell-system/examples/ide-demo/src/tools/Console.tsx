@@ -48,6 +48,7 @@ export function Console() {
         <input
           className="cn-input"
           type="text"
+          name="console-input"
           placeholder="Type a command (mock)"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}

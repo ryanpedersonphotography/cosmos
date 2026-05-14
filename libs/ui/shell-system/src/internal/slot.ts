@@ -8,7 +8,8 @@ import * as React from 'react';
  * Algorithm matches Radix's Slot:
  *   - className: child's value + slot's value (space-joined)
  *   - style:     slot value overridden by child value where keys collide
- *   - on*:       child handler runs first, then slot handler
+ *   - on*:       child handler runs first; slot handler runs unless the
+ *                child called `event.preventDefault()`
  *   - other:     slot value supplies a default; child value wins if set
  *   - ref:       both forwardedRef and the child's ref receive the element
  *
@@ -78,7 +79,10 @@ function mergeProps(
       const s = slotVal as (...args: unknown[]) => unknown;
       merged[key] = (...args: unknown[]) => {
         c(...args);
-        s(...args);
+        const first = args[0] as { defaultPrevented?: boolean } | undefined;
+        if (!first?.defaultPrevented) {
+          s(...args);
+        }
       };
     } else if (slotVal !== undefined && childVal === undefined) {
       merged[key] = slotVal;
