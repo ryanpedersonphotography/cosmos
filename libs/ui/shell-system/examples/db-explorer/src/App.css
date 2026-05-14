@@ -1,0 +1,28 @@
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: var(--shell-bg-0-color);
+  color: var(--shell-fg-color);
+}
+
+.db-statusbar {
+  display: flex;
+  align-items: center;
+  gap: var(--shell-space-12);
+  padding: 0 var(--shell-space-12);
+  height: 100%;
+  background: var(--shell-bg-2-color);
+  color: var(--shell-fg-muted-color);
+  font-family: var(--shell-font-mono);
+  font-size: var(--shell-text-xs);
+}
+
+.db-status-item {
+  display: inline-flex;
+  gap: var(--shell-space-4);
+}
+
+.db-status-spacer {
+  flex: 1 1 auto;
+}

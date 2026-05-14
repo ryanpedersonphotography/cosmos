@@ -1,0 +1,29 @@
+/**
+ * shell-system tokens — generated from tokens/*.json by style-dictionary.
+ * Do NOT hand-edit. Run `pnpm tokens` to regenerate after changing JSON sources.
+ * 
+ * Ocean theme — dark mode. Apply `.shell-theme-ocean` on <html>, <body>, or any subtree.
+ */
+
+:root.shell-theme-ocean, .shell-theme-ocean {
+  --shell-bg-0: 207 35% 6%;
+  --shell-bg-1: 210 33% 9%;
+  --shell-bg-2: 209 35% 13%;
+  --shell-bg-3: 208 36% 18%;
+  --shell-bg-4: 209 31% 22%;
+  --shell-fg: 207 40% 90%;
+  --shell-fg-muted: 209 22% 64%;
+  --shell-fg-dim: 208 19% 44%;
+  --shell-fg-faint: 210 22% 28%;
+  --shell-border: 208 36% 18%;
+  --shell-border-strong: 213 35% 26%;
+  --shell-border-bright: 212 33% 35%;
+  --shell-accent: 206 71% 58%; /** Cool blue accent */
+  --shell-status-info: 192 58% 60%;
+  --shell-status-warn: 41 64% 53%;
+  --shell-status-err: 358 55% 63%;
+  --shell-status-ok: 160 39% 55%;
+  --shell-tab-group-pink: 326 41% 64%;
+  --shell-tab-group-purple: 256 35% 67%;
+  --shell-tab-group-cyan: 175 45% 61%;
+}

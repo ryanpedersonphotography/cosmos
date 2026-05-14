@@ -1,0 +1,43 @@
+.tbl-list {
+  list-style: none;
+  margin: 0;
+  padding: var(--shell-space-4);
+  height: 100%;
+  overflow-y: auto;
+  font-family: var(--shell-font-mono);
+  background: var(--shell-bg-1-color);
+}
+
+.tbl-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: var(--shell-space-6) var(--shell-space-10);
+  background: transparent;
+  color: var(--shell-fg-color);
+  border: 1px solid transparent;
+  border-radius: var(--shell-radius-input);
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--shell-text-sm);
+}
+
+.tbl-row:hover {
+  background: var(--shell-bg-3-color);
+}
+
+.tbl-row[data-active='true'] {
+  background: var(--shell-accent-soft);
+  border-color: hsl(var(--shell-accent) / 0.4);
+}
+
+.tbl-name {
+  font-weight: 500;
+}
+
+.tbl-count {
+  color: var(--shell-fg-muted-color);
+  font-size: var(--shell-text-xs);
+}

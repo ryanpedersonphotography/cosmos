@@ -1,91 +1,45 @@
-/*
- * shell-system tokens
- *
- * The default token palette is dark-themed. Override at :root or any scope to
- * re-theme. There is no theme provider — these are the theme system.
- *
- * Consumers can supply a light palette by overriding the surface, foreground,
- * border, accent, and status tokens at :root (or a scoped selector). Layout,
- * size, motion, and z-index tokens are theme-agnostic.
+/**
+ * shell-system tokens — generated from tokens/*.json by style-dictionary.
+ * Do NOT hand-edit. Run `pnpm tokens` to regenerate after changing JSON sources.
+ * 
+ * Baseline: default style + default theme + dark mode.
+ * Override at :root or any scope to re-theme.
  */
 
 :root {
-  /* ──────────────────────────── Surfaces ─────────────────────────────── */
-  --shell-bg-0: #131110;             /* App background — outermost surface  */
-  --shell-bg-1: #1b1815;             /* Recessed surface — region bg        */
-  --shell-bg-2: #221e1a;             /* Default surface — panel body        */
-  --shell-bg-3: #2a2520;             /* Raised surface — panel header, hover*/
-  --shell-bg-4: #332d27;             /* Elevated surface — active, focus    */
-
-  /* ────────────────────────── Foreground ─────────────────────────────── */
-  --shell-fg: #e6e1d6;               /* Primary text                        */
-  --shell-fg-muted: #a39c8d;         /* Secondary text                      */
-  --shell-fg-dim: #6a635a;           /* Tertiary text                       */
-  --shell-fg-faint: #443e37;         /* Disabled / barely-there text        */
-
-  /* ──────────────────────────── Borders ──────────────────────────────── */
-  --shell-border: #2a2520;           /* Default border / separator          */
-  --shell-border-strong: #3a332c;    /* Emphasized border                   */
-  --shell-border-bright: #4a4239;    /* Hover / active border               */
-
-  /* ──────────────────────────── Accent ───────────────────────────────── */
-  --shell-accent: #e0884a;           /* Primary accent (orange)             */
-  --shell-accent-soft: #e0884a24;    /* Accent at 14% opacity               */
-  --shell-accent-line: #e0884a73;    /* Accent at 45% opacity               */
-
-  /* ──────────────────────── Tone aliases ─────────────────────────────── */
-  --shell-tone-default-bg: var(--shell-bg-2);
-  --shell-tone-default-fg: var(--shell-fg);
-  --shell-tone-muted-bg: var(--shell-bg-1);
-  --shell-tone-muted-fg: var(--shell-fg-muted);
-  --shell-tone-accent-bg: var(--shell-bg-2);
-  --shell-tone-accent-fg: var(--shell-accent);
-
-  /* ──────────────────────────── Status ───────────────────────────────── */
-  --shell-status-info: #6da7c8;
-  --shell-status-warn: #d4a23a;
-  --shell-status-err: #c86d6d;
-  --shell-status-ok: #7fa86d;
-
-  /* ──────────────────────── Tab-group palette ────────────────────────── */
-  --shell-tab-group-pink: #c87da8;
-  --shell-tab-group-purple: #9d8ec8;
-  --shell-tab-group-cyan: #6dc8c0;
-
-  /* ──────────────────────────── Shadows ──────────────────────────────── */
-  --shell-shadow-float: 0 6px 24px #00000080;  /* Floating group shadow    */
-
-  /* ──────────────────────────── Spacing ──────────────────────────────── */
-  --shell-pad-2xs: 2px;
-  --shell-pad-xs: 4px;
-  --shell-pad-sm: 6px;
-  --shell-pad-md: 10px;
-  --shell-pad-lg: 14px;
-  --shell-pad-xl: 20px;
-  --shell-pad-chip: 2px 8px;         /* Tab-group chip padding (composite)  */
-  --shell-pad-divider-cross: 8px;    /* Cross-axis margin of a 1px divider  */
-
-  /* ─────────────────────────────── Sizes ─────────────────────────────── */
-  --shell-size-handle: 1px;          /* Visible handle thickness            */
-  --shell-size-handle-hit: 7px;      /* Hit area thickness                  */
-  --shell-size-header: 28px;         /* Panel header height                 */
-  --shell-size-toolbar: 32px;        /* Default toolbar height              */
-  --shell-size-toolbar-thin: 24px;   /* Thin toolbar height                 */
-  --shell-size-toolbar-item: 28px;   /* Vertical toolbar item height        */
-  --shell-size-toolbar-icon: 26px;   /* Icon-only toolbar item width        */
-  --shell-size-tab-height: 26px;     /* Dockview tabs/actions row height    */
-  --shell-size-status: 22px;         /* Footer / status bar height          */
-  --shell-size-action: 22px;         /* PanelAction icon-button size        */
-  --shell-size-icon: 14px;           /* Default icon size                   */
-  --shell-size-icon-sm: 12px;        /* Small icon size                     */
-
-  /* ─────────────────────────── Radii ─────────────────────────────────── */
-  --shell-radius-surface: 0;
-  --shell-radius-input: 3px;
-  --shell-radius-chip: 4px;
-  --shell-radius-pill: 9999px;
-
-  /* ──────────────────────── Typography ───────────────────────────────── */
+  --shell-space-0: 0;
+  --shell-space-1: 1px;
+  --shell-space-2: 2px;
+  --shell-space-4: 4px;
+  --shell-space-6: 6px;
+  --shell-space-8: 8px;
+  --shell-space-10: 10px;
+  --shell-space-12: 12px;
+  --shell-space-14: 14px;
+  --shell-space-16: 16px;
+  --shell-space-20: 20px;
+  --shell-space-24: 24px;
+  --shell-space-28: 28px;
+  --shell-space-32: 32px;
+  --shell-space-40: 40px;
+  --shell-space-48: 48px;
+  --shell-space-56: 56px;
+  --shell-space-64: 64px;
+  --shell-space-80: 80px;
+  --shell-space-96: 96px;
+  --shell-pad-chip: 2px 8px; /** Tab-group chip padding (composite) */
+  --shell-size-handle: 1px;
+  --shell-size-handle-hit: 7px;
+  --shell-size-header: 28px;
+  --shell-size-toolbar: 32px;
+  --shell-size-toolbar-thin: 24px;
+  --shell-size-toolbar-item: 28px;
+  --shell-size-toolbar-icon: 26px;
+  --shell-size-tab-height: 26px;
+  --shell-size-status: 22px;
+  --shell-size-action: 22px;
+  --shell-size-icon: 14px;
+  --shell-size-icon-sm: 12px;
   --shell-font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --shell-font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --shell-text-xs: 10.5px;
@@ -94,15 +48,73 @@
   --shell-text-lg: 13.5px;
   --shell-leading-tight: 1.25;
   --shell-leading-base: 1.4;
-
-  /* ──────────────────────────── Motion ───────────────────────────────── */
   --shell-dur-fast: 0.12s;
   --shell-dur-med: 0.18s;
   --shell-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
-
-  /* ──────────────────────────── Z-index ──────────────────────────────── */
   --shell-z-tab: 10;
   --shell-z-handle: 20;
   --shell-z-popup: 100;
   --shell-z-modal: 1000;
+  --shell-radius-surface: 0; /** Outer surfaces — Shell + Region edges stay sharp */
+  --shell-radius-input: 3px; /** Input/button rounding */
+  --shell-radius-chip: 4px; /** Chip / tab-group / badge rounding */
+  --shell-radius-pill: 9999px; /** Pill shape — independent of style */
+  --shell-bg-0: 20 9% 7%; /** App background — outermost surface */
+  --shell-bg-1: 30 13% 9%; /** Recessed surface — region bg */
+  --shell-bg-2: 30 13% 12%; /** Default surface — panel body */
+  --shell-bg-3: 30 14% 15%; /** Raised surface — panel header, hover */
+  --shell-bg-4: 30 13% 18%; /** Elevated surface — active, focus */
+  --shell-fg: 41 24% 87%; /** Primary text */
+  --shell-fg-muted: 41 11% 60%; /** Secondary text */
+  --shell-fg-dim: 34 8% 38%; /** Tertiary text */
+  --shell-fg-faint: 32 11% 24%; /** Disabled / barely-there text */
+  --shell-border: 30 14% 15%; /** Default border / separator */
+  --shell-border-strong: 30 14% 20%; /** Emphasized border */
+  --shell-border-bright: 32 13% 26%; /** Hover / active border */
+  --shell-accent: 25 71% 58%; /** Primary accent (orange) — channels for hsl() composition */
+  --shell-status-info: 202 45% 61%;
+  --shell-status-warn: 41 64% 53%;
+  --shell-status-err: 0 45% 61%;
+  --shell-status-ok: 102 25% 54%;
+  --shell-tab-group-pink: 326 41% 64%;
+  --shell-tab-group-purple: 256 35% 67%;
+  --shell-tab-group-cyan: 175 45% 61%;
+  --shell-bg-0-color: hsl(var(--shell-bg-0));
+  --shell-bg-1-color: hsl(var(--shell-bg-1));
+  --shell-bg-2-color: hsl(var(--shell-bg-2));
+  --shell-bg-3-color: hsl(var(--shell-bg-3));
+  --shell-bg-4-color: hsl(var(--shell-bg-4));
+  --shell-fg-color: hsl(var(--shell-fg));
+  --shell-fg-muted-color: hsl(var(--shell-fg-muted));
+  --shell-fg-dim-color: hsl(var(--shell-fg-dim));
+  --shell-fg-faint-color: hsl(var(--shell-fg-faint));
+  --shell-border-color: hsl(var(--shell-border));
+  --shell-border-strong-color: hsl(var(--shell-border-strong));
+  --shell-border-bright-color: hsl(var(--shell-border-bright));
+  --shell-accent-color: hsl(var(--shell-accent));
+  --shell-accent-soft: hsl(var(--shell-accent) / 0.14); /** Accent at 14% opacity — tracks --shell-accent overrides */
+  --shell-accent-line: hsl(var(--shell-accent) / 0.45); /** Accent at 45% opacity — tracks --shell-accent overrides */
+  --shell-status-info-color: hsl(var(--shell-status-info));
+  --shell-status-warn-color: hsl(var(--shell-status-warn));
+  --shell-status-err-color: hsl(var(--shell-status-err));
+  --shell-status-ok-color: hsl(var(--shell-status-ok));
+  --shell-tab-group-pink-color: hsl(var(--shell-tab-group-pink));
+  --shell-tab-group-purple-color: hsl(var(--shell-tab-group-purple));
+  --shell-tab-group-cyan-color: hsl(var(--shell-tab-group-cyan));
+  --shell-shadow-float: 0 6px 24px hsl(0 0% 0% / 0.5); /** Floating group shadow — color stays neutral across themes */
+  --shell-pad-2xs: var(--shell-space-2); /** Backward-compat alias; prefer --shell-space-2 (deprecated in v0.2) */
+  --shell-pad-xs: var(--shell-space-4); /** Backward-compat alias; prefer --shell-space-4 */
+  --shell-pad-sm: var(--shell-space-6); /** Backward-compat alias; prefer --shell-space-6 */
+  --shell-pad-md: var(--shell-space-10); /** Backward-compat alias; prefer --shell-space-10 */
+  --shell-pad-lg: var(--shell-space-14); /** Backward-compat alias; prefer --shell-space-14 */
+  --shell-pad-xl: var(--shell-space-20); /** Backward-compat alias; prefer --shell-space-20 */
+  --shell-pad-divider-cross: var(--shell-space-8); /** Cross-axis margin of a 1px divider */
+  --shell-pad-panel-header: var(--shell-space-10); /** Panel.Header padding */
+  --shell-pad-toolbar-item: var(--shell-space-6); /** Toolbar.Item horizontal padding */
+  --shell-tone-default-bg: var(--shell-bg-2-color);
+  --shell-tone-default-fg: var(--shell-fg-color);
+  --shell-tone-muted-bg: var(--shell-bg-1-color);
+  --shell-tone-muted-fg: var(--shell-fg-muted-color);
+  --shell-tone-accent-bg: var(--shell-bg-2-color);
+  --shell-tone-accent-fg: var(--shell-accent-color);
 }

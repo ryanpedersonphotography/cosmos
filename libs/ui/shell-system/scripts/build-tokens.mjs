@@ -1,0 +1,133 @@
+import StyleDictionary from 'style-dictionary';
+
+/**
+ * Programmatic Style Dictionary build.
+ *
+ * Theming has three orthogonal axes:
+ *   Style  × Theme  × Mode
+ *   default ember     dark   ← baseline (no class)
+ *   manhattan default light  ← additive classes
+ *           ocean
+ *
+ * Each output is a separate CSS file with the appropriate selector.
+ * Consumers compose via classes on any ancestor element:
+ *   <html class="shell-style-manhattan shell-theme-ocean shell-light">
+ */
+StyleDictionary.registerTransform({
+  name: 'name/shell',
+  type: 'name',
+  transform: (token) => `shell-${token.path.join('-')}`,
+});
+
+const CSS_TRANSFORMS = [
+  'attribute/cti',
+  'name/shell',
+  'time/seconds',
+  'color/css',
+];
+
+const header = (extra) => () => [
+  'shell-system tokens — generated from tokens/*.json by style-dictionary.',
+  'Do NOT hand-edit. Run `pnpm tokens` to regenerate after changing JSON sources.',
+  ...(extra ?? []),
+];
+
+/**
+ * Build specs — one per generated CSS output. Each spec defines:
+ *   source: which JSON files compose this build
+ *   buildPath: output directory (relative to repo root)
+ *   destination: output filename
+ *   selector: CSS selector for the variable block
+ *   outputReferences: preserve var() references in output (cheap to enable)
+ */
+const BUILDS = [
+  {
+    name: 'baseline',
+    source: [
+      'tokens/base.json',
+      'tokens/styles/default.json',
+      'tokens/themes/default/dark.json',
+      'tokens/color-base.json',
+    ],
+    buildPath: 'src/tokens/',
+    destination: 'tokens.css',
+    selector: ':root',
+    outputReferences: true,
+    headerExtra: [
+      '',
+      'Baseline: default style + default theme + dark mode.',
+      'Override at :root or any scope to re-theme.',
+    ],
+  },
+  {
+    name: 'theme-default-light',
+    source: ['tokens/themes/default/light.json'],
+    buildPath: 'src/tokens/',
+    destination: 'light.css',
+    selector: ':root.shell-light, .shell-light',
+    headerExtra: [
+      '',
+      'Default theme — light mode. Apply `.shell-light` on <html>, <body>, or any subtree.',
+    ],
+  },
+  {
+    name: 'theme-ocean-dark',
+    source: ['tokens/themes/ocean/dark.json'],
+    buildPath: 'src/tokens/themes/',
+    destination: 'ocean.css',
+    selector: ':root.shell-theme-ocean, .shell-theme-ocean',
+    headerExtra: [
+      '',
+      'Ocean theme — dark mode. Apply `.shell-theme-ocean` on <html>, <body>, or any subtree.',
+    ],
+  },
+  {
+    name: 'theme-ocean-light',
+    source: ['tokens/themes/ocean/light.json'],
+    buildPath: 'src/tokens/themes/',
+    destination: 'ocean-light.css',
+    selector: '.shell-theme-ocean.shell-light',
+    headerExtra: [
+      '',
+      'Ocean theme — light mode. Requires BOTH `.shell-theme-ocean` AND `.shell-light` classes.',
+    ],
+  },
+  {
+    name: 'style-manhattan',
+    source: ['tokens/styles/manhattan.json'],
+    buildPath: 'src/tokens/styles/',
+    destination: 'manhattan.css',
+    selector: ':root.shell-style-manhattan, .shell-style-manhattan',
+    headerExtra: [
+      '',
+      'Manhattan style — sharper radii, denser feel.',
+      'Apply `.shell-style-manhattan` on <html>, <body>, or any subtree.',
+    ],
+  },
+];
+
+for (const build of BUILDS) {
+  const sd = new StyleDictionary({
+    source: build.source,
+    platforms: {
+      css: {
+        transforms: CSS_TRANSFORMS,
+        buildPath: build.buildPath,
+        files: [
+          {
+            destination: build.destination,
+            format: 'css/variables',
+            options: {
+              selector: build.selector,
+              outputReferences: build.outputReferences ?? false,
+              fileHeader: header(build.headerExtra),
+            },
+          },
+        ],
+      },
+    },
+    log: { warnings: 'silent', verbosity: 'silent' },
+  });
+  await sd.buildAllPlatforms();
+  console.log(`✓ ${build.buildPath}${build.destination} (${build.name})`);
+}

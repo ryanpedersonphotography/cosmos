@@ -5,8 +5,8 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: var(--shell-bg-0);
-  color: var(--shell-fg);
+  background: var(--shell-bg-0-color);
+  color: var(--shell-fg-color);
   font-family: var(--shell-font-sans);
   font-size: var(--shell-text-md);
   line-height: var(--shell-leading-base);
@@ -24,37 +24,37 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  background: var(--shell-bg-1);
+  background: var(--shell-bg-1-color);
 }
 
 .shell-region-top {
   grid-area: top;
-  border-bottom: 1px solid var(--shell-border);
+  border-bottom: 1px solid var(--shell-border-color);
 }
 
 .shell-region-left {
   grid-area: left;
-  border-right: 1px solid var(--shell-border);
+  border-right: 1px solid var(--shell-border-color);
 }
 
 .shell-region-right {
   grid-area: right;
-  border-left: 1px solid var(--shell-border);
+  border-left: 1px solid var(--shell-border-color);
 }
 
 .shell-region-bottom {
   grid-area: bottom;
-  border-top: 1px solid var(--shell-border);
+  border-top: 1px solid var(--shell-border-color);
 }
 
 .shell-region-footer {
   grid-area: footer;
-  border-top: 1px solid var(--shell-border);
+  border-top: 1px solid var(--shell-border-color);
 }
 
 .shell-region-center {
   grid-area: center;
-  background: var(--shell-bg-0);
+  background: var(--shell-bg-0-color);
 }
 
 /* Edge resizers — absolutely positioned on the outer edge of each region,
@@ -128,7 +128,7 @@
 .shell-edge:hover::after,
 .shell-edge:focus-visible::after,
 .shell-edge[data-dragging='true']::after {
-  background: var(--shell-accent);
+  background: var(--shell-accent-color);
 }
 
 .shell-edge:focus-visible {

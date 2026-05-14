@@ -46,16 +46,24 @@ function walk(dir: string, predicate: (path: string) => boolean): string[] {
   return out;
 }
 
-function getStaticImports(filePath: string): string[] {
-  const source = readFileSync(filePath, 'utf8');
-  const sf = ts.createSourceFile(filePath, source, ts.ScriptTarget.Latest, true);
+function extractModuleSpecifiers(sf: ts.SourceFile): string[] {
   const out: string[] = [];
   ts.forEachChild(sf, (node) => {
-    if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
+    if (
+      (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
+      node.moduleSpecifier &&
+      ts.isStringLiteral(node.moduleSpecifier)
+    ) {
       out.push(node.moduleSpecifier.text);
     }
   });
   return out;
+}
+
+function getStaticModuleEdges(filePath: string): string[] {
+  const source = readFileSync(filePath, 'utf8');
+  const sf = ts.createSourceFile(filePath, source, ts.ScriptTarget.Latest, true);
+  return extractModuleSpecifiers(sf);
 }
 
 function rel(p: string): string {
@@ -63,13 +71,30 @@ function rel(p: string): string {
 }
 
 describe('library invariants', () => {
+  describe('module-edge helper', () => {
+    it('walks both ImportDeclaration and ExportDeclaration with module specifiers', () => {
+      const fixture =
+        "import { a } from './a';\n" +
+        "export { b } from './b';\n" +
+        "export const c = 1;\n" +
+        "export type { D } from './d';\n";
+      const sf = ts.createSourceFile(
+        'fixture.ts',
+        fixture,
+        ts.ScriptTarget.Latest,
+        true,
+      );
+      expect(extractModuleSpecifiers(sf)).toEqual(['./a', './b', './d']);
+    });
+  });
+
   describe('tool zero-imports', () => {
     it('files under examples/ide-demo/src/tools/ have zero shell-system imports', () => {
       const toolsDir = resolve(REPO, 'examples/ide-demo/src/tools');
       const files = walk(toolsDir, (p) => /\.(ts|tsx)$/.test(p));
       const violations: string[] = [];
       for (const f of files) {
-        const offending = getStaticImports(f).filter(
+        const offending = getStaticModuleEdges(f).filter(
           (spec) => spec === 'shell-system' || spec.startsWith('shell-system/'),
         );
         if (offending.length > 0) {
@@ -90,7 +115,7 @@ describe('library invariants', () => {
         const dir = resolve(REPO, 'src', primitive);
         const files = walk(dir, (p) => /\.(ts|tsx)$/.test(p));
         for (const f of files) {
-          for (const spec of getStaticImports(f)) {
+          for (const spec of getStaticModuleEdges(f)) {
             for (const other of PRIMITIVES) {
               if (other === primitive) continue;
               const looksLikeSibling =
@@ -114,7 +139,7 @@ describe('library invariants', () => {
 
   describe('public/private boundary', () => {
     it('src/index.ts does not import from src/internal/', () => {
-      const imports = getStaticImports(resolve(REPO, 'src/index.ts'));
+      const imports = getStaticModuleEdges(resolve(REPO, 'src/index.ts'));
       const leaked = imports.filter(
         (spec) => spec === './internal' || spec.startsWith('./internal/'),
       );

@@ -4,7 +4,15 @@
  * Internal helpers in `src/internal/` are NOT exported.
  */
 
-export { Shell, useShell } from './shell';
+export type {
+  SerializedDockLayout,
+  SerializedShellLayout,
+  ModeConfig,
+} from './types';
+
+export { useLocalStorageLayout } from './persistence';
+
+export { Shell, useShell, useMode } from './shell';
 export type {
   ShellProps,
   ShellSizes,
@@ -12,6 +20,7 @@ export type {
   ShellRegion,
   ShellResizableRegion,
   UseShellResult,
+  UseModeResult,
 } from './shell';
 
 export { Panel, PanelAction } from './panel';
@@ -72,3 +81,25 @@ export type {
   DockviewReadyEvent,
   IDockviewPanelProps,
 } from './dock-surface';
+
+export {
+  createToolRegistry,
+  composeRegistries,
+  defineTool,
+  defineConfiguration,
+  ToolHost,
+  AddToolMenu,
+  useSavedToolConfigurations,
+} from './tool-catalog';
+export type {
+  ToolConfiguration,
+  ToolDescriptor,
+  ToolCatalog,
+  ToolRegistry,
+  SavedConfigurationsStorage,
+  ToolHostProps,
+  AddToolMenuProps,
+  ToolPick,
+  UseSavedToolConfigurationsOptions,
+  UseSavedToolConfigurationsResult,
+} from './tool-catalog';

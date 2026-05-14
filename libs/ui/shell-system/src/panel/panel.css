@@ -6,7 +6,7 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: var(--shell-bg-1);
+  background: var(--shell-bg-1-color);
 }
 
 /* Header */
@@ -24,7 +24,7 @@
   font-weight: 500;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  border-bottom: 1px solid var(--shell-border);
+  border-bottom: 1px solid var(--shell-border-color);
 }
 
 .shell-panel[data-tone='muted'] .shell-panel-header {
@@ -65,7 +65,7 @@
   padding: var(--shell-pad-md);
   overflow: auto;
   font-size: var(--shell-text-md);
-  color: var(--shell-fg);
+  color: var(--shell-fg-color);
 }
 
 .shell-panel-body[data-flush='true'] {
@@ -88,7 +88,7 @@
   margin: 0;
   background: transparent;
   border: 0;
-  color: var(--shell-fg-muted);
+  color: var(--shell-fg-muted-color);
   cursor: pointer;
   border-radius: var(--shell-radius-input);
   transition:
@@ -97,12 +97,12 @@
 }
 
 .shell-panel-action:hover {
-  color: var(--shell-fg);
-  background: var(--shell-bg-3);
+  color: var(--shell-fg-color);
+  background: var(--shell-bg-3-color);
 }
 
 .shell-panel-action:focus-visible {
-  outline: 1px solid var(--shell-accent);
+  outline: 1px solid var(--shell-accent-color);
   outline-offset: -1px;
 }
 

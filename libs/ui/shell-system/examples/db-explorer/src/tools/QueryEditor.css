@@ -1,0 +1,54 @@
+.qry-editor {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--shell-bg-1-color);
+}
+
+.qry-editor-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--shell-space-6) var(--shell-space-12);
+  background: var(--shell-bg-2-color);
+  border-bottom: 1px solid var(--shell-border-color);
+  font-family: var(--shell-font-mono);
+  font-size: var(--shell-text-xs);
+  color: var(--shell-fg-muted-color);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.qry-run {
+  background: hsl(var(--shell-accent));
+  color: var(--shell-bg-0-color);
+  border: none;
+  padding: var(--shell-space-2) var(--shell-space-10);
+  font-family: var(--shell-font-sans);
+  font-size: var(--shell-text-xs);
+  font-weight: 600;
+  border-radius: var(--shell-radius-input);
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.qry-run:hover {
+  filter: brightness(1.08);
+}
+
+.qry-editor-input {
+  flex: 1;
+  background: transparent;
+  color: var(--shell-fg-color);
+  border: none;
+  padding: var(--shell-space-12);
+  font-family: var(--shell-font-mono);
+  font-size: var(--shell-text-md);
+  line-height: 1.5;
+  resize: none;
+}
+
+.qry-editor-input:focus-visible {
+  outline: none;
+}

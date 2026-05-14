@@ -6,13 +6,20 @@ import {
   type IDockviewPanelProps,
 } from 'dockview-react';
 import { cx } from '../internal/cx';
+import type { SerializedDockLayout } from '../types/layout';
 
 /**
  * Tool component shape. Tools receive ONLY a `params` prop — they never see
  * the Dockview API. The DockSurface internally adapts each registered tool
  * into a Dockview-compatible component.
+ *
+ * `params` is optional because `DockPanelSpec.params` is also optional and
+ * the registry is intentionally type-erased to `DockTool<any>`. Tools MUST
+ * handle a missing `params` — either default to `{}` or use optional
+ * chaining. Unknown toolIds in `initialLayout` are caught by a dev-mode
+ * runtime warn in `DockSurface`, not the type system.
  */
-export type DockTool<TParams = unknown> = React.FunctionComponent<{ params: TParams }>;
+export type DockTool<TParams = void> = React.FunctionComponent<{ params?: TParams }>;
 
 export type DockPanelDirection = 'left' | 'right' | 'above' | 'below' | 'within';
 
@@ -44,10 +51,33 @@ export interface DockSurfaceProps
   tools: Record<string, DockTool<any>>;
   /**
    * Declarative initial layout — added once when the Dockview API is ready.
-   * For more advanced layouts (floating groups, popout windows, saved
-   * sessions via `fromJSON`), use the `onReady` escape hatch.
+   * IGNORED when `layout` is also provided (controlled-mode wins). For more
+   * advanced layouts (floating groups, popout windows), use the `onReady`
+   * escape hatch.
    */
   initialLayout?: DockPanelSpec[];
+  /**
+   * Controlled, fully-serialized layout (dockview-core's JSON shape). When
+   * provided:
+   *   - `initialLayout` is ignored
+   *   - the layout is applied via `api.fromJSON(layout)` on ready and on
+   *     every change to this prop (dedupe is structural — `JSON.stringify`-
+   *     based — so consumers echoing fresh objects back via `onLayoutChange`
+   *     do not produce an infinite re-apply loop)
+   *   - layout deltas (drag, tab reorder, group split) are reported via
+   *     `onLayoutChange(api.toJSON())`
+   * Consumer responsibility: ensure persisted layouts reference valid
+   * `toolId`s registered in `tools`. The dev-mode unknown-toolId warn only
+   * runs in the `initialLayout` path.
+   */
+  layout?: SerializedDockLayout;
+  /**
+   * Fires on every structural layout change (drag, tab reorder, group split,
+   * floating group move, panel close, panel add). Suppressed when the
+   * resulting snapshot would be byte-equal to the previously applied or
+   * emitted snapshot.
+   */
+  onLayoutChange?: (layout: SerializedDockLayout) => void;
   /** Imperative escape hatch — receives the live `DockviewApi`. */
   onReady?: (api: DockviewApi) => void;
 }
@@ -86,44 +116,113 @@ export interface DockSurfaceProps
 export function DockSurface({
   tools,
   initialLayout,
+  layout,
+  onLayoutChange,
   onReady,
   className,
   ...rest
 }: DockSurfaceProps) {
   const components = React.useMemo(() => {
     const map: Record<string, React.FunctionComponent<IDockviewPanelProps>> = {};
-    for (const [id, Tool] of Object.entries(tools)) {
-      map[id] = createToolAdapter(Tool);
+    for (const [tid, Tool] of Object.entries(tools)) {
+      map[tid] = createToolAdapter(Tool);
     }
     return map;
   }, [tools]);
 
-  const handleReady = React.useCallback(
-    (event: DockviewReadyEvent) => {
-      const { api } = event;
-      if (initialLayout) {
-        for (const spec of initialLayout) {
-          const options: Parameters<DockviewApi['addPanel']>[0] = {
-            id: spec.id,
-            component: spec.toolId,
-            ...(spec.title !== undefined ? { title: spec.title } : { title: spec.id }),
-            ...(spec.params !== undefined ? { params: spec.params as never } : {}),
-            ...(spec.position
-              ? {
-                  position: {
-                    referencePanel: spec.position.referencePanel,
-                    direction: spec.position.direction ?? 'within',
-                  },
-                }
-              : {}),
-          };
-          api.addPanel(options);
+  const [api, setApi] = React.useState<DockviewApi | null>(null);
+
+  // All values captured by handleReady + the layout-change subscription live
+  // in refs so identity churn (e.g., a consumer recreating `tools` /
+  // `initialLayout` on every render) does NOT remount Dockview or refire the
+  // ready callback. handleReady stays identity-stable across renders.
+  const toolsRef = React.useRef(tools);
+  toolsRef.current = tools;
+  const initialLayoutRef = React.useRef(initialLayout);
+  initialLayoutRef.current = initialLayout;
+  const layoutRef = React.useRef(layout);
+  layoutRef.current = layout;
+  const onReadyRef = React.useRef(onReady);
+  onReadyRef.current = onReady;
+  const onLayoutChangeRef = React.useRef(onLayoutChange);
+  onLayoutChangeRef.current = onLayoutChange;
+
+  // Structural dedup: stores the JSON.stringify of the last snapshot we
+  // either applied (via fromJSON) or emitted (via onLayoutChange). Used to
+  // break the consumer's `onLayoutChange={(l) => setLayout(l)}` echo loop
+  // even when `l` is a fresh object reference every time.
+  const lastSyncedJsonRef = React.useRef<string | undefined>(undefined);
+
+  const handleReady = React.useCallback((event: DockviewReadyEvent) => {
+    const { api: nextApi } = event;
+    const currentLayout = layoutRef.current;
+    const currentTools = toolsRef.current;
+    if (currentLayout !== undefined) {
+      lastSyncedJsonRef.current = JSON.stringify(currentLayout);
+      nextApi.fromJSON(currentLayout);
+    } else if (initialLayoutRef.current) {
+      const warnedToolIds = new Set<string>();
+      for (const spec of initialLayoutRef.current) {
+        if (!(spec.toolId in currentTools)) {
+          if (
+            process.env.NODE_ENV !== 'production' &&
+            !warnedToolIds.has(spec.toolId)
+          ) {
+            warnedToolIds.add(spec.toolId);
+            console.warn(
+              `[shell-system] DockSurface: panel '${spec.id}' references unknown toolId '${spec.toolId}'. ` +
+                `Registered tools: ${Object.keys(currentTools).join(', ') || '(none)'}`,
+            );
+          }
+          continue;
         }
+        const options: Parameters<DockviewApi['addPanel']>[0] = {
+          id: spec.id,
+          component: spec.toolId,
+          ...(spec.title !== undefined ? { title: spec.title } : { title: spec.id }),
+          ...(spec.params !== undefined ? { params: spec.params as never } : {}),
+          ...(spec.position
+            ? {
+                position: {
+                  referencePanel: spec.position.referencePanel,
+                  direction: spec.position.direction ?? 'within',
+                },
+              }
+            : {}),
+        };
+        nextApi.addPanel(options);
       }
-      onReady?.(api);
-    },
-    [initialLayout, onReady],
-  );
+    }
+    setApi(nextApi);
+    onReadyRef.current?.(nextApi);
+  }, []);
+
+  // Live-controlled mode: re-apply the layout when the prop changes after
+  // mount. Structural compare (JSON.stringify) so the consumer echoing
+  // onLayoutChange back into this prop does NOT produce a fromJSON ⇒
+  // onDidLayoutChange ⇒ onLayoutChange ⇒ fromJSON loop.
+  React.useEffect(() => {
+    if (!api || layout === undefined) return;
+    const next = JSON.stringify(layout);
+    if (next === lastSyncedJsonRef.current) return;
+    lastSyncedJsonRef.current = next;
+    api.fromJSON(layout);
+  }, [api, layout]);
+
+  // Forward layout deltas. Suppress emissions whose snapshot matches the
+  // last applied/emitted snapshot — that is the dockview-internal echo
+  // produced by our own fromJSON call above.
+  React.useEffect(() => {
+    if (!api) return;
+    const disposable = api.onDidLayoutChange(() => {
+      const snap = api.toJSON();
+      const snapStr = JSON.stringify(snap);
+      if (snapStr === lastSyncedJsonRef.current) return;
+      lastSyncedJsonRef.current = snapStr;
+      onLayoutChangeRef.current?.(snap);
+    });
+    return () => disposable.dispose();
+  }, [api]);
 
   return (
     <div

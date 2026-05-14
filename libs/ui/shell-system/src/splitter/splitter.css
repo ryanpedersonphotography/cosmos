@@ -46,7 +46,7 @@
 .shell-splitter-handle:hover::after,
 .shell-splitter-handle[data-dragging='true']::after,
 .shell-splitter-handle:focus-visible::after {
-  background: var(--shell-accent);
+  background: var(--shell-accent-color);
 }
 
 .shell-splitter-handle:focus-visible {

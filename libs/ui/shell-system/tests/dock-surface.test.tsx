@@ -1,13 +1,13 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, waitFor } from '@testing-library/react';
 import { DockSurface, type DockTool, type DockviewApi } from '@/dock-surface';
 
 const FileTree: DockTool<{ rootPath: string }> = ({ params }) => (
-  <div data-testid="file-tree">tree:{params.rootPath}</div>
+  <div data-testid="file-tree">tree:{params?.rootPath}</div>
 );
 
 const Inspector: DockTool<{ selectionId: string }> = ({ params }) => (
-  <div data-testid="inspector">insp:{params.selectionId}</div>
+  <div data-testid="inspector">insp:{params?.selectionId}</div>
 );
 
 const tools = { 'file-tree': FileTree, inspector: Inspector };
@@ -84,5 +84,65 @@ describe('DockSurface', () => {
   it('renders without a tools entry gracefully (empty registry)', () => {
     const { container } = render(<DockSurface tools={{}} />);
     expect(container.querySelector('.shell-dock-surface')).not.toBeNull();
+  });
+
+  describe('unknown toolId handling', () => {
+    let warnSpy: ReturnType<typeof vi.spyOn>;
+
+    beforeEach(() => {
+      warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+      warnSpy.mockRestore();
+    });
+
+    it('tool with no-params shape + panel without params mounts without crashing', async () => {
+      const Note: DockTool = () => <div data-testid="note">note</div>;
+      const onReady = vi.fn();
+      render(
+        <DockSurface
+          tools={{ note: Note }}
+          initialLayout={[{ id: 'n1', toolId: 'note' }]}
+          onReady={onReady}
+        />,
+      );
+      await waitFor(() => expect(onReady).toHaveBeenCalledTimes(1));
+      const api = onReady.mock.calls[0]?.[0] as DockviewApi | undefined;
+      expect(api?.getPanel('n1')).toBeDefined();
+      expect(warnSpy).not.toHaveBeenCalled();
+    });
+
+    it('unknown toolId logs exactly one warn and skips api.addPanel', async () => {
+      const onReady = vi.fn();
+      render(
+        <DockSurface
+          tools={tools}
+          initialLayout={[{ id: 'ghost-panel', toolId: 'ghost' }]}
+          onReady={onReady}
+        />,
+      );
+      await waitFor(() => expect(onReady).toHaveBeenCalledTimes(1));
+      const api = onReady.mock.calls[0]?.[0] as DockviewApi | undefined;
+      expect(api?.getPanel('ghost-panel')).toBeUndefined();
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+      expect(String(warnSpy.mock.calls[0]?.[0] ?? '')).toContain('ghost');
+    });
+
+    it('multiple panels with the same unknown toolId still log only one warn', async () => {
+      const onReady = vi.fn();
+      render(
+        <DockSurface
+          tools={tools}
+          initialLayout={[
+            { id: 'g1', toolId: 'ghost' },
+            { id: 'g2', toolId: 'ghost' },
+          ]}
+          onReady={onReady}
+        />,
+      );
+      await waitFor(() => expect(onReady).toHaveBeenCalledTimes(1));
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+    });
   });
 });

@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { cx } from '../internal/cx';
+import { Slot } from '../internal/slot';
 
 export type ToolbarOrientation = 'horizontal' | 'vertical';
 export type ToolbarTone = 'default' | 'elevated' | 'accent';
@@ -19,6 +20,13 @@ export interface ToolbarItemProps extends React.ButtonHTMLAttributes<HTMLButtonE
   iconOnly?: boolean;
   /** Mark the item as the active selection (renders accent tone). */
   active?: boolean;
+  /**
+   * When true, render the single child element (with toolbar-item classes
+   * + state props merged onto it) instead of a default `<button>`. Use to
+   * compose with `<a>`, `Next/Link`, react-router `<Link>`, or any
+   * framework-specific navigation element while inheriting the styling.
+   */
+  asChild?: boolean;
 }
 
 export interface ToolbarLabelProps extends React.HTMLAttributes<HTMLSpanElement> {
@@ -64,7 +72,21 @@ function ToolbarRoot({
 }
 
 const ToolbarItem = React.forwardRef<HTMLButtonElement, ToolbarItemProps>(
-  function ToolbarItem({ iconOnly, active, className, type = 'button', ...props }, ref) {
+  function ToolbarItem(
+    { asChild, iconOnly, active, className, type = 'button', ...props },
+    ref,
+  ) {
+    if (asChild) {
+      return (
+        <Slot
+          ref={ref}
+          data-icon={iconOnly ? 'true' : undefined}
+          data-active={active ? 'true' : undefined}
+          className={cx('shell-toolbar-item', className)}
+          {...(props as React.HTMLAttributes<HTMLElement>)}
+        />
+      );
+    }
     return (
       <button
         ref={ref}

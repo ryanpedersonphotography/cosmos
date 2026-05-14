@@ -1,0 +1,49 @@
+.story-editor {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--shell-bg-1-color);
+  color: var(--shell-fg-color);
+  font-family: var(--shell-font-sans);
+}
+
+.story-editor-title {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--shell-border-color);
+  color: inherit;
+  font-family: inherit;
+  font-size: var(--shell-text-lg);
+  font-weight: 600;
+  padding: var(--shell-space-12) var(--shell-space-16);
+}
+
+.story-editor-title:focus-visible {
+  outline: none;
+  border-bottom-color: hsl(var(--shell-accent));
+}
+
+.story-editor-body {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-family: var(--shell-font-mono);
+  font-size: var(--shell-text-md);
+  line-height: 1.6;
+  padding: var(--shell-space-12) var(--shell-space-16);
+  resize: none;
+}
+
+.story-editor-body:focus-visible {
+  outline: none;
+}
+
+.story-editor-meta {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--shell-space-6) var(--shell-space-16);
+  font-size: var(--shell-text-xs);
+  color: var(--shell-fg-muted-color);
+  border-top: 1px solid var(--shell-border-color);
+}

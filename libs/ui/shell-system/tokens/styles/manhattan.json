@@ -1,0 +1,4 @@
+{
+  "radius-input": { "value": "0", "type": "dimension", "comment": "Sharp corners — manhattan style override" },
+  "radius-chip":  { "value": "0", "type": "dimension", "comment": "Sharp chip corners" }
+}

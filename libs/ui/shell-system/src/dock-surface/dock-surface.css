@@ -13,7 +13,7 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  background: var(--shell-bg-1);
+  background: var(--shell-bg-1-color);
 }
 
 /* Dockview's root mounts inside our wrapper; make it fill the container. */
