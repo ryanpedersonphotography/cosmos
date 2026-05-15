@@ -3,6 +3,7 @@ import {
   DockviewReact,
   type DockviewApi,
   type DockviewReadyEvent,
+  type DockviewTheme,
   type IDockviewPanelProps,
 } from 'dockview-react';
 import { cx } from '../internal/cx';
@@ -79,6 +80,25 @@ export interface DockSurfaceProps extends Omit<React.HTMLAttributes<HTMLDivEleme
   onLayoutChange?: (layout: SerializedDockLayout) => void;
   /** Imperative escape hatch — receives the live `DockviewApi`. */
   onReady?: (api: DockviewApi) => void;
+  /**
+   * Optional `DockviewTheme` object passed straight through to the underlying
+   * `<DockviewReact>` (e.g. `themeAbyssSpaced` or a custom theme). NOTE: the
+   * shell's `--dv-*` → `--shell-*` token bridge will overpaint this theme's
+   * colors unless you also pass `dockviewTokenBridge={false}`. Non-color/
+   * behavioral fields on `DockviewTheme` (`gap`, `tabAnimation`,
+   * `dndOverlayMounting`, `tabGroupIndicator`, etc.) take effect with the
+   * bridge either on or off.
+   */
+  dockviewTheme?: DockviewTheme;
+  /**
+   * When `true` (default), the wrapper applies the `shell-dockview-theme`
+   * class so DockView inherits the shell's palette/spacing/sizing/motion
+   * tokens. Set `false` when you want a `dockviewTheme` object's CSS
+   * variables/colors to actually paint — the bridge's
+   * `[class*='dockview-theme-']` descendant selector in
+   * `src/tokens/dockview-theme.css` would otherwise overpaint them.
+   */
+  dockviewTokenBridge?: boolean;
 }
 
 export interface AddDockPanelOptions {
@@ -155,6 +175,8 @@ export function DockSurface({
   layout,
   onLayoutChange,
   onReady,
+  dockviewTheme,
+  dockviewTokenBridge = true,
   className,
   ...rest
 }: DockSurfaceProps) {
@@ -236,8 +258,11 @@ export function DockSurface({
   }, [api]);
 
   return (
-    <div className={cx('shell-dock-surface', 'shell-dockview-theme', className)} {...rest}>
-      <DockviewReact components={components} onReady={handleReady} />
+    <div
+      className={cx('shell-dock-surface', dockviewTokenBridge && 'shell-dockview-theme', className)}
+      {...rest}
+    >
+      <DockviewReact components={components} onReady={handleReady} theme={dockviewTheme} />
     </div>
   );
 }
@@ -268,4 +293,9 @@ function createToolAdapter(Tool: DockTool<unknown>): React.FunctionComponent<IDo
 }
 
 /* Re-exports for consumers using the imperative API. */
-export type { DockviewApi, DockviewReadyEvent, IDockviewPanelProps } from 'dockview-react';
+export type {
+  DockviewApi,
+  DockviewReadyEvent,
+  DockviewTheme,
+  IDockviewPanelProps,
+} from 'dockview-react';

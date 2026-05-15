@@ -1,6 +1,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, render, waitFor } from '@testing-library/react';
-import { DockSurface, addDockPanel, type DockTool, type DockviewApi } from '@/dock-surface';
+import {
+  DockSurface,
+  addDockPanel,
+  type DockTool,
+  type DockviewApi,
+  type DockviewTheme,
+} from '@/dock-surface';
 
 const FileTree: DockTool<{ rootPath: string }> = ({ params }) => (
   <div data-testid="file-tree">tree:{params?.rootPath}</div>
@@ -26,6 +32,44 @@ describe('DockSurface', () => {
     expect(wrapper).toHaveClass('shell-dock-surface');
     expect(wrapper).toHaveClass('shell-dockview-theme');
     expect(wrapper).toHaveClass('my-extra-class');
+  });
+
+  it('omits shell-dockview-theme when dockviewTokenBridge={false}', () => {
+    const { container } = render(<DockSurface tools={tools} dockviewTokenBridge={false} />);
+    const wrapper = container.querySelector('.shell-dock-surface');
+    expect(wrapper).not.toBeNull();
+    expect(wrapper).not.toHaveClass('shell-dockview-theme');
+  });
+
+  it('keeps shell-dockview-theme when dockviewTokenBridge is unset (default true)', () => {
+    const { container } = render(<DockSurface tools={tools} />);
+    expect(container.querySelector('.shell-dock-surface')).toHaveClass('shell-dockview-theme');
+  });
+
+  it('forwards dockviewTheme to DockView so the theme className lands in the DOM', async () => {
+    const onReady = vi.fn();
+    // Hand-built theme — does not depend on a built-in theme name surviving a
+    // future dockview-react bump. Imports DockviewTheme from our re-export so
+    // this test also exercises that line.
+    const customTheme = {
+      name: 'shell-test',
+      className: 'dockview-theme-shell-test',
+    } satisfies DockviewTheme;
+    const { container } = render(
+      <DockSurface
+        tools={tools}
+        dockviewTheme={customTheme}
+        dockviewTokenBridge={false}
+        onReady={onReady}
+      />,
+    );
+    await waitFor(() => {
+      expect(onReady).toHaveBeenCalledTimes(1);
+    });
+    // Pass-through proof: if the wrapper forgot to pipe `dockviewTheme` into
+    // `<DockviewReact theme={…}>`, this className would never appear.
+    expect(container.querySelector('.dockview-theme-shell-test')).not.toBeNull();
+    expect(container.querySelector('.shell-dock-surface')).not.toHaveClass('shell-dockview-theme');
   });
 
   it('invokes onReady with the DockviewApi once mounted', async () => {

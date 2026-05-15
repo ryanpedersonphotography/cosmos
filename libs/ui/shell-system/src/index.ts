@@ -82,6 +82,7 @@ export type {
   DockPanelDirection,
   DockviewApi,
   DockviewReadyEvent,
+  DockviewTheme,
   IDockviewPanelProps,
 } from './dock-surface';
 

@@ -205,7 +205,7 @@ Allowed: `'header' | 'aside' | 'main' | 'footer' | 'section' | 'div'`. The `data
 | `Toolbar` | Item + Spacer + Divider + Label — no state | — |
 | `Splitter` | Single resizable divider | `position` / `onPositionChange` |
 | `SplitSurface` | N-pane resizable group | `layout` / `onLayoutChange` (settle-time); `id` on each `SplitSurface.Pane` |
-| `DockSurface` | Tabbed/dockable area | `layout` (full dockview JSON) / `onLayoutChange` |
+| `DockSurface` | Tabbed/dockable area | `layout` (full dockview JSON) / `onLayoutChange`; `dockviewTheme` + `dockviewTokenBridge` (theme-object escape hatch — set bridge `false` to actually paint colors) |
 
 `DockSurface` dedup is **structural** (`JSON.stringify`-based) — the standard consumer pattern `onLayoutChange={(l) => setLayout(l)}` is safe; passing fresh equivalent objects does not loop.
 
