@@ -1,0 +1,59 @@
+# Testing
+
+A short map of what each test layer proves and where to add new tests. For repo-level operating rules, see `../AGENTS.md`. For architecture, see `../ARCHITECTURE.md`.
+
+## Layers
+
+### Unit / integration — `tests/*.test.{ts,tsx}`
+
+Vitest + jsdom + `@testing-library/react`. Per-primitive behavior tests (e.g. `tests/panel.test.tsx`, `tests/dock-surface.test.tsx`). What they prove: rendered DOM, prop pass-through, controlled-vs-uncontrolled paths, hook return shapes, dev-mode warnings.
+
+When adding a prop that forwards to a wrapped third-party component, the test must observe a DOM/public-contract effect that requires the prop to have been forwarded — not just that the wrapper didn't crash. (See the `dockviewTheme` test in `tests/dock-surface.test.tsx` for the canonical pattern.)
+
+### CSS exports — `tests/css-exports.test.ts`
+
+Asserts `dist/*.css` files exist after `pnpm build` and contain expected selectors. Also asserts every public CSS file is declared in `package.json` `exports` (so consumer `import 'shell-system/foo.css'` doesn't throw `ERR_PACKAGE_PATH_NOT_EXPORTED`). Covers `preset.css`, `foundation.css`, `components.css`, all themes, all styles, and `dockview-theme.css`.
+
+### Cascade invariant — `tests/cascade-invariant.test.ts`
+
+Build-time check: every theme×mode CSS file re-emits its `*-color` aliases (`--shell-bg-2-color: hsl(var(--shell-bg-2))`) inside its own selector. Per W3C CSS Custom Properties Level 1, `var()` inside a custom-property substitutes at computed-value time — without redeclaring at every theme scope, descendants would inherit the alias resolved against the wrong theme's channels. (See ADR-0001.)
+
+### Architecture invariants — `tests/architecture-invariants.test.ts`
+
+Executable architectural law. Currently enforces:
+- ARCHITECTURE.md ↔ `src/index.ts` symmetry (every documented public export actually exists)
+- Style/theme content purity (style files declare style-axis tokens only; theme files declare color/palette only)
+- Stale-CSS guard (legacy filenames from past renames must not exist on disk)
+
+Plus (after the AI-control-layer plan lands):
+- `examples/*` doesn't import `src/internal/*`
+- `src/*` doesn't import `examples/*`
+- `dockview-react` access is contained to `src/dock-surface/*` + `src/types/*` + `tests/**`
+- Examples don't deep-import `'shell-system/src/...'` or `'shell-system/dist/...'`
+- Auto-generated docs (`docs/feature-map.md`, `docs/public-api.md`) are byte-identical to a fresh `pnpm docs` run
+
+When you add a new architectural rule, extend this file. **Tests > docs for invariants because they fail loud.**
+
+### E2E — `examples/ide-demo/e2e/*`
+
+Playwright. Visual smoke (Shell renders, all six regions, Toolbar focusable), theme/mode/style composition (every axis combination renders with the expected co-present classes), AddToolMenu and tool-catalog flows (panels add/remove, configurations apply), Splitter ARIA roles. Runs against a freshly built `ide-demo` (its `pree2e` hook ensures `dist/` is up to date).
+
+`ide-demo` is the canonical feature canary — do not gut it for a starter. Build a fresh `examples/starter-workspace` instead.
+
+## How to run
+
+| Command | Scope |
+|---|---|
+| `pnpm test` | All vitest suites (everything except e2e) |
+| `pnpm test:watch` | Vitest in watch mode |
+| `pnpm test -- tests/foo.test.ts` | Single suite |
+| `pnpm --filter ide-demo e2e` | Playwright e2e only |
+| `pnpm --filter ide-demo e2e:ui` | Playwright UI mode (headed, debuggable) |
+| `pnpm ready` | The full canonical gate — required before commit |
+
+## How to add tests for…
+
+- **A new primitive:** unit test in `tests/<primitive>.test.tsx`, plus an entry in the `expectedExports` list inside `tests/architecture-invariants.test.ts` so the doc-symmetry check picks it up. Plus an e2e in `examples/ide-demo/e2e/smoke.spec.ts` if it has visible structure worth proving.
+- **A new architectural rule:** extend `tests/architecture-invariants.test.ts`. Add a focused `it()` block; reuse the `listFiles` helper for directory walks; prefer regex-on-file-content over AST work for invariants that don't need deep parsing.
+- **A new CSS-output contract:** extend `tests/css-exports.test.ts`. Add a `PATH_CONSTANT` at the top, include it in `beforeAll` artifacts, write a focused `it()`.
+- **A new visual contract:** add to `examples/ide-demo/e2e/`.
