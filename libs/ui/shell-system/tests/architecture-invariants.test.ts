@@ -237,13 +237,33 @@ function listSourceFiles(dir: string, predicate: (p: string) => boolean): string
   return out;
 }
 
-function importPaths(file: string): string[] {
-  const content = readFileSync(file, 'utf8');
+/**
+ * Extract every import path from a TS/JS source string. Three patterns:
+ *
+ *   1. `\bfrom\s+['"]…['"]`  — covers EVERY `from`-bearing form: default,
+ *      named, namespace, type, mixed, default+named, and re-exports
+ *      (`export { … } from`, `export type { … } from`, `export * from`).
+ *      The earlier regex tried to scope the lookahead with `[^;{]*?` and
+ *      accidentally excluded named-import forms (the `{` character).
+ *   2. `\bimport\s+['"]…['"]` — side-effect imports (`import 'foo';`).
+ *      Matches only when an identifier doesn't appear between `import`
+ *      and the quote; named/default forms have `{` or an identifier in
+ *      that gap and are caught by pattern 1 instead.
+ *   3. `\bimport\s*\(\s*['"]…['"]\s*\)` — dynamic `import('…')`.
+ *
+ * The `m[1]` non-null assertions are safe — each capture group is required.
+ * TS narrows pessimistically because RegExpMatchArray indexes are typed as
+ * `string | undefined`.
+ *
+ * Exported as a separate function (vs reading the file directly) so the
+ * regression test below can pass synthetic content without disk I/O.
+ */
+function parseImportPaths(content: string): string[] {
   const paths: string[] = [];
-  // The capture group is required by the regex, so m[1] is always defined —
-  // TS narrows pessimistically because RegExpMatchArray indexes are typed as
-  // `string | undefined`. The `!` is safe here.
-  for (const m of content.matchAll(/(?:import|export)\b[^;{]*?\bfrom\s+['"]([^'"]+)['"]/g)) {
+  for (const m of content.matchAll(/\bfrom\s+['"]([^'"]+)['"]/g)) {
+    paths.push(m[1]!);
+  }
+  for (const m of content.matchAll(/\bimport\s+['"]([^'"]+)['"]/g)) {
     paths.push(m[1]!);
   }
   for (const m of content.matchAll(/\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g)) {
@@ -252,7 +272,56 @@ function importPaths(file: string): string[] {
   return paths;
 }
 
+function importPaths(file: string): string[] {
+  return parseImportPaths(readFileSync(file, 'utf8'));
+}
+
 const isTsLike = (p: string) => /\.(ts|tsx|mts|cts)$/.test(p);
+
+/**
+ * Regression test for parseImportPaths — a previous version of this regex
+ * silently missed named-import forms (the most common variant), causing
+ * the boundary invariants below to pass vacuously. Locking in coverage
+ * across every ESM import shape we care about.
+ */
+describe('parseImportPaths catches every ESM import form', () => {
+  const synthetic = [
+    "import 'side-effect';",
+    "import defaultExport from 'default';",
+    "import { named } from 'named';",
+    "import { a, b } from 'multi-named';",
+    "import type { T } from 'type-only';",
+    "import { type T2, value } from 'mixed-type';",
+    "import * as ns from 'namespace';",
+    "import defaultPlus, { x, y } from 'default-plus-named';",
+    "export { foo } from 're-export';",
+    "export type { T3 } from 'type-re-export';",
+    "export * from 'wildcard-re-export';",
+    "const dyn = await import('dynamic');",
+  ].join('\n');
+
+  const paths = parseImportPaths(synthetic);
+  const expected = [
+    'side-effect',
+    'default',
+    'named',
+    'multi-named',
+    'type-only',
+    'mixed-type',
+    'namespace',
+    'default-plus-named',
+    're-export',
+    'type-re-export',
+    'wildcard-re-export',
+    'dynamic',
+  ];
+
+  for (const p of expected) {
+    it(`catches the import form that yields '${p}'`, () => {
+      expect(paths, `${p} was missed by parseImportPaths`).toContain(p);
+    });
+  }
+});
 
 describe('directory boundary invariants', () => {
   it('examples/* does NOT import from src/internal/* (tests may, examples may not)', () => {

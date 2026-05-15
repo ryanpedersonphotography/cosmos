@@ -20,17 +20,17 @@ Build-time check: every theme×mode CSS file re-emits its `*-color` aliases (`--
 
 ### Architecture invariants — `tests/architecture-invariants.test.ts`
 
-Executable architectural law. Currently enforces:
-- ARCHITECTURE.md ↔ `src/index.ts` symmetry (every documented public export actually exists)
-- Style/theme content purity (style files declare style-axis tokens only; theme files declare color/palette only)
-- Stale-CSS guard (legacy filenames from past renames must not exist on disk)
+Executable architectural law. Enforces:
 
-Plus (after the AI-control-layer plan lands):
-- `examples/*` doesn't import `src/internal/*`
-- `src/*` doesn't import `examples/*`
-- `dockview-react` access is contained to `src/dock-surface/*` + `src/types/*` + `tests/**`
-- Examples don't deep-import `'shell-system/src/...'` or `'shell-system/dist/...'`
-- Auto-generated docs (`docs/feature-map.md`, `docs/public-api.md`) are byte-identical to a fresh `pnpm docs` run
+- **Curated public-export check** — a hand-maintained list of core symbols (Shell, Panel, useShell, createToolRegistry, etc.) must appear in both `src/index.ts` and `ARCHITECTURE.md` §2. Lightweight guard against accidental removal of load-bearing exports; NOT a complete `src/index.ts` ↔ ARCHITECTURE.md cross-check (`docs/public-api.md` is the auto-generated complete map).
+- **Style/theme content purity** — style files declare style-axis tokens only; theme files declare color/palette only.
+- **Stale-CSS guard** — legacy filenames from past renames must not exist on disk.
+- **Privacy boundary** — `examples/*` doesn't import `src/internal/*`.
+- **Examples isolation** — `src/*` doesn't import `examples/*`.
+- **DockView containment** — `dockview-react` access is restricted to `src/dock-surface/*` + `src/types/*` + `tests/**`.
+- **Deep-import discipline** — examples don't deep-import `'shell-system/src/...'` or `'shell-system/dist/...'`.
+- **Generated-doc freshness** — `docs/feature-map.md` and `docs/public-api.md` are byte-identical to a fresh `pnpm docs` run.
+- **Import-parser regression** — synthetic-input checks that `parseImportPaths` catches every ESM import shape (named, default, namespace, type, mixed, side-effect, dynamic, re-export). Locks in coverage after a previous version of the regex silently missed named imports.
 
 When you add a new architectural rule, extend this file. **Tests > docs for invariants because they fail loud.**
 

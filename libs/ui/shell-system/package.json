@@ -43,7 +43,7 @@
     "**/*.css"
   ],
   "scripts": {
-    "ready": "pnpm tokens && pnpm typecheck && pnpm check && pnpm lint && pnpm test && pnpm build && pnpm -r --filter \"./examples/*\" typecheck && pnpm --filter ide-demo e2e",
+    "ready": "pnpm tokens && pnpm typecheck && pnpm check && pnpm lint && pnpm build && pnpm test && pnpm -r --filter \"./examples/*\" typecheck && pnpm --filter ide-demo e2e",
     "tokens": "node scripts/build-tokens.mjs",
     "docs": "node scripts/build-docs.mjs",
     "prebuild": "pnpm tokens",
