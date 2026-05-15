@@ -120,8 +120,8 @@ function flattenPanes(children: React.ReactNode, out: React.ReactElement[]): voi
       const name =
         typeof child.type === 'string'
           ? child.type
-          : ((child.type as { displayName?: string; name?: string })?.displayName ??
-            (child.type as { name?: string })?.name ??
+          : ((child.type as { displayName?: string; name?: string }).displayName ??
+            (child.type as { name?: string }).name ??
             'unknown');
       throw new Error(
         `<SplitSurface> only accepts <SplitSurface.Pane> children (or Fragments thereof). Got: <${name}>`,

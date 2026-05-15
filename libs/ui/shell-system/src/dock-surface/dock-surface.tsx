@@ -48,6 +48,7 @@ export interface DockSurfaceProps extends Omit<React.HTMLAttributes<HTMLDivEleme
    * `params` prop matching `DockTool<TParams>`. Tools are wrapped in an
    * internal adapter so they stay Dockview-agnostic.
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- registry holds tools with heterogeneous params shapes; type-erasure is the design (see JSDoc on DockTool above)
   tools: Record<string, DockTool<any>>;
   /**
    * Declarative initial layout — added once when the Dockview API is ready.
@@ -106,6 +107,7 @@ export interface AddDockPanelOptions {
    * Optional registry used to reject unknown `toolId`s before hitting
    * dockview. Pass the same record used by `<DockSurface tools={...}>`.
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- registry holds tools with heterogeneous params shapes; type-erasure is the design (see JSDoc on DockTool above)
   tools?: Record<string, DockTool<any>>;
   /** Internal/shared warn de-dupe set for batch adds. */
   warnedToolIds?: Set<string>;

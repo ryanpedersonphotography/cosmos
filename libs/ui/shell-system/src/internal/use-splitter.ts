@@ -186,7 +186,7 @@ export function useSplitter(options: UseSplitterOptions): UseSplitterResult {
             event.key === 'ArrowUp' ||
             event.key === 'Up') !== reverse;
         const delta = decrement ? -stepSize : stepSize;
-        const candidate = (reportedPosition ?? 0) + delta;
+        const candidate = reportedPosition + delta;
         const clampMin = min ?? 0;
         const clampMax = max !== undefined && Number.isFinite(max) ? max : Infinity;
         const clamped = Math.min(Math.max(candidate, clampMin), clampMax);

@@ -4,6 +4,13 @@
   "description": "Composable React primitives for building IDE-style application shells.",
   "license": "UNLICENSED",
   "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ryanpedersonphotography/shell-system.git"
+  },
   "type": "module",
   "files": [
     "dist",
@@ -35,6 +42,7 @@
     "**/*.css"
   ],
   "scripts": {
+    "ready": "pnpm tokens && pnpm typecheck && pnpm check && pnpm lint && pnpm test && pnpm build && pnpm -r --filter \"./examples/*\" typecheck && pnpm --filter ide-demo e2e",
     "tokens": "node scripts/build-tokens.mjs",
     "prebuild": "pnpm tokens",
     "predev": "pnpm tokens",

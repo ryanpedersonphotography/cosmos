@@ -49,6 +49,7 @@ export interface ToolDescriptor<TParams = unknown> {
 
 /** Top-level catalog shape — consumer-authored. */
 export interface ToolCatalog {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- catalog holds descriptors with heterogeneous params shapes; type-erasure is the design (see ToolDescriptor JSDoc)
   tools: ToolDescriptor<any>[];
 }
 
@@ -78,6 +79,7 @@ export interface SavedConfigurationsStorage {
  */
 export interface ToolRegistry {
   /** Flat record for `<DockSurface tools={…}>`. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- registry holds tools with heterogeneous params shapes; matches the DockSurface contract
   tools: Record<string, DockTool<any>>;
   /** Get the full ToolDescriptor by id, or undefined if unknown. */
   getDescriptor: (toolId: string) => ToolDescriptor | undefined;
