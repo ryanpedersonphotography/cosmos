@@ -390,6 +390,28 @@ describe('directory boundary invariants', () => {
       [],
     );
   });
+
+  it('examples may import dockview-react structural CSS only, never React APIs', () => {
+    // Examples talk to DockView through shell-system's <DockSurface> adapter.
+    // The only legitimate dockview-react import in consumer code is the
+    // third-party structural CSS (required for DockSurface to render).
+    // Anything else — `from 'dockview-react'`, `from 'dockview-react/foo'` —
+    // is a containment leak.
+    const STRUCTURAL_CSS = 'dockview-react/dist/styles/dockview.css';
+    const violations: string[] = [];
+    for (const file of listSourceFiles(resolve(REPO, 'examples'), isTsLike)) {
+      for (const path of importPaths(file)) {
+        const isDockview = path === 'dockview-react' || path.startsWith('dockview-react/');
+        if (isDockview && path !== STRUCTURAL_CSS) {
+          violations.push(`${file}: '${path}'`);
+        }
+      }
+    }
+    expect(
+      violations,
+      'examples may import dockview-react structural CSS only; use shell-system primitives for React APIs',
+    ).toEqual([]);
+  });
 });
 
 /**

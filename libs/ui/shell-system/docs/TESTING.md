@@ -27,7 +27,8 @@ Executable architectural law. Enforces:
 - **Stale-CSS guard** — legacy filenames from past renames must not exist on disk.
 - **Privacy boundary** — `examples/*` doesn't import `src/internal/*`.
 - **Examples isolation** — `src/*` doesn't import `examples/*`.
-- **DockView containment** — `dockview-react` access is restricted to `src/dock-surface/*` + `src/types/*` + `tests/**`.
+- **DockView containment (src/+tests)** — `dockview-react` access in `src/` and `tests/` is restricted to `src/dock-surface/*` + `src/types/*` + `tests/**`.
+- **DockView containment (examples)** — examples may import `'dockview-react/dist/styles/dockview.css'` (third-party structural CSS) but NEVER `'dockview-react'` React APIs directly; consumer code reaches DockView through `<DockSurface>`.
 - **Deep-import discipline** — examples don't deep-import `'shell-system/src/...'` or `'shell-system/dist/...'`.
 - **Generated-doc freshness** — `docs/feature-map.md` and `docs/public-api.md` are byte-identical to a fresh `pnpm docs` run.
 - **Import-parser regression** — synthetic-input checks that `parseImportPaths` catches every ESM import shape (named, default, namespace, type, mixed, side-effect, dynamic, re-export). Locks in coverage after a previous version of the regex silently missed named imports.
