@@ -34,11 +34,16 @@ Executable architectural law. Enforces:
 
 When you add a new architectural rule, extend this file. **Tests > docs for invariants because they fail loud.**
 
-### E2E — `examples/ide-demo/e2e/*`
+### E2E — `examples/ide-demo/e2e/*` + `examples/starter-workspace/e2e/*`
 
-Playwright. Visual smoke (Shell renders, all six regions, Toolbar focusable), theme/mode/style composition (every axis combination renders with the expected co-present classes), AddToolMenu and tool-catalog flows (panels add/remove, configurations apply), Splitter ARIA roles. Runs against a freshly built `ide-demo` (its `pree2e` hook ensures `dist/` is up to date).
+Playwright. Two suites run as part of `pnpm ready`:
 
-`ide-demo` is the canonical feature canary — do not gut it for a starter. Build a fresh `examples/starter-workspace` instead.
+- **`ide-demo`** (27 tests) — visual smoke (Shell renders, all six regions, Toolbar focusable), theme/mode/style composition (every axis combination renders with the expected co-present classes), AddToolMenu and tool-catalog flows (panels add/remove, configurations apply), Splitter ARIA roles. Canonical feature canary — comprehensive coverage of every primitive seam.
+- **`starter-workspace`** (5 tests) — proves the minimal copy point boots, paints the canonical appearance classes (`.shell-theme-default.shell-mode-dark.shell-style-voyager`), renders the Welcome tool inside DockSurface, adds a runtime Notes panel via `addDockPanel`, and toggles `.shell-mode-dark` → `.shell-mode-light`. Smaller surface; protects the starter contract from regressions.
+
+Both run against freshly built example apps (each has a `pree2e` hook that ensures `shell-system/dist/` is up to date).
+
+`ide-demo` is the canonical feature canary; `starter-workspace` is the copyable scaffold. Don't gut ide-demo for the starter, and don't bloat the starter to match ide-demo.
 
 ## How to run
 

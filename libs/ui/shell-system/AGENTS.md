@@ -21,7 +21,7 @@ shell-system avoids:
 
 ## Canonical workflows
 
-- **Before any commit:** `pnpm ready`. Single source of truth — tokens, typecheck, biome, lint (zero warnings), tests, build, recursive example typecheck, ide-demo e2e. If `pnpm ready` is green, the change is starter-safe.
+- **Before any commit:** `pnpm ready`. Single source of truth — tokens, typecheck, biome, lint (zero warnings), tests, build, recursive example typecheck, ide-demo e2e, starter-workspace e2e. If `pnpm ready` is green, the change is starter-safe.
 - **After editing `tokens/*.json`:** `pnpm tokens` regenerates `src/tokens/{foundation,themes,styles}/*.css`. Outputs are wiped on every regen — never hand-edit them.
 - **After adding/removing public exports in `src/index.ts`:** `pnpm docs` regenerates `docs/feature-map.md` and `docs/public-api.md`. The freshness invariant in `tests/architecture-invariants.test.ts` fails loudly if you forget.
 - **Canonical CSS imports for new consumer apps:** `import 'shell-system/preset.css'` + `import 'dockview-react/dist/styles/dockview.css'`. Granular imports (foundation + theme + style + components + bridge) stay available for advanced layering.
