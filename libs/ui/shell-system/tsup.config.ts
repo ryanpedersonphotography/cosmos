@@ -73,5 +73,33 @@ export default defineConfig({
     });
     mkdirSync('dist', { recursive: true });
     writeFileSync('dist/components.css', `${parts.join('\n\n')}\n`);
+
+    // Bundled starter preset — one import covering the canonical default surface.
+    // Granular imports remain available for advanced layering. DockView's
+    // structural CSS is NOT included; consumers import it directly from
+    // `dockview-react/dist/styles/dockview.css` since we don't own that file.
+    const PRESET_PARTS = [
+      'dist/foundation.css',
+      'dist/components.css',
+      'dist/themes/default-dark.css',
+      'dist/themes/default-light.css',
+      'dist/styles/voyager.css',
+      'dist/dockview-theme.css',
+    ];
+    assertFilesExist(PRESET_PARTS, 'preset CSS parts');
+    const presetBody = PRESET_PARTS.map((p) => {
+      const body = readFileSync(p, 'utf8').trimEnd();
+      const rel = p.replace(/^dist\//, '');
+      return `/* ── ${rel} ──────────────────────────────────────────── */\n${body}`;
+    }).join('\n\n');
+    writeFileSync(
+      'dist/preset.css',
+      '/* shell-system/preset.css — starter-friendly bundle.\n' +
+        ' * Granular imports remain available for advanced layering.\n' +
+        ' * Pair with: import "dockview-react/dist/styles/dockview.css";\n' +
+        ' */\n\n' +
+        presetBody +
+        '\n',
+    );
   },
 });

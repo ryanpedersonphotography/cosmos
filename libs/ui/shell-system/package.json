@@ -25,6 +25,7 @@
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
     },
+    "./preset.css": "./dist/preset.css",
     "./foundation.css": "./dist/foundation.css",
     "./components.css": "./dist/components.css",
     "./dockview-theme.css": "./dist/dockview-theme.css",

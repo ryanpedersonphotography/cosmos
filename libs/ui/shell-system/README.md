@@ -30,7 +30,18 @@ pnpm --filter shell-system build
 
 (The `examples/*` workspaces under this repo do exactly this — see `examples/ide-demo/package.json` for a working reference.)
 
-CSS entry points — import what you use. The minimum required set is `foundation.css` + one theme×mode file + one style file + `components.css`. Every axis is explicit; there are no implicit baselines.
+CSS entry points — choose the **starter-friendly default** (one import) or the **granular** path (full control over the axis matrix).
+
+**Starter-friendly default — one import:**
+
+```ts
+import 'shell-system/preset.css';
+import 'dockview-react/dist/styles/dockview.css';
+```
+
+Bundles `foundation` + `components` + default theme (dark + light) + Voyager style + DockView bridge. Pair with the third-party DockView structural CSS — that one stays a separate import because we don't own it.
+
+**Granular imports — advanced layering.** The minimum required set is `foundation.css` + one theme×mode file + one style file + `components.css`. Every axis is explicit; there are no implicit baselines.
 
 ```ts
 import 'shell-system/foundation.css';     // Raw scales: space, fonts, motion, z, radius-pill (:root)

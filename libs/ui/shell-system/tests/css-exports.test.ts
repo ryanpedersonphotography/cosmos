@@ -21,6 +21,7 @@ const DIST = resolve(ROOT, 'dist');
 const COMPONENTS_CSS = resolve(DIST, 'components.css');
 const FOUNDATION_CSS = resolve(DIST, 'foundation.css');
 const DOCKVIEW_CSS = resolve(DIST, 'dockview-theme.css');
+const PRESET_CSS = resolve(DIST, 'preset.css');
 const DEFAULT_DARK_CSS = resolve(DIST, 'themes/default-dark.css');
 const DEFAULT_LIGHT_CSS = resolve(DIST, 'themes/default-light.css');
 const OCEAN_DARK_CSS = resolve(DIST, 'themes/ocean-dark.css');
@@ -44,6 +45,7 @@ describe('public CSS exports', () => {
       COMPONENTS_CSS,
       FOUNDATION_CSS,
       DOCKVIEW_CSS,
+      PRESET_CSS,
       DEFAULT_DARK_CSS,
       DEFAULT_LIGHT_CSS,
       OCEAN_DARK_CSS,
@@ -78,6 +80,16 @@ describe('public CSS exports', () => {
     const css = readNonEmpty(DOCKVIEW_CSS);
     expect(css).toContain('.shell-dockview-theme');
     expect(css).toMatch(/--dv-[a-z-]+\s*:/);
+  });
+
+  it('produces dist/preset.css bundling foundation + theme + style + components + dockview bridge', () => {
+    const css = readNonEmpty(PRESET_CSS);
+    expect(css).toMatch(/--shell-space-/); // foundation
+    expect(css).toContain('.shell-theme-default.shell-mode-dark'); // theme dark
+    expect(css).toContain('.shell-theme-default.shell-mode-light'); // theme light
+    expect(css).toContain('.shell-style-voyager'); // style voyager
+    expect(css).toContain('.shell-panel'); // components
+    expect(css).toContain('.shell-dockview-theme'); // dockview bridge
   });
 
   it('produces dist/themes/default-dark.css with the same-element compound selector', () => {
@@ -146,6 +158,7 @@ describe('public CSS exports', () => {
     expect(pkg.exports, 'package.json must declare an exports map').toBeTruthy();
     const exports = pkg.exports!;
 
+    expect(exports['./preset.css']).toBe('./dist/preset.css');
     expect(exports['./foundation.css']).toBe('./dist/foundation.css');
     expect(exports['./components.css']).toBe('./dist/components.css');
     expect(exports['./dockview-theme.css']).toBe('./dist/dockview-theme.css');
