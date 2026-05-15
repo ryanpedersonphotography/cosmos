@@ -46,6 +46,7 @@ These look fixable but aren't. Don't "improve" them without reading the linked A
 
 - **New primitive:** `src/<name>/{<name>.tsx, <name>.css, index.ts}`. Export from `src/index.ts`. Add to the API table in `README.md` and the components list in `ARCHITECTURE.md` §2. Add to the `expectedExports` list in `tests/architecture-invariants.test.ts`. Run `pnpm docs` to update `docs/feature-map.md` and `docs/public-api.md`.
 - **New tool:** lives in the consumer app, not in `src/`. Follow the `DockTool<TParams>` shape — receive `params`, render UI, no awareness of `<DockSurface>` or `dockview-react`.
+- **New project starting from shell-system:** copy `examples/starter-workspace/` as your scaffold. It demonstrates the canonical `preset.css` + `dockview-react/dist/styles/dockview.css` import pair, controlled layout persistence via `useLocalStorageLayout`, a flat tool registry typed with `satisfies DockSurfaceProps['tools']`, `<DockSurface>` with one initial panel, and an `addDockPanel`-based Toolbar action — nothing else. Replace the catalog and panel set; keep the wiring shape.
 - **New token:** add to `tokens/<axis>/<file>.json`, then `pnpm tokens`. Style files declare style-axis tokens only; theme files declare color/palette only. Crossing the line is caught by the style/theme content-purity invariant.
 - **New architectural rule:** extend `tests/architecture-invariants.test.ts` rather than (or in addition to) writing prose. Tests > docs for invariants because they fail loud.
 

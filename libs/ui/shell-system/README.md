@@ -220,6 +220,8 @@ Allowed: `'header' | 'aside' | 'main' | 'footer' | 'section' | 'div'`. The `data
 
 `DockSurface` dedup is **structural** (`JSON.stringify`-based) — the standard consumer pattern `onLayoutChange={(l) => setLayout(l)}` is safe; passing fresh equivalent objects does not loop.
 
+**Starting from scratch?** See `examples/starter-workspace/` — a minimal reference app showing the canonical CSS imports, appearance class composition, persistence wiring, tool registry, and panel-add flow. Copy it as your scaffold.
+
 JSDoc on every export is the authoritative API reference; `pnpm typecheck` should be your first stop when in doubt.
 
 ## Splitter vs SplitSurface
