@@ -34,6 +34,10 @@ export default tseslint.config(
       '**/test-results/**',
       'eslint.config.js',
       '*.config.{js,mjs,cjs,ts}',
+      // Type-shim declaration files outside the tsconfig include (scripts/).
+      // Pure type-only files; nothing to lint, and tseslint's projectService
+      // can't resolve a project for them since scripts/ isn't in tsconfig.
+      'scripts/**/*.d.{ts,mts,cts}',
     ],
   },
 

@@ -198,3 +198,152 @@ describe('stale-CSS guard', () => {
     });
   }
 });
+
+/**
+ * Directory boundary invariants — encode the seams that AGENTS.md describes
+ * as forbidden patterns. Tests > docs for invariants because they fail loud.
+ *
+ * Invariants protected:
+ *   1. Privacy: examples/* must not import from src/internal/* (tests may).
+ *   2. Examples isolation: src/* must not depend on examples/*.
+ *   3. DockView containment: only src/dock-surface/*, src/types/*, and tests/**
+ *      may import 'dockview-react'.
+ *   4. Deep-import discipline: examples must use the package entry
+ *      'shell-system', not 'shell-system/src/...' or 'shell-system/dist/...'.
+ */
+
+const SKIP_DIRS = new Set([
+  'node_modules',
+  'dist',
+  'test-results',
+  'playwright-report',
+  '.turbo',
+  '.vite',
+  'build',
+  '.next',
+]);
+
+function listSourceFiles(dir: string, predicate: (p: string) => boolean): string[] {
+  if (!existsSync(dir)) return [];
+  const out: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.isDirectory()) {
+      if (SKIP_DIRS.has(entry.name)) continue;
+      out.push(...listSourceFiles(join(dir, entry.name), predicate));
+    } else if (entry.isFile() && predicate(join(dir, entry.name))) {
+      out.push(join(dir, entry.name));
+    }
+  }
+  return out;
+}
+
+function importPaths(file: string): string[] {
+  const content = readFileSync(file, 'utf8');
+  const paths: string[] = [];
+  // The capture group is required by the regex, so m[1] is always defined —
+  // TS narrows pessimistically because RegExpMatchArray indexes are typed as
+  // `string | undefined`. The `!` is safe here.
+  for (const m of content.matchAll(/(?:import|export)\b[^;{]*?\bfrom\s+['"]([^'"]+)['"]/g)) {
+    paths.push(m[1]!);
+  }
+  for (const m of content.matchAll(/\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g)) {
+    paths.push(m[1]!);
+  }
+  return paths;
+}
+
+const isTsLike = (p: string) => /\.(ts|tsx|mts|cts)$/.test(p);
+
+describe('directory boundary invariants', () => {
+  it('examples/* does NOT import from src/internal/* (tests may, examples may not)', () => {
+    const violations: string[] = [];
+    for (const file of listSourceFiles(resolve(REPO, 'examples'), isTsLike)) {
+      for (const path of importPaths(file)) {
+        if (
+          /shell-system\/src\/internal\b/.test(path) ||
+          /\binternal\/(cx|slot|use-splitter)\b/.test(path)
+        ) {
+          violations.push(`${file}: '${path}'`);
+        }
+      }
+    }
+    expect(violations, 'examples must not reach into src/internal').toEqual([]);
+  });
+
+  it('src/* never imports from examples/*', () => {
+    const violations: string[] = [];
+    for (const file of listSourceFiles(resolve(REPO, 'src'), isTsLike)) {
+      for (const path of importPaths(file)) {
+        if (/\bexamples\b/.test(path)) {
+          violations.push(`${file}: '${path}'`);
+        }
+      }
+    }
+    expect(violations, 'src must not depend on examples').toEqual([]);
+  });
+
+  it('dockview-react is imported only from src/dock-surface/*, src/types/*, or tests/**', () => {
+    const allowedPrefixes = [
+      `${resolve(REPO, 'src/dock-surface')}/`,
+      `${resolve(REPO, 'src/types')}/`,
+      `${resolve(REPO, 'tests')}/`,
+    ];
+    const violations: string[] = [];
+    const candidates = [
+      ...listSourceFiles(resolve(REPO, 'src'), isTsLike),
+      ...listSourceFiles(resolve(REPO, 'tests'), isTsLike),
+    ];
+    for (const file of candidates) {
+      for (const path of importPaths(file)) {
+        if (path === 'dockview-react' || path.startsWith('dockview-react/')) {
+          if (!allowedPrefixes.some((prefix) => file.startsWith(prefix))) {
+            violations.push(`${file} imports '${path}' outside the allowlist`);
+          }
+        }
+      }
+    }
+    expect(
+      violations,
+      'dockview-react access is contained to dock-surface, types, and tests',
+    ).toEqual([]);
+  });
+
+  it("examples use the package entry 'shell-system', never deep-import src/ or dist/", () => {
+    const violations: string[] = [];
+    for (const file of listSourceFiles(resolve(REPO, 'examples'), isTsLike)) {
+      for (const path of importPaths(file)) {
+        if (/^shell-system\/(src|dist)\//.test(path)) {
+          violations.push(`${file}: '${path}'`);
+        }
+      }
+    }
+    expect(violations, "examples must use 'shell-system' package entry, not deep imports").toEqual(
+      [],
+    );
+  });
+});
+
+/**
+ * Generated-doc freshness — turns "docs go stale silently" into a CI failure.
+ *
+ * The generator is `scripts/build-docs.mjs`. Its `generate()` export is
+ * side-effect-free (no file writes); only the script's CLI guard writes.
+ * This test imports `generate()`, produces the markdown bodies in-memory,
+ * and asserts byte-equality with the committed files. If a public export
+ * changes without `pnpm docs` being re-run, this test fails loudly with
+ * an actionable message.
+ */
+describe('generated docs are up to date', () => {
+  it('docs/feature-map.md and docs/public-api.md match a fresh `pnpm docs` run', async () => {
+    const { generate } = await import('../scripts/build-docs.mjs');
+    const { featureMap, publicApi } = generate();
+    const committedFeature = readFileSync(resolve(REPO, 'docs/feature-map.md'), 'utf8');
+    const committedPublic = readFileSync(resolve(REPO, 'docs/public-api.md'), 'utf8');
+    expect(featureMap, 'docs/feature-map.md is stale — run `pnpm docs` to regenerate.').toBe(
+      committedFeature,
+    );
+    expect(publicApi, 'docs/public-api.md is stale — run `pnpm docs` to regenerate.').toBe(
+      committedPublic,
+    );
+  });
+});
