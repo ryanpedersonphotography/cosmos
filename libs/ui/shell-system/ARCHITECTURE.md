@@ -60,19 +60,22 @@ shell-system
 │   ├── ToolCatalog / ToolDescriptor / ToolConfiguration / ToolRegistry
 │   ├── ToolHostProps / AddToolMenuProps / ToolPick
 │   ├── SavedConfigurationsStorage / UseSavedToolConfigurationsOptions / UseSavedToolConfigurationsResult
-└── CSS entry points (peer imports in the consumer)
-    ├── shell-system/tokens.css                    (baseline :root — full token surface + default-dark colors)
-    ├── shell-system/themes/default-light.css      (.shell-light class override for the default theme)
-    ├── shell-system/themes/ocean-dark.css         (alternative theme — dark)
-    ├── shell-system/themes/ocean-light.css        (compound + ancestor-split selectors)
-    ├── shell-system/styles/voyager.css            (balanced default — no-op explicit baseline)
-    ├── shell-system/styles/nautilus.css           (sharp + dense — instrument-panel)
-    ├── shell-system/styles/meadow.css             (soft + airy — calm, counter to Nautilus)
-    ├── shell-system/styles/observatory.css        (sharp + airy — scientific, data-focused)
-    ├── shell-system/styles/lantern.css            (soft + dense — warm-workbench, counter to Observatory)
-    ├── shell-system/styles.css                    (primitive component styles)
-    └── shell-system/dockview-theme.css            (dockview-react theme bridge)
+└── CSS entry points (peer imports in the consumer; minimum = foundation + one theme×mode + one style + components)
+    ├── shell-system/foundation.css                (raw design scales at :root — required)
+    ├── shell-system/themes/default-dark.css       (.shell-theme-default.shell-mode-dark — color channels + *-color aliases)
+    ├── shell-system/themes/default-light.css      (.shell-theme-default.shell-mode-light)
+    ├── shell-system/themes/ocean-dark.css         (.shell-theme-ocean.shell-mode-dark)
+    ├── shell-system/themes/ocean-light.css        (.shell-theme-ocean.shell-mode-light)
+    ├── shell-system/styles/voyager.css            (.shell-style-voyager — balanced default; full baseline-style contract)
+    ├── shell-system/styles/nautilus.css           (.shell-style-nautilus — sharp + dense, instrument-panel)
+    ├── shell-system/styles/meadow.css             (.shell-style-meadow — soft + airy, counter to Nautilus)
+    ├── shell-system/styles/observatory.css        (.shell-style-observatory — sharp + airy, scientific)
+    ├── shell-system/styles/lantern.css            (.shell-style-lantern — soft + dense, counter to Observatory)
+    ├── shell-system/components.css                (primitive component CSS — required)
+    └── shell-system/dockview-theme.css            (dockview-react theme bridge — optional, only when using DockSurface)
 ```
+
+All three appearance classes (`shell-theme-*`, `shell-mode-*`, `shell-style-*`) live on the same element — default the `<Shell>` root, SSR exception the `<html>` element. They are NOT split across ancestor elements. See §3.4.
 
 ## 3. Integration seams
 
@@ -131,7 +134,9 @@ const registry = composeRegistries(
 - **Built-in** — declared in the catalog (`configuration.source === 'builtin'`).
 - **Saved** — created at runtime via `useSavedToolConfigurations(...).save()` (`source === 'saved'`).
 
-Both flow through the same `AddToolMenu.savedConfigurations` prop so picker UIs treat them uniformly.
+Both flow through the same `AddToolMenu.savedConfigurations` prop so picker UIs treat them uniformly. When a pick should become a DockSurface panel, use `makePanelSpecFromToolPick({ registry, pick, savedConfigurations, id })`; it resolves both built-in and saved configs before baking params into `DockPanelSpec`. `registry.makePanelSpec(...)` intentionally resolves built-in catalog configs only.
+
+For panels added after mount, use the live Dockview API with `addDockPanel(api, spec, { tools: registry.tools })`. Do not remount `<DockSurface>` just to append a panel; remounts reset tab/local tool state.
 
 ### 3.2 Modes — preconfigured workspace states
 
@@ -155,6 +160,8 @@ Lifecycle: previous mode's `onExit` fires before next mode's `onEnter`, exactly 
 
 Every stateful primitive exposes controlled props (`sizes`/`onSizesChange`, `collapsed`/`onCollapsedChange`, `layout`/`onLayoutChange`, `position`/`onPositionChange`). Consumers feed them from any state container. The shipped `useLocalStorageLayout` is a convenience; swap it for `useIndexedDBLayout`, `useServerSyncedLayout`, etc.
 
+Keep persisted layout/config params serializable. Runtime callbacks, setters, sockets, AbortControllers, and other live process handles should flow through host context/event buses, not `DockPanelSpec.params`. The DB Explorer demo uses this pattern for query results: the panel params contain the SQL string, while the result callback lives in a local `QueryResultBus`.
+
 For tool-saved configurations, swap the `SavedConfigurationsStorage` adapter:
 
 ```ts
@@ -162,42 +169,51 @@ useSavedToolConfigurations({
   storage: {
     read:  (toolId) => fetchFromAPI(toolId),
     write: (toolId, configs) => postToAPI(toolId, configs),
+    clear: () => deleteAllFromAPI(),
   },
 });
 ```
 
+`clear()` is required on the interface so the hook's `clear()` can wipe every saved configuration this adapter owns — including tools the consumer has never read or written in the current session. The bundled localStorage adapter enumerates and removes every key with its configured prefix; custom adapters must do the equivalent (server DELETE, IndexedDB clear, etc.). Hooks that only wipe in-memory state would silently leak orphan entries on disk.
+
 ### 3.4 Theming — three independent axes
 
-- **Mode** (`dark` / `light`) — via `.shell-light` class. Dark is the baseline (`:root`).
-- **Theme palette** (`default` / `ocean` / consumer-authored) — via `.shell-theme-<name>` class. Controls color.
-- **Visual style** (`voyager` (balanced default) / `nautilus` (sharp + dense) / `meadow` (soft + airy) / `observatory` (sharp + airy) / `lantern` (soft + dense) / consumer-authored) — via `.shell-style-<name>` class. Controls shape, density, padding, typography, divider thickness, opacity, motion duration — explicitly **NOT** color (themes own that). The five built-in styles form a 2×2 matrix plus a balanced center; Voyager IS the baseline so `.shell-style-voyager` is a no-op explicit class.
+Every axis is **explicit**. There is no implicit baseline. An unclassed Shell has foundation tokens only (raw scales — `space-*`, fonts, motion, z-indices, `radius-pill`, leading) and renders without color or component-style — by design. To render a Shell, set all three appearance classes on the same element:
 
-These compose freely: `<html class="shell-light shell-theme-ocean shell-style-observatory">`. All three are CSS-class-driven; no JS theme provider, no React context. The three classes can also be split across ancestor elements (`<html class="shell-theme-ocean"><body class="shell-light">`) — `tokens/themes/ocean-light.css` selector handles compound + both ancestor orderings.
+- **Theme** (`default` / `ocean` / consumer-authored) — via `.shell-theme-<name>` class. Controls color (channels + `*-color` aliases).
+- **Mode** (`dark` / `light`) — via `.shell-mode-<mode>` class. Always paired with a theme on the same element; the theme×mode combination is what carries the color channels (see file list in §2).
+- **Visual style** (`voyager` (balanced default; full baseline contract) / `nautilus` (sharp + dense) / `meadow` (soft + airy) / `observatory` (sharp + airy) / `lantern` (soft + dense) / consumer-authored) — via `.shell-style-<name>` class. Controls shape, density, padding, typography, divider thickness, opacity, motion-duration roles — explicitly **NOT** color (themes own that). The five built-in styles fill a 2×2 matrix plus a balanced center.
+
+Canonical: `<Shell className="shell-theme-default shell-mode-dark shell-style-voyager" />`. All three appearance axes live on the same element. The classes are NOT split across ancestor elements — a Shell with `<html class="shell-theme-ocean"><body class="shell-mode-light">` no longer works. Pick ONE element (default `<Shell>`; SSR exception `<html>`) and put all three classes there.
+
+These are pure CSS-class-driven; no JS theme provider, no React context. To switch appearance at runtime, toggle the className on the Shell root via React state (see `examples/ide-demo/src/appearance.ts`).
+
+**Voyager is the full baseline-style contract**, not a no-op identity transform. It declares every component-style token (`radius-*`, `size-*`, `pad-*`, `divider-size`, `text-*`, `weight-*`, `letter-spacing-*`, `opacity-*`). The other four styles SOURCE `tokens/styles/voyager.json` in their builds and override selectively, so each emitted style CSS is a SELF-CONTAINED component-style surface — applying any single `.shell-style-*` class fully populates the token surface. There is no scenario where applying Voyager produces "the same as no class" — without Voyager (or another style class) the component-style tokens are undefined and components render with CSS initial values (no rounding, no padding, no header sizing).
 
 **Tokens are HSL-channel encoded** — `--shell-accent: 20 71% 58%` — so derived alpha tokens (`--shell-accent-soft: hsl(var(--shell-accent) / 0.14)`) track overrides automatically. Components consume the wrapped `-color` aliases (`--shell-accent-color: hsl(var(--shell-accent))`) — these are the **primary** consumable form, NOT a backward-compat layer.
 
-**Cascade rule (critical for theme authors).** The `*-color` aliases are emitted at every theme scope's selector, not just `:root`. This is what makes cross-scope theme composition work — without it, an alias defined on `:root` would bake `:root`'s channel value and inheriting elements would see the wrong color. If you add a new theme: include `tokens/color-base.json` in its build's `source` array and set `outputReferences: true` in `scripts/build-tokens.mjs`. The dock-surface theme bridge (`src/tokens/dockview-theme.css`) also depends on this — it maps `--dv-*` onto `--shell-*-color`, so the bridge inherits cascade-correctness for free.
+**Cascade rule (critical for theme authors).** The `*-color` aliases are re-emitted inside every theme×mode scope's selector, not just declared once at `:root`. This is what makes theme switching at the Shell-root work for descendant components — per W3C CSS Custom Properties Level 1, `var()` inside a custom-property substitutes at COMPUTED-VALUE TIME at the declaring element, and inheritance copies the substituted value. Without redeclaring `--shell-bg-2-color: hsl(var(--shell-bg-2))` inside `.shell-theme-default.shell-mode-dark { … }`, descendants would inherit the alias resolved against whatever theme was at `:root`. If you add a new theme: include `tokens/color-aliases.json` in its build's `source` array in `scripts/build-tokens.mjs` and keep `outputReferences: true`. The dock-surface theme bridge (`src/tokens/dockview-theme.css`) also depends on this — it maps `--dv-*` onto `--shell-*-color`, so the bridge inherits cascade-correctness for free.
 
-**Selector cost at N axes.** Each (theme × mode) compound currently emits 3 selectors to support split-across-ancestors application (`compound`, `theme-then-mode`, `mode-then-theme` — see the selector list in `ocean-light.css`). A third independent color axis (e.g. `shell-high-contrast`) would push this to 7+ selectors per compound — a real combinatorial cost, and a build-script complexity tax. If you add a third axis, consider either (a) **single-element-only application** — require all axes on the same element so each compound emits just one selector at the cost of the "theme on `<html>`, mode on `<Shell>`" convenience; or (b) **non-overlapping token partitions** — design the axes so they touch disjoint token sets, eliminating the need for compound selectors entirely. The current 2-axis setup pays the combinatorial cost willingly because the split-across-ancestors capability is genuinely useful (global theme + per-shell mode).
+**Dockview-theme bridge specificity (critical when bumping `dockview-react`).** `dockview-react` v6.x bakes a `dockview-theme-abyss` class onto its internal `.dv-shell` element — there is no opt-out prop. That descendant element sets every `--dv-*` to hardcoded dark colors at a scope CLOSER to the tab strip than our outer `.shell-dockview-theme` wrapper, which would shadow the bridge by inheritance and paint the tabs near-black even in light mode. The bridge counters this by declaring the same `--dv-*` mappings under a higher-specificity compound selector: `.shell-dockview-theme, .shell-dockview-theme [class*='dockview-theme-']`. Class+class (0,2,0) wins over `.dockview-theme-abyss` (0,1,0); the substring selector covers every other built-in theme class (abyss, dark, light, vs, dracula, nord, monokai, …) so the bridge stays robust if Dockview swaps its internal default. When upgrading `dockview-react`, re-verify the bridge by toggling the demo into light mode and inspecting the tab strip's computed `background-color` — it should resolve to `hsl(var(--shell-bg-2))`, not Dockview's `#1c1c2a`.
 
-**Style intent matrix** (informs where future styles slot in):
+**Style intent matrix** — five styles fill the 2×2 + balanced center; a sixth style would need its own clear quadrant intent (see ROADMAP.md for breadth-vs-coverage tradeoffs):
 
 |              | Sharp         | Soft       |
 |---|---|---|
 | **Dense**    | `nautilus`    | `lantern`  |
 | **Airy**     | `observatory` | `meadow`   |
-| **Balanced** | `voyager` (center; no-op explicit baseline) |
+| **Balanced** | `voyager` (center; full baseline-style contract) |
 
-The style / theme content contract is mechanically enforced by `tests/architecture-invariants.test.ts`: style JSONs may not declare color tokens (bg/fg/accent/border/ring/tab-group/status/tone) or `radius-pill`; theme JSONs may not declare geometry/typography tokens (radius/size/pad/space/text/weight/letter-spacing/divider/opacity/duration).
+The style / theme content contract is mechanically enforced by `tests/architecture-invariants.test.ts`: style JSONs may not declare color tokens (bg/fg/accent/border/ring/tab-group/status/tone) or `radius-pill`; theme JSONs may not declare geometry/typography tokens (radius/size/pad/space/text/weight/letter-spacing/divider/opacity/duration). The foundation/style content split is what makes the layer contract honest — `tokens/foundation.json` contains only raw scales (`space-*`, fonts, motion, z-indices, `radius-pill`, leading), and component-level style tokens (`size-header`, `pad-toolbar-item`, `weight-header`, etc.) live in `tokens/styles/voyager.json` as the baseline contract.
 
-A new style overrides any of the style-axis tokens declared in `tokens/base.json`: `radius-*`, `size-*`, `pad-*`, `text-*`, `weight-header/label`, `letter-spacing-header/label`, `opacity-muted/disabled`, `divider-size`. See README's "Adding a new style" recipe for the full file checklist.
+A new style overrides any of the style-axis tokens declared in `tokens/styles/voyager.json`: `radius-*`, `size-*`, `pad-*`, `divider-size`, `text-*`, `weight-header/label`, `letter-spacing-header/label`, `opacity-muted/disabled`. See README's "Adding a new style" recipe for the full file checklist.
 
-**Where to apply appearance classes.** The library scope is per-Shell theming, not global app theming. Two patterns are supported:
+**Where to apply appearance classes.** Two patterns are supported, both with all three classes on the same element:
 
-- **Default — on the `<Shell>` root** (`className` / `data-theme` / `data-style` / `data-mode`). This is what `examples/ide-demo` does and what §9 documents as canonical. It scopes theme/style/mode to the Shell subtree so a single page can host multiple Shells with different appearances (preview pane, docs viewer, embedded fixtures). Toggle via React state and the demo's `getAppearanceClassName()` helper at `examples/ide-demo/src/appearance.ts`.
-- **Exception — on `<html>` (or `<body>`)** for global app theming where one theme covers the whole document. This is the SSR/Next.js pattern (see §5.4): set the class server-side from a cookie so the first paint is correct. Use this only when the entire app shares one theme. The `<html class="…">` selectors in the generated CSS (`:root.shell-light, .shell-light`) accept either form.
+- **Default — on the `<Shell>` root** (`className`). This is what `examples/ide-demo` does and what §9 documents as canonical. It scopes theme/style/mode to the Shell subtree so a single page can host multiple Shells with different appearances (preview pane, docs viewer, embedded fixtures). Toggle via React state and the demo's `getAppearanceClassName()` helper at `examples/ide-demo/src/appearance.ts`.
+- **Exception — on `<html>` (or `<body>`)** for global app theming where one theme covers the whole document. This is the SSR/Next.js pattern (see §5.4): set the class server-side from a cookie so the first paint is correct. Use this only when the entire app shares one appearance and the inner Shell does NOT also assert appearance classes (otherwise the inner Shell wins for its subtree, which is the point of the Shell-root default).
 
-If unsure: start with the Shell-root default. Move to `<html>` only when FOUC on first paint becomes a real problem.
+If unsure: start with the Shell-root default. Move to `<html>` only when FOUC on first paint becomes a real problem AND you can guarantee the inner Shell does not double-assert appearance classes.
 
 ### 3.5 Composition — `asChild` via internal Slot
 
@@ -263,7 +279,7 @@ my-app/
 └── vite.config.ts
 ```
 
-**Build concerns:** CSS imports must come from `'shell-system/tokens.css'` etc.; the package's `exports` map handles resolution. No build plugin needed.
+**Build concerns:** CSS imports come from `'shell-system/foundation.css'`, `'shell-system/themes/<theme>-<mode>.css'`, `'shell-system/styles/<style>.css'`, `'shell-system/components.css'`, and optionally `'shell-system/dockview-theme.css'`; the package's `exports` map handles resolution. No build plugin needed.
 
 **SSR:** Not applicable. All hooks SSR-safe via `typeof window` guards but no rendering happens server-side.
 
@@ -364,9 +380,11 @@ export default function Page() { return <IdeShell />; }
 
 ```css
 /* app/globals.css */
-@import 'shell-system/tokens.css';
+@import 'shell-system/foundation.css';
+@import 'shell-system/themes/default-dark.css';
 @import 'shell-system/themes/default-light.css';
-@import 'shell-system/styles.css';
+@import 'shell-system/styles/voyager.css';
+@import 'shell-system/components.css';
 @import 'shell-system/dockview-theme.css';
 @import 'dockview-react/dist/styles/dockview.css';
 ```
@@ -374,16 +392,17 @@ export default function Page() { return <IdeShell />; }
 **SSR caveats:**
 - `dockview-react` does NOT support SSR — always wrap `<DockSurface>` consumers in `dynamic({ ssr: false })`.
 - `useLocalStorageLayout` is SSR-safe (returns fallback when `typeof window === 'undefined'`).
-- For global app theming under SSR, the `.shell-light` / `.shell-theme-*` / `.shell-style-*` classes belong on `<html>` for first-paint correctness — set them in the server `<RootLayout>` via the `className` prop based on a cookie or user preference. This is the **SSR exception** to the Shell-root default documented in §3.4 "Where to apply appearance classes."
+- For global app theming under SSR, all three appearance classes (`shell-theme-*`, `shell-mode-*`, `shell-style-*`) belong on `<html>` for first-paint correctness — set them in the server `<RootLayout>` via the `className` prop based on a cookie or user preference. This is the **SSR exception** to the Shell-root default documented in §3.4 "Where to apply appearance classes." The inner Shell must NOT also assert its own appearance classes when using this pattern (otherwise it wins for its subtree).
 
-**Theme class hydration:** to avoid FOUC, render the theme class server-side based on a cookie:
+**Theme class hydration:** to avoid FOUC, render the appearance classes server-side based on a cookie:
 
 ```tsx
 // app/layout.tsx (server)
 import { cookies } from 'next/headers';
 export default function RootLayout({ children }) {
-  const theme = cookies().get('theme')?.value === 'light' ? 'shell-light' : '';
-  return <html className={theme}><body>{children}</body></html>;
+  const mode = cookies().get('mode')?.value === 'light' ? 'shell-mode-light' : 'shell-mode-dark';
+  const className = `shell-theme-default ${mode} shell-style-voyager`;
+  return <html className={className}><body>{children}</body></html>;
 }
 ```
 
@@ -471,8 +490,8 @@ When a future system contributes to shell-system, choose the right seam:
 | A new tool | `ToolDescriptor` in a `ToolCatalog` | `<system>/src/tools/<Tool>.tsx` + entry in `<system>/src/catalog.ts` |
 | A new configuration for an existing tool | `ToolConfiguration` in the descriptor | `<system>/src/configurations/<config>.ts` |
 | A new mode | `ModeConfig` map passed to `<Shell modes>` | host-app side; modes are NOT contributed by systems |
-| A new theme | `tokens/themes/<name>/{dark,light}.json` + BUILDS entry in `scripts/build-tokens.mjs` (include `tokens/color-base.json` in source, `outputReferences: true` — see §3.4 cascade rule) + `tsup.config.ts` `TOKEN_CSS` row + `package.json` exports + `tests/css-exports.test.ts` coverage | `.shell-theme-<name>` |
-| A new visual style | `tokens/styles/<name>.json` (override any style-axis tokens — see §3.4) + BUILDS entry + tsup row + exports + coverage + (optional) extend ide-demo `AppearanceStyle` in `examples/ide-demo/src/appearance.ts` | `.shell-style-<name>` |
+| A new theme | `tokens/themes/<name>/{dark,light}.json` + two BUILDS entries in `scripts/build-tokens.mjs` (one per mode; source: `[tokens/themes/<name>/<mode>.json, tokens/color-aliases.json]`, selector: `.shell-theme-<name>.shell-mode-<mode>`, `outputReferences: true` — see §3.4 cascade rule) + `tsup.config.ts` `TOKEN_CSS` rows + `package.json` exports + `tests/css-exports.test.ts` coverage | `.shell-theme-<name>` (paired with `.shell-mode-{dark,light}` on the same element) |
+| A new visual style | `tokens/styles/<name>.json` (override any style-axis tokens — see §3.4) + BUILDS entry sourcing `[tokens/foundation.json, tokens/styles/voyager.json, tokens/styles/<name>.json]` with a filter that emits voyager+name (so the emitted CSS is self-contained) + tsup row + exports + coverage + (optional) extend ide-demo `AppearanceStyle` in `examples/ide-demo/src/appearance.ts` | `.shell-style-<name>` |
 | A new primitive | NEW top-level dir under `src/<primitive>/` | follows the existing primitive shape; `index.ts` barrel, co-located CSS, `tests/<primitive>.test.tsx` |
 | A new persistence backend | implement `SavedConfigurationsStorage` and/or a custom `useLayout` hook | consumer-side; no library change |
 | A new picker UI | use `registry.listTools()` + `registry.listConfigurations()` directly | replace `<AddToolMenu>` |

@@ -30,27 +30,29 @@ pnpm --filter shell-system build
 
 (The `examples/*` workspaces under this repo do exactly this — see `examples/ide-demo/package.json` for a working reference.)
 
-CSS entry points — import only what you use. The baseline is everything you need for the default style + default theme dark:
+CSS entry points — import what you use. The minimum required set is `foundation.css` + one theme×mode file + one style file + `components.css`. Every axis is explicit; there are no implicit baselines.
 
 ```ts
-import 'shell-system/tokens.css';         // Baseline: default style + default theme + dark mode (:root)
-import 'shell-system/styles.css';         // Primitive component styles
-import 'shell-system/dockview-theme.css'; // --dv-* → --shell-* (DockSurface only)
-import 'dockview-react/dist/styles/dockview.css'; // Dockview structural CSS
+import 'shell-system/foundation.css';     // Raw scales: space, fonts, motion, z, radius-pill (:root)
 
-// Opt-in additional theming axes (import only the ones you'll switch between).
-// Theme×mode overrides all live under themes/ for symmetric naming.
-import 'shell-system/themes/default-light.css';   // Default theme — light mode (.shell-light)
-import 'shell-system/themes/ocean-dark.css';      // Ocean theme — dark (.shell-theme-ocean)
-import 'shell-system/themes/ocean-light.css';     // Ocean theme — light (compound class)
-// Style axis — five styles in a sharp×dense / sharp×airy / soft×dense /
-// soft×airy / balanced matrix. Voyager is the no-op explicit baseline; the
-// other four sit at the corners.
-import 'shell-system/styles/voyager.css';         // Voyager — balanced default (.shell-style-voyager)
-import 'shell-system/styles/nautilus.css';        // Nautilus — sharp + dense (.shell-style-nautilus)
-import 'shell-system/styles/meadow.css';          // Meadow — soft + airy (.shell-style-meadow)
-import 'shell-system/styles/observatory.css';     // Observatory — sharp + airy (.shell-style-observatory)
-import 'shell-system/styles/lantern.css';         // Lantern — soft + dense (.shell-style-lantern)
+// Theme × mode — exactly one required. Import all you switch between at runtime.
+import 'shell-system/themes/default-dark.css';    // Default theme — dark  (.shell-theme-default.shell-mode-dark)
+import 'shell-system/themes/default-light.css';   // Default theme — light (.shell-theme-default.shell-mode-light)
+import 'shell-system/themes/ocean-dark.css';      // Ocean theme   — dark  (.shell-theme-ocean.shell-mode-dark)
+import 'shell-system/themes/ocean-light.css';     // Ocean theme   — light (.shell-theme-ocean.shell-mode-light)
+
+// Style — exactly one required. Each style file is a self-contained component-style contract.
+// Five styles cover the sharp×dense / sharp×airy / soft×dense / soft×airy quadrants plus the
+// balanced center. Voyager is the explicit baseline; the other four are overrides on top of it.
+import 'shell-system/styles/voyager.css';         // Voyager     — balanced baseline      (.shell-style-voyager)
+import 'shell-system/styles/nautilus.css';        // Nautilus    — sharp + dense          (.shell-style-nautilus)
+import 'shell-system/styles/meadow.css';          // Meadow      — soft + airy            (.shell-style-meadow)
+import 'shell-system/styles/observatory.css';     // Observatory — sharp + airy           (.shell-style-observatory)
+import 'shell-system/styles/lantern.css';         // Lantern     — soft + dense           (.shell-style-lantern)
+
+import 'shell-system/components.css';             // Primitive component styles (required)
+import 'shell-system/dockview-theme.css';         // --dv-* → --shell-* (DockSurface only)
+import 'dockview-react/dist/styles/dockview.css'; // Dockview structural CSS (DockSurface only)
 ```
 
 ## Composition seam
@@ -75,51 +77,62 @@ shadcn-style composition. The three axes are independent and compose freely:
 | Axis | What it controls | Built-in values |
 |---|---|---|
 | **theme** | color palette | `default`, `ocean` |
-| **mode** | light vs dark | dark (baseline), light |
-| **style** | component feel — shape, density, padding, typography | `voyager` (balanced default), `nautilus` (sharp + dense), `meadow` (soft + airy), `observatory` (sharp + airy), `lantern` (soft + dense) |
+| **mode** | light vs dark | `dark`, `light` |
+| **style** | component feel — shape, density, padding, typography | `voyager` (balanced baseline), `nautilus` (sharp + dense), `meadow` (soft + airy), `observatory` (sharp + airy), `lantern` (soft + dense) |
 
-Consumers compose by adding classes to any ancestor element. Empty class set = the baseline (default style, default theme, dark):
+All three appearance classes (`shell-theme-*`, `shell-mode-*`, `shell-style-*`) live on the **same element**. Recommended placement is the `<Shell>` root (the demo's `appearance.ts` does this via `getAppearanceClassName`); the SSR exception is `<html>` so the initial paint carries the correct tokens. Splitting axes across ancestor elements is not supported.
+
+Every axis is explicit — there is no implicit baseline. `<Shell>` itself does NOT auto-apply appearance classes; the consumer is responsible for putting them on. The bundled demo (`examples/ide-demo/src/appearance.ts`) defaults to `{ theme: 'default', mode: 'dark', style: 'voyager' }`, which composes to `<Shell className="shell-theme-default shell-mode-dark shell-style-voyager">`. An unclassed Shell has only foundation tokens (raw scales) and will render unthemed and without a component-style surface — by design.
 
 ```tsx
-// Default style + ocean theme + light mode
-<html className="shell-theme-ocean shell-light">
+// Default theme + dark mode + Voyager (the demo default)
+<Shell className="shell-theme-default shell-mode-dark shell-style-voyager">
 
-// Nautilus style + default theme + dark mode (sharp, dense, instrument-panel)
-<html className="shell-style-nautilus">
+// Default theme + light mode + Voyager
+<Shell className="shell-theme-default shell-mode-light shell-style-voyager">
 
 // Full triple — Observatory + Ocean + Light (sharp + airy + ocean palette + light)
-<html className="shell-style-observatory shell-theme-ocean shell-light">
+<Shell className="shell-theme-ocean shell-mode-light shell-style-observatory">
 
-// Lantern + Ocean — soft, dense, ocean colors
-<html className="shell-style-lantern shell-theme-ocean">
+// Lantern + Ocean + Dark — soft, dense, ocean colors
+<Shell className="shell-theme-ocean shell-mode-dark shell-style-lantern">
+
+// SSR exception — classes on <html> so the initial paint is correct
+<html className="shell-theme-default shell-mode-dark shell-style-voyager">
 ```
+
+The CSS is split across three layers, each with a single honest job:
+
+- **foundation** (`foundation.css` at `:root`) — raw design scales only: `space-*`, `font-*`, `leading-*`, motion (`dur-*`, `ease`), z-indices, and the `radius-pill` primitive.
+- **theme** (`themes/{name}-{mode}.css` at `.shell-theme-X.shell-mode-Y`) — color channels and `*-color` aliases only.
+- **style** (`styles/{name}.css` at `.shell-style-X`) — the full component-style contract: radii, sizes, paddings, divider thickness, text scale, weights, tracking, opacity. Each style file is self-contained, so applying any single `shell-style-*` class fully populates the component-style surface.
 
 Tokens are encoded as HSL channels (`--shell-accent: 25 71% 58%`) with pre-wrapped consumable aliases (`--shell-accent-color: hsl(var(--shell-accent))`) and free alpha composition (`--shell-accent-soft: hsl(var(--shell-accent) / 0.14)`). Override `--shell-accent` channels at any scope and every derivative (soft, line, tones) automatically tracks.
 
-**Style intent matrix** — `default` sits between the two extremes; future styles fill the unclaimed quadrants:
+**Style intent matrix** — Voyager sits at the balanced center; the four corner styles cover the sharp×dense / sharp×airy / soft×dense / soft×airy quadrants:
 
 |              | Sharp         | Soft       |
 |---|---|---|
 | **Dense**    | `nautilus`    | `lantern`  |
 | **Airy**     | `observatory` | `meadow`   |
-| **Balanced** | `voyager` (sits at the center of the matrix; emits as a no-op explicit baseline class) |
+| **Balanced** | `voyager` (sits at the center of the matrix; declares the full baseline style surface) |
 
 **Adding a new theme** (see `scripts/build-tokens.mjs`):
 
 1. Create `tokens/themes/{name}/{dark,light}.json` — channel values only (~20 lines each; `-color` and tone aliases cascade automatically).
-2. Add two build specs to the script's `BUILDS` array (include `tokens/color-base.json` in `source` and set `outputReferences: true` so the `-color` aliases re-emit per theme scope and cascade correctly under ancestor composition).
+2. Add two build specs to the script's `BUILDS` array. Each spec sources `tokens/themes/{name}/{mode}.json` and `tokens/color-aliases.json`, emits at `.shell-theme-{name}.shell-mode-{mode}`, and sets `outputReferences: true` so the `*-color` aliases re-emit inside the scope and cascade correctly to descendants of the Shell root.
 3. Wire `dist/themes/{name}-{dark,light}.css` into `tsup.config.ts` + `package.json` exports.
 4. Add coverage to `tests/css-exports.test.ts`.
 
 **Adding a new style** (e.g., `tokens/styles/tokyo.json`):
 
-1. **Token JSON** — `tokens/styles/{name}.json`. Override any of these style-axis tokens; leave the rest to inherit the baseline:
+1. **Token JSON** — `tokens/styles/{name}.json`. Override any of these style-axis tokens; leave the rest to inherit the Voyager baseline:
    - shape: `radius-surface`, `radius-input`, `radius-chip`
    - density (sizes): `size-header`, `size-toolbar`, `size-toolbar-thin`, `size-toolbar-item`, `size-toolbar-icon`, `size-tab-height`, `size-action`
    - padding: `pad-panel-header`, `pad-toolbar-item`
    - typography: `text-xs/sm/md/lg`, `weight-header`, `weight-label`, `letter-spacing-header`, `letter-spacing-label`
    - chrome: `opacity-muted`, `opacity-disabled`, `divider-size`
-2. **Build entry** — add a spec to `BUILDS` in `scripts/build-tokens.mjs` (no `outputReferences` and no `color-base.json` source needed — styles emit literal overrides).
+2. **Build entry** — add a spec to `BUILDS` in `scripts/build-tokens.mjs`. Source `[tokens/foundation.json, tokens/styles/voyager.json, tokens/styles/{name}.json]` so Style Dictionary resolves `var(--shell-space-*)` references and last-source-wins merges the Voyager baseline with the new style's overrides. Filter to `endsWith('styles/voyager.json') || endsWith('styles/{name}.json')` so the emitted CSS is a self-contained component-style contract at `.shell-style-{name}`.
 3. **Distribution** — add a `TOKEN_CSS` row in `tsup.config.ts` and an entry in `package.json` `exports`.
 4. **Demo wiring** — extend `AppearanceStyle` and `APPEARANCE_STYLES` in `examples/ide-demo/src/appearance.ts`. The data-driven `AppearanceControls` toolbar segment will render the new button automatically.
 5. **Tests** — add an export check in `tests/css-exports.test.ts` and a value+invariant check in `tests/style-tokens.test.ts`.
@@ -285,7 +298,8 @@ A higher-level registry of tools + named configurations that any container (`Doc
 ```tsx
 import {
   createToolRegistry, composeRegistries, defineTool, defineConfiguration,
-  ToolHost, AddToolMenu, useSavedToolConfigurations,
+  DockSurface, addDockPanel,
+  ToolHost, AddToolMenu, makePanelSpecFromToolPick, useSavedToolConfigurations,
 } from 'shell-system';
 
 const brainstormCatalog = {
@@ -322,11 +336,21 @@ const saved = useSavedToolConfigurations();
   registry={registry}
   savedConfigurations={saved.configurations}
   expandConfigurations
-  onPick={({ toolId, configId }) => /* add a panel */}
+  onPick={(pick) => {
+    const spec = makePanelSpecFromToolPick({
+      registry,
+      pick,
+      savedConfigurations: saved.configurations,
+      id: `${pick.toolId}-${pick.configId ?? 'default'}`,
+    });
+    addDockPanel(dockApi, spec, { tools: registry.tools });
+  }}
 />
 ```
 
 Configurations are tagged `source: 'builtin' | 'saved'`. The library has no opinion about storage — `useSavedToolConfigurations` accepts a `SavedConfigurationsStorage` adapter (default: localStorage; consumers swap to IndexedDB or a REST API).
+
+Use `makePanelSpecFromToolPick` when picks can include saved configurations. `registry.makePanelSpec` resolves built-in catalog configs only; the helper checks `savedConfigurations` too and bakes the selected params into the panel spec.
 
 `composeRegistries` merges multiple registries; later entries override earlier ones with a dev-warn on collisions. This is how a host app assembles a catalog from per-system contributions.
 
@@ -340,7 +364,7 @@ A *tool* is any function component matching `DockTool<TParams>`:
 type DockTool<TParams = void> = React.FC<{ params?: TParams }>;
 ```
 
-Tools have **zero shell-system imports** (enforced by `tests/invariants.test.ts`). Pass a `Record<id, Component>` to `DockSurface.tools`, declare a layout with `initialLayout` (or controlled `layout`), and reference tools by id:
+Tools have **zero shell-system imports** (enforced for example tool folders by `tests/invariants.test.ts`). Pass a `Record<id, Component>` to `DockSurface.tools`, declare a layout with `initialLayout` (or controlled `layout`), and reference tools by id:
 
 ```tsx
 const tools = { editor: Editor, files: FileTree };
@@ -359,7 +383,7 @@ Enforced mechanically by `tests/invariants.test.ts`:
 1. **Tool zero-imports** — files under `examples/ide-demo/src/tools/` have zero `shell-system` imports (type-only counts).
 2. **Primitive isolation** — no primitive directory imports from a sibling primitive; share via `src/internal/`.
 3. **Public/private boundary** — `src/index.ts` never imports from `src/internal/`.
-4. **CSS tokenization** — hex literals live only in `src/tokens/tokens.css`; primitive CSS uses `var(--shell-*)` tokens, no bare px (1px outline excepted).
+4. **CSS tokenization** — hex literals live only in generated `src/tokens/**/*.css`; primitive CSS uses `var(--shell-*)` tokens, no bare px (1px outline excepted).
 5. **Dependency closure** — three runtime deps only: `dockview-react`, `react-resizable-layout`, `react-resizable-panels`. No Radix, Base UI, MUI, Chakra, Mantine, Headless UI, Emotion, styled-components.
 
 ## Verification
@@ -388,13 +412,13 @@ src/
 ├── dock-surface/      DockSurface + DockTool + dockview-react passthroughs
 ├── persistence/       useLocalStorageLayout
 ├── types/             SerializedShellLayout, SerializedDockLayout, ModeConfig
-├── tokens/            GENERATED: tokens.css, light.css, themes/*, styles/*
+├── tokens/            GENERATED: foundation.css, themes/{default-dark,default-light,ocean-dark,ocean-light}.css, styles/{voyager,nautilus,meadow,observatory,lantern}.css, plus hand-authored dockview-theme.css
 └── internal/          Shared helpers (cx, slot, use-splitter) — NOT exported
 
 tokens/                Token SSOT — Style Dictionary sources
-├── base.json          Spacing scale, sizes, motion, typography (style+theme agnostic)
-├── color-base.json    -color aliases + tone aliases (cascade via var())
-├── styles/            Per-style overrides — voyager.json, nautilus.json, meadow.json, observatory.json, lantern.json
+├── foundation.json    Raw scales: space-*, fonts, motion, z-indices, leading, radius-pill
+├── color-aliases.json -color aliases + tone aliases (cascade via var())
+├── styles/            voyager.json (full baseline component-style contract) + nautilus/meadow/observatory/lantern.json (overrides on top of voyager)
 └── themes/            Per-theme palettes — default/{dark,light}.json, ocean/{dark,light}.json
 
 scripts/

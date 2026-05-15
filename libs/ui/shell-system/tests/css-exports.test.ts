@@ -4,22 +4,24 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 /**
- * Smoke test: verify the build pipeline produces the three public CSS
- * artifacts and that package.json exposes each via the `exports` map.
+ * Smoke test: verify the build pipeline produces the public CSS artifacts and
+ * that package.json exposes each via the `exports` map.
  *
- * Background: tsup writes dist/styles.css via its onSuccess hook in addition
- * to dist/tokens.css and dist/dockview-theme.css. Because this package has an
- * `exports` map, Node's ESM resolver is strict — any CSS not declared there is
- * unreachable to consumers (`import "shell-system/styles.css"` would throw
+ * Background: tsup writes dist/components.css via its onSuccess hook in addition
+ * to dist/foundation.css, the four theme×mode files, the five style files, and
+ * dist/dockview-theme.css. Because this package has an `exports` map, Node's
+ * ESM resolver is strict — any CSS not declared there is unreachable to
+ * consumers (`import "shell-system/components.css"` would throw
  * ERR_PACKAGE_PATH_NOT_EXPORTED). This test guards against that regression.
  */
 
 const ROOT = resolve(__dirname, '..');
 const DIST = resolve(ROOT, 'dist');
 
-const STYLES_CSS = resolve(DIST, 'styles.css');
-const TOKENS_CSS = resolve(DIST, 'tokens.css');
+const COMPONENTS_CSS = resolve(DIST, 'components.css');
+const FOUNDATION_CSS = resolve(DIST, 'foundation.css');
 const DOCKVIEW_CSS = resolve(DIST, 'dockview-theme.css');
+const DEFAULT_DARK_CSS = resolve(DIST, 'themes/default-dark.css');
 const DEFAULT_LIGHT_CSS = resolve(DIST, 'themes/default-light.css');
 const OCEAN_DARK_CSS = resolve(DIST, 'themes/ocean-dark.css');
 const OCEAN_LIGHT_CSS = resolve(DIST, 'themes/ocean-light.css');
@@ -39,9 +41,10 @@ function readNonEmpty(path: string): string {
 describe('public CSS exports', () => {
   beforeAll(() => {
     const artifacts = [
-      STYLES_CSS,
-      TOKENS_CSS,
+      COMPONENTS_CSS,
+      FOUNDATION_CSS,
       DOCKVIEW_CSS,
+      DEFAULT_DARK_CSS,
       DEFAULT_LIGHT_CSS,
       OCEAN_DARK_CSS,
       OCEAN_LIGHT_CSS,
@@ -56,14 +59,16 @@ describe('public CSS exports', () => {
     }
   }, 120_000);
 
-  it('produces dist/tokens.css with the shell token palette', () => {
-    const css = readNonEmpty(TOKENS_CSS);
-    expect(css).toMatch(/--shell-bg-0\s*:/);
-    expect(css).toMatch(/--shell-accent\s*:/);
+  it('produces dist/foundation.css with raw design scales at :root', () => {
+    const css = readNonEmpty(FOUNDATION_CSS);
+    expect(css).toMatch(/--shell-space-/);
+    // Color channels live in theme files; component-style tokens live in style files.
+    expect(css).not.toMatch(/--shell-bg-0\s*:/);
+    expect(css).not.toMatch(/--shell-radius-input\s*:/);
   });
 
-  it('produces dist/styles.css concatenating the primitive component CSS', () => {
-    const css = readNonEmpty(STYLES_CSS);
+  it('produces dist/components.css concatenating the primitive component CSS', () => {
+    const css = readNonEmpty(COMPONENTS_CSS);
     expect(css).toContain('.shell-panel');
     expect(css).toContain('.shell-toolbar');
     expect(css).toContain('.shell-splitter-handle');
@@ -75,28 +80,33 @@ describe('public CSS exports', () => {
     expect(css).toMatch(/--dv-[a-z-]+\s*:/);
   });
 
-  it('produces dist/themes/default-light.css with the .shell-light selector', () => {
-    const css = readNonEmpty(DEFAULT_LIGHT_CSS);
-    expect(css).toContain('.shell-light');
+  it('produces dist/themes/default-dark.css with the same-element compound selector', () => {
+    const css = readNonEmpty(DEFAULT_DARK_CSS);
+    expect(css).toContain('.shell-theme-default.shell-mode-dark');
     expect(css).toMatch(/--shell-bg-0\s*:/);
   });
 
-  it('produces dist/themes/ocean-dark.css with the .shell-theme-ocean selector', () => {
+  it('produces dist/themes/default-light.css with the same-element compound selector', () => {
+    const css = readNonEmpty(DEFAULT_LIGHT_CSS);
+    expect(css).toContain('.shell-theme-default.shell-mode-light');
+    expect(css).toMatch(/--shell-bg-0\s*:/);
+  });
+
+  it('produces dist/themes/ocean-dark.css with the same-element compound selector', () => {
     const css = readNonEmpty(OCEAN_DARK_CSS);
-    expect(css).toContain('.shell-theme-ocean');
+    expect(css).toContain('.shell-theme-ocean.shell-mode-dark');
     expect(css).toMatch(/--shell-accent\s*:/);
   });
 
-  it('produces dist/themes/ocean-light.css with the compound selector', () => {
+  it('produces dist/themes/ocean-light.css with the same-element compound selector', () => {
     const css = readNonEmpty(OCEAN_LIGHT_CSS);
-    expect(css).toContain('.shell-theme-ocean.shell-light');
+    expect(css).toContain('.shell-theme-ocean.shell-mode-light');
   });
 
-  it('produces dist/styles/voyager.css (no-op explicit baseline)', () => {
+  it('produces dist/styles/voyager.css with the explicit baseline style contract', () => {
     const css = readNonEmpty(STYLE_VOYAGER_CSS);
     expect(css).toContain('.shell-style-voyager');
-    // Voyager's selector re-emits the baseline radii so the explicit class
-    // matches the no-class baseline byte-for-byte at use time.
+    // Voyager's selector emits the full baseline-style contract.
     expect(css).toMatch(/--shell-radius-input\s*:\s*3px/);
   });
 
@@ -136,9 +146,10 @@ describe('public CSS exports', () => {
     expect(pkg.exports, 'package.json must declare an exports map').toBeTruthy();
     const exports = pkg.exports!;
 
-    expect(exports['./styles.css']).toBe('./dist/styles.css');
-    expect(exports['./tokens.css']).toBe('./dist/tokens.css');
+    expect(exports['./foundation.css']).toBe('./dist/foundation.css');
+    expect(exports['./components.css']).toBe('./dist/components.css');
     expect(exports['./dockview-theme.css']).toBe('./dist/dockview-theme.css');
+    expect(exports['./themes/default-dark.css']).toBe('./dist/themes/default-dark.css');
     expect(exports['./themes/default-light.css']).toBe('./dist/themes/default-light.css');
     expect(exports['./themes/ocean-dark.css']).toBe('./dist/themes/ocean-dark.css');
     expect(exports['./themes/ocean-light.css']).toBe('./dist/themes/ocean-light.css');
@@ -148,6 +159,9 @@ describe('public CSS exports', () => {
     expect(exports['./styles/observatory.css']).toBe('./dist/styles/observatory.css');
     expect(exports['./styles/lantern.css']).toBe('./dist/styles/lantern.css');
     // Old export paths are GONE — assert their absence as part of the rename contract.
+    expect(exports['./tokens.css']).toBeUndefined();
+    expect(exports['./styles.css']).toBeUndefined();
+    expect(exports['./themes/ocean.css']).toBeUndefined();
     expect(exports['./styles/manhattan.css']).toBeUndefined();
     expect(exports['./styles/soho.css']).toBeUndefined();
   });

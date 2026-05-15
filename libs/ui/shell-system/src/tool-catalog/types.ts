@@ -61,6 +61,14 @@ export interface ToolCatalog {
 export interface SavedConfigurationsStorage {
   read(toolId: string): ToolConfiguration[];
   write(toolId: string, configurations: ToolConfiguration[]): void;
+  /**
+   * Wipe every saved configuration this adapter owns — including tools that
+   * were never read or written through `useSavedToolConfigurations` in the
+   * current session. The bundled `localStorage` adapter enumerates and
+   * removes every key with its configured prefix; custom adapters do the
+   * equivalent for their backend (server DELETE, IndexedDB clear, etc.).
+   */
+  clear(): void;
 }
 
 /**

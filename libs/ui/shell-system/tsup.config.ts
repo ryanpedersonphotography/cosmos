@@ -3,18 +3,23 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from
 import { dirname } from 'node:path';
 
 const TOKEN_CSS: Array<[string, string]> = [
-  // Baseline — default style + default theme + dark mode @ :root. Stays at the
-  // top level because it carries the full token surface (space/size/type/dur/
-  // colors), not just channel overrides.
-  ['src/tokens/tokens.css', 'dist/tokens.css'],
+  // Foundation — raw design scales only (space/font/motion/z/radius-pill) @ :root.
+  // No theme, no mode, no style. An unclassed Shell gets foundation tokens but
+  // neither colors nor a component-style contract.
+  ['src/tokens/foundation.css', 'dist/foundation.css'],
   // Dockview theme bridge.
   ['src/tokens/dockview-theme.css', 'dist/dockview-theme.css'],
-  // Theme × mode overrides — all live under themes/ for symmetric naming.
+  // Theme × mode — 4 files, same-element compound selectors
+  // (.shell-theme-X.shell-mode-Y). Carries color channels + *-color aliases only.
+  ['src/tokens/themes/default-dark.css', 'dist/themes/default-dark.css'],
   ['src/tokens/themes/default-light.css', 'dist/themes/default-light.css'],
   ['src/tokens/themes/ocean-dark.css', 'dist/themes/ocean-dark.css'],
   ['src/tokens/themes/ocean-light.css', 'dist/themes/ocean-light.css'],
-  // Style axis — five styles in a sharp×dense / sharp×airy / soft×dense /
-  // soft×airy / balanced matrix. Voyager is the no-op explicit baseline.
+  // Style axis — 5 self-contained component-style files. Each .shell-style-X
+  // class fully populates the component-style token surface (radii, sizes,
+  // paddings, text scale, weights, tracking, opacity). Voyager is the explicit
+  // baseline; the other four are sourced with voyager.json so non-Voyager files
+  // also carry the full surface (Voyager values + per-style overrides).
   ['src/tokens/styles/voyager.css', 'dist/styles/voyager.css'],
   ['src/tokens/styles/nautilus.css', 'dist/styles/nautilus.css'],
   ['src/tokens/styles/meadow.css', 'dist/styles/meadow.css'],
@@ -32,6 +37,13 @@ const PRIMITIVE_CSS: string[] = [
   'src/tool-catalog/add-tool-menu.css',
 ];
 
+function assertFilesExist(paths: string[], label: string): void {
+  const missing = paths.filter((path) => !existsSync(path));
+  if (missing.length > 0) {
+    throw new Error(`Missing ${label}: ${missing.join(', ')}`);
+  }
+}
+
 export default defineConfig({
   entry: ['src/index.ts'],
   format: ['esm', 'cjs'],
@@ -44,20 +56,22 @@ export default defineConfig({
   outDir: 'dist',
   external: ['react', 'react-dom'],
   async onSuccess() {
+    assertFilesExist(
+      TOKEN_CSS.map(([from]) => from),
+      'token CSS artifacts',
+    );
+    assertFilesExist(PRIMITIVE_CSS, 'primitive CSS sources');
+
     for (const [from, to] of TOKEN_CSS) {
-      if (existsSync(from)) {
-        mkdirSync(dirname(to), { recursive: true });
-        copyFileSync(from, to);
-      }
+      mkdirSync(dirname(to), { recursive: true });
+      copyFileSync(from, to);
     }
-    const parts = PRIMITIVE_CSS.filter(existsSync).map((p) => {
+    const parts = PRIMITIVE_CSS.map((p) => {
       const body = readFileSync(p, 'utf8').trimEnd();
       const rel = p.replace(/^src\//, '');
       return `/* ── ${rel} ──────────────────────────────────────────── */\n${body}`;
     });
-    if (parts.length > 0) {
-      mkdirSync('dist', { recursive: true });
-      writeFileSync('dist/styles.css', `${parts.join('\n\n')}\n`);
-    }
+    mkdirSync('dist', { recursive: true });
+    writeFileSync('dist/components.css', `${parts.join('\n\n')}\n`);
   },
 });

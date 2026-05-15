@@ -21,13 +21,21 @@ const STORIES: StoryEntry[] = [
 
 const DRAFT_PREFIX = 'story-workspace.draft.';
 
+interface StoredDraft {
+  body?: unknown;
+}
+
+function isStoredDraft(value: unknown): value is StoredDraft {
+  return typeof value === 'object' && value !== null;
+}
+
 function readWordCount(storyId: string): number {
   if (typeof window === 'undefined') return 0;
   try {
     const raw = window.localStorage.getItem(`${DRAFT_PREFIX}${storyId}`);
     if (!raw) return 0;
-    const parsed = JSON.parse(raw);
-    const body = typeof parsed?.body === 'string' ? parsed.body : '';
+    const parsed = JSON.parse(raw) as unknown;
+    const body = isStoredDraft(parsed) && typeof parsed.body === 'string' ? parsed.body : '';
     return body.trim() === '' ? 0 : body.trim().split(/\s+/).length;
   } catch {
     return 0;

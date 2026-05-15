@@ -42,13 +42,18 @@ let warnedNoShell = false;
  */
 export function useMode(): UseModeResult {
   const ctx = React.useContext(ShellModeContext);
-  if (ctx) return ctx;
-  if (process.env.NODE_ENV !== 'production' && !warnedNoShell) {
-    warnedNoShell = true;
-    console.warn(
-      '[shell-system] useMode() was called outside a <Shell> tree. ' +
-        'Returning a no-op { activeMode: undefined, actions: {} } shape.',
-    );
-  }
-  return NOOP_RESULT;
+  // Dev-mode warn lives in an effect so render stays pure (React Compiler
+  // flags module-level state mutation during render). The warning is still
+  // once-per-process via the module-scoped `warnedNoShell` latch.
+  React.useEffect(() => {
+    if (ctx) return;
+    if (process.env.NODE_ENV !== 'production' && !warnedNoShell) {
+      warnedNoShell = true;
+      console.warn(
+        '[shell-system] useMode() was called outside a <Shell> tree. ' +
+          'Returning a no-op { activeMode: undefined, actions: {} } shape.',
+      );
+    }
+  }, [ctx]);
+  return ctx ?? NOOP_RESULT;
 }

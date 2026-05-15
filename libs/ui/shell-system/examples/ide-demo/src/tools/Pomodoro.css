@@ -4,16 +4,16 @@
   align-items: center;
   justify-content: center;
   height: 100%;
-  gap: var(--shell-pad-md);
-  padding: var(--shell-pad-lg);
+  gap: var(--shell-space-10);
+  padding: var(--shell-space-14);
   font-family: var(--shell-font-mono);
 }
 
 .pomodoro-phase {
-  font-size: var(--shell-font-size-sm);
+  font-size: var(--shell-text-sm);
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  color: var(--shell-text-muted);
+  color: var(--shell-fg-muted-color);
 }
 
 .pomodoro[data-phase='focus'] .pomodoro-phase {
@@ -21,7 +21,7 @@
 }
 
 .pomodoro[data-phase='break'] .pomodoro-phase {
-  color: var(--shell-success, var(--shell-text-muted));
+  color: var(--shell-status-ok-color);
 }
 
 .pomodoro-timer {
@@ -32,17 +32,17 @@
 
 .pomodoro-controls {
   display: flex;
-  gap: var(--shell-pad-sm);
+  gap: var(--shell-space-6);
 }
 
 .pomodoro-controls button {
-  padding: var(--shell-pad-sm) var(--shell-pad-lg);
+  padding: var(--shell-space-6) var(--shell-space-14);
   font-family: inherit;
-  font-size: var(--shell-font-size-sm);
+  font-size: var(--shell-text-sm);
   background: var(--shell-bg-2-color);
-  color: var(--shell-text);
+  color: var(--shell-fg-color);
   border: 1px solid var(--shell-border-color);
-  border-radius: var(--shell-radius-sm, 4px);
+  border-radius: var(--shell-radius-input);
   cursor: pointer;
 }
 

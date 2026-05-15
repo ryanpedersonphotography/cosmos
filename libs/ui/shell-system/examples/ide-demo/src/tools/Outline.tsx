@@ -7,7 +7,7 @@ interface Item {
 }
 
 const OUTLINE: Item[] = [
-  { name: "import 'shell-system/tokens.css'", kind: 'const', depth: 0 },
+  { name: "import 'shell-system/foundation.css'", kind: 'const', depth: 0 },
   { name: 'dockTools', kind: 'const', depth: 0 },
   { name: 'initialDockLayout', kind: 'const', depth: 0 },
   { name: 'App', kind: 'function', depth: 0 },

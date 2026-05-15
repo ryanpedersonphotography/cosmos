@@ -79,11 +79,9 @@ export function Pomodoro() {
   // here — this is demo-scope; a production library would use an
   // instance-keyed registry.
   useEffect(() => {
-    bus.dispatch.current = dispatch;
+    bus.setDispatcher(dispatch);
     return () => {
-      if (bus.dispatch.current === dispatch) {
-        bus.dispatch.current = null;
-      }
+      bus.setDispatcher(null);
     };
   }, [bus]);
 

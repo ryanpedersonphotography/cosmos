@@ -2,10 +2,10 @@
  * shell-system tokens — generated from tokens/*.json by style-dictionary.
  * Do NOT hand-edit. Run `pnpm tokens` to regenerate after changing JSON sources.
  * 
- * Default theme — light mode. Apply `.shell-light` on <html>, <body>, or any subtree.
+ * Default theme — light mode.
  */
 
-:root.shell-light, .shell-light {
+.shell-theme-default.shell-mode-light {
   --shell-bg-0: 60 9% 98%;
   --shell-bg-1: 40 12% 95%;
   --shell-bg-2: 36 13% 92%;

@@ -73,8 +73,9 @@ export type {
   PanelImperativeHandle,
 } from './split-surface';
 
-export { DockSurface } from './dock-surface';
+export { DockSurface, addDockPanel } from './dock-surface';
 export type {
+  AddDockPanelOptions,
   DockSurfaceProps,
   DockTool,
   DockPanelSpec,
@@ -91,6 +92,7 @@ export {
   defineConfiguration,
   ToolHost,
   AddToolMenu,
+  makePanelSpecFromToolPick,
   useSavedToolConfigurations,
 } from './tool-catalog';
 export type {
@@ -102,6 +104,7 @@ export type {
   ToolHostProps,
   AddToolMenuProps,
   ToolPick,
+  MakePanelSpecFromToolPickInput,
   UseSavedToolConfigurationsOptions,
   UseSavedToolConfigurationsResult,
 } from './tool-catalog';

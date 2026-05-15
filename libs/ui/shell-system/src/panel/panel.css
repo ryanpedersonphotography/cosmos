@@ -14,7 +14,7 @@
 .shell-panel-header {
   display: flex;
   align-items: center;
-  gap: var(--shell-pad-sm);
+  gap: var(--shell-space-6);
   flex: 0 0 var(--shell-size-header);
   height: var(--shell-size-header);
   padding: 0 var(--shell-pad-panel-header);
@@ -53,8 +53,8 @@
 .shell-panel-header-actions {
   display: inline-flex;
   align-items: center;
-  gap: var(--shell-pad-2xs);
-  margin-right: calc(var(--shell-pad-xs) * -1);
+  gap: var(--shell-space-2);
+  margin-right: calc(var(--shell-space-4) * -1);
 }
 
 /* Body */
@@ -62,7 +62,7 @@
 .shell-panel-body {
   flex: 1 1 auto;
   min-height: 0;
-  padding: var(--shell-pad-md);
+  padding: var(--shell-space-10);
   background: var(--shell-bg-2-color);
   overflow: auto;
   font-size: var(--shell-text-md);

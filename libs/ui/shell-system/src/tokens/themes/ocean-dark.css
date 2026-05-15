@@ -2,10 +2,10 @@
  * shell-system tokens — generated from tokens/*.json by style-dictionary.
  * Do NOT hand-edit. Run `pnpm tokens` to regenerate after changing JSON sources.
  * 
- * Ocean theme — dark mode. Apply `.shell-theme-ocean` on <html>, <body>, or any subtree.
+ * Ocean theme — dark mode.
  */
 
-:root.shell-theme-ocean, .shell-theme-ocean {
+.shell-theme-ocean.shell-mode-dark {
   --shell-bg-0: 207 35% 6%;
   --shell-bg-1: 210 33% 9%;
   --shell-bg-2: 209 35% 13%;

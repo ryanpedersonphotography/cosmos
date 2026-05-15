@@ -8,7 +8,7 @@ import { test, expect } from '@playwright/test';
  *                Sharp         Soft
  *   Dense        Nautilus      Lantern
  *   Airy         Observatory   Meadow
- *   Balanced     Voyager (center; no-op explicit baseline)
+ *   Balanced     Voyager (center; explicit baseline contract)
  *
  * Letter-spacing assertions intentionally do NOT live here — getComputedStyle
  * returns px even for em-source CSS, which silently breaks any em parser.
@@ -53,35 +53,60 @@ async function measureChrome(page: import('@playwright/test').Page): Promise<Chr
   });
 }
 
+async function measureStyleVars(page: import('@playwright/test').Page): Promise<{
+  sizeHeader: string;
+  sizeToolbar: string;
+  radiusInput: string;
+  padToolbarItem: string;
+}> {
+  return page.locator('.shell').evaluate((shell) => {
+    const styles = window.getComputedStyle(shell);
+    return {
+      sizeHeader: styles.getPropertyValue('--shell-size-header').trim(),
+      sizeToolbar: styles.getPropertyValue('--shell-size-toolbar').trim(),
+      radiusInput: styles.getPropertyValue('--shell-radius-input').trim(),
+      padToolbarItem: styles.getPropertyValue('--shell-pad-toolbar-item').trim(),
+    };
+  });
+}
+
 test.describe('Style axis — five styles', () => {
-  test('Voyager is a true no-op explicit baseline (strip vs apply)', async ({ page }) => {
+  test('Voyager provides the explicit baseline style surface', async ({ page }) => {
     await page.goto('/');
     await page.locator('.shell-panel-header').first().waitFor();
 
-    // The demo defaults to applying `.shell-style-voyager`. Comparing voyager
-    // measurements against itself would be tautological, so we manually strip
-    // the class first, measure the true no-class baseline, re-apply via the
-    // button, then assert exact equality. That's the proof that voyager.css
-    // is a functional no-op at the class scope.
+    const voyagerVars = await measureStyleVars(page);
+    expect(voyagerVars).toEqual({
+      sizeHeader: '28px',
+      sizeToolbar: '32px',
+      radiusInput: '3px',
+      padToolbarItem: '6px',
+    });
+
+    const voyagerChrome = await measureChrome(page);
+    expect(voyagerChrome.panelHeaderHeight, 'Voyager header height').toBe(28);
+    expect(voyagerChrome.toolbarHeight, 'Voyager toolbar height').toBe(32);
+    expect(voyagerChrome.toolbarItemRadius, 'Voyager toolbar item radius').toBe(3);
+    expect(voyagerChrome.toolbarItemPaddingLeft, 'Voyager toolbar item padding').toBe(6);
+    expect(voyagerChrome.panelHeaderFontWeight, 'Voyager header weight').toBe(500);
+
     await page.evaluate(() => {
       document.querySelector('.shell')?.classList.remove('shell-style-voyager');
     });
-    const trueBaseline = await measureChrome(page);
+    expect(await measureStyleVars(page)).toEqual({
+      sizeHeader: '',
+      sizeToolbar: '',
+      radiusInput: '',
+      padToolbarItem: '',
+    });
 
-    expect(trueBaseline.panelHeaderHeight, 'no-class header height').toBe(28);
-    expect(trueBaseline.panelHeaderPaddingLeft, 'no-class header padding').toBe(10);
-    expect(trueBaseline.toolbarItemRadius, 'no-class toolbar item radius').toBe(3);
-    expect(trueBaseline.toolbarItemPaddingLeft, 'no-class toolbar item padding').toBe(6);
-    expect(trueBaseline.toolbarHeight, 'no-class toolbar height').toBe(32);
-    expect(trueBaseline.panelHeaderFontWeight, 'no-class header font-weight').toBe(500);
-
+    // Round-trip through Nautilus so React actually re-renders the className —
+    // clicking "Set style voyager" while React's state is still 'voyager' is a
+    // no-op even though the DOM class was stripped above.
+    await page.getByRole('button', { name: 'Set style nautilus' }).click();
     await page.getByRole('button', { name: 'Set style voyager' }).click();
-    const voyagerApplied = await measureChrome(page);
-
-    // Every measured field must match — that's the contract `.shell-style-voyager`
-    // promises: explicit application of the baseline produces the same chrome
-    // as no class at all.
-    expect(voyagerApplied).toEqual(trueBaseline);
+    expect(await measureStyleVars(page)).toEqual(voyagerVars);
+    expect(await measureChrome(page)).toEqual(voyagerChrome);
   });
 
   test('Nautilus — sharp + dense, instrument-panel', async ({ page }) => {

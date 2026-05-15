@@ -1,6 +1,8 @@
-import 'shell-system/tokens.css';
+import 'shell-system/foundation.css';
+import 'shell-system/themes/default-dark.css';
 import 'shell-system/themes/default-light.css';
-import 'shell-system/styles.css';
+import 'shell-system/styles/voyager.css';
+import 'shell-system/components.css';
 import 'shell-system/dockview-theme.css';
 import 'dockview-react/dist/styles/dockview.css';
 import './App.css';
@@ -145,6 +147,7 @@ export function App() {
   const [activeMode, setActiveMode] = useState<string>(storedLayout?.activeMode ?? 'draft');
   const [storyId, setStoryId] = useState<string>('lab-notebook');
   const [colorMode, setColorMode] = useState<'dark' | 'light'>('dark');
+  const appearanceClassName = `shell-theme-default shell-mode-${colorMode} shell-style-voyager`;
   // Tick the sidebar's word counts every 2s so it stays in sync with the
   // editor's autosave. Decouples StoryList from StoryEditor — neither has
   // to know about the other; both speak to the same localStorage prefix.
@@ -157,10 +160,6 @@ export function App() {
       window.clearInterval(id);
     };
   }, []);
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('shell-light', colorMode === 'light');
-  }, [colorMode]);
 
   // Stable params for StoryList — re-memoize only when the actual inputs
   // change. Prevents a fresh object identity each render (the grader's
@@ -194,6 +193,7 @@ export function App() {
 
   return (
     <Shell
+      className={appearanceClassName}
       defaultSizes={staticShellLayouts.draft.shell.sizes}
       modes={modes}
       activeMode={activeMode}

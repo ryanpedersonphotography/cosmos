@@ -3,20 +3,25 @@ import { createContext, useContext, useMemo, useRef, type ReactNode } from 'reac
 export type PomodoroAction = { type: 'start' } | { type: 'pause' } | { type: 'reset' };
 
 interface PomodoroBusValue {
-  /**
-   * Mutable slot the active Pomodoro tool registers its dispatcher into.
-   * Mode `actions` dereference this via `bus.dispatch?.current?.(...)`
-   * rather than reading a module-global, so multiple Pomodoro instances
-   * cannot clobber each other and StrictMode mount cycles do not race.
-   */
-  dispatch: { current: ((action: PomodoroAction) => void) | null };
+  send: (action: PomodoroAction) => void;
+  setDispatcher: (dispatcher: ((action: PomodoroAction) => void) | null) => void;
 }
 
 const PomodoroBusContext = createContext<PomodoroBusValue | null>(null);
 
 export function PomodoroBusProvider({ children }: { children: ReactNode }) {
   const dispatchRef = useRef<((action: PomodoroAction) => void) | null>(null);
-  const value = useMemo<PomodoroBusValue>(() => ({ dispatch: dispatchRef }), []);
+  const value = useMemo<PomodoroBusValue>(
+    () => ({
+      send: (action) => {
+        dispatchRef.current?.(action);
+      },
+      setDispatcher: (dispatcher) => {
+        dispatchRef.current = dispatcher;
+      },
+    }),
+    [],
+  );
   return <PomodoroBusContext.Provider value={value}>{children}</PomodoroBusContext.Provider>;
 }
 

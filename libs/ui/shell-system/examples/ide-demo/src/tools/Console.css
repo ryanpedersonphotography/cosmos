@@ -11,7 +11,7 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
-  padding: var(--shell-pad-sm) var(--shell-pad-md);
+  padding: var(--shell-space-6) var(--shell-space-10);
   background: var(--shell-bg-1-color);
 }
 
@@ -40,8 +40,8 @@
 .cn-prompt {
   display: flex;
   align-items: center;
-  gap: var(--shell-pad-xs);
-  padding: 0 var(--shell-pad-md);
+  gap: var(--shell-space-4);
+  padding: 0 var(--shell-space-10);
   height: 28px;
   border-top: 1px solid var(--shell-border-color);
   background: var(--shell-bg-2-color);

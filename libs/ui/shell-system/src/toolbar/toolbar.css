@@ -14,14 +14,14 @@
   flex-direction: row;
   flex: 0 0 var(--shell-size-toolbar);
   height: var(--shell-size-toolbar);
-  padding: 0 var(--shell-pad-sm);
+  padding: 0 var(--shell-space-6);
 }
 
 .shell-toolbar[data-orientation='vertical'] {
   flex-direction: column;
   flex: 0 0 var(--shell-size-toolbar);
   width: var(--shell-size-toolbar);
-  padding: var(--shell-pad-sm) 0;
+  padding: var(--shell-space-6) 0;
 }
 
 .shell-toolbar[data-size='thin'][data-orientation='horizontal'] {
@@ -51,7 +51,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--shell-pad-xs);
+  gap: var(--shell-space-4);
   height: 100%;
   padding: 0 var(--shell-pad-toolbar-item);
   background: transparent;
@@ -106,14 +106,14 @@
 .shell-toolbar-divider {
   flex: 0 0 var(--shell-divider-size);
   align-self: stretch;
-  margin: var(--shell-pad-sm) var(--shell-pad-sm);
+  margin: var(--shell-space-6) var(--shell-space-6);
   background: var(--shell-border-strong-color);
 }
 
 .shell-toolbar[data-orientation='vertical'] .shell-toolbar-divider {
   width: auto;
   height: var(--shell-divider-size);
-  margin: var(--shell-pad-sm) var(--shell-pad-divider-cross);
+  margin: var(--shell-space-6) var(--shell-pad-divider-cross);
   flex-basis: var(--shell-divider-size);
 }
 
@@ -122,7 +122,7 @@
 .shell-toolbar-label {
   display: inline-flex;
   align-items: center;
-  padding: 0 var(--shell-pad-sm);
+  padding: 0 var(--shell-space-6);
   color: var(--shell-fg-dim-color);
   font-size: var(--shell-text-xs);
   letter-spacing: var(--shell-letter-spacing-label);

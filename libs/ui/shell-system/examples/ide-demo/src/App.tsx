@@ -1,18 +1,22 @@
-import 'shell-system/tokens.css';
+import 'shell-system/foundation.css';
+
+import 'shell-system/themes/default-dark.css';
 import 'shell-system/themes/default-light.css';
 import 'shell-system/themes/ocean-dark.css';
 import 'shell-system/themes/ocean-light.css';
+
 import 'shell-system/styles/voyager.css';
 import 'shell-system/styles/nautilus.css';
 import 'shell-system/styles/meadow.css';
 import 'shell-system/styles/observatory.css';
 import 'shell-system/styles/lantern.css';
-import 'shell-system/styles.css';
+
+import 'shell-system/components.css';
 import 'shell-system/dockview-theme.css';
 import 'dockview-react/dist/styles/dockview.css';
 import './App.css';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   Shell,
   Panel,
@@ -20,11 +24,14 @@ import {
   Toolbar,
   SplitSurface,
   DockSurface,
+  addDockPanel,
   AddToolMenu,
+  makePanelSpecFromToolPick,
   useMode,
   useLocalStorageLayout,
   useSavedToolConfigurations,
   type DockPanelSpec,
+  type DockviewApi,
   type ModeConfig,
 } from 'shell-system';
 
@@ -193,14 +200,14 @@ function AppInner() {
   const savedConfigs = useSavedToolConfigurations({ toolIds: catalogToolIds });
 
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [extraPanels, setExtraPanels] = useState<DockPanelSpec[]>([]);
+  const dockApiRef = useRef<DockviewApi | null>(null);
 
   // Stable `modes` reference: depends only on the bus identity (stable for
   // the lifetime of the provider). All mode actions read through bus.dispatch
   // — no module-globals, no window attachments.
   const modes = useMemo<Record<string, ModeConfig>>(() => {
     const fire = (type: 'start' | 'pause' | 'reset') => {
-      bus.dispatch.current?.({ type });
+      bus.send({ type });
     };
     return {
       code: { layout: staticModeLayouts.code },
@@ -233,12 +240,8 @@ function AppInner() {
   }, [bus]);
 
   const handleActiveModeChange = (next: string) => {
+    dockApiRef.current = null;
     setActiveMode(next);
-    // Reset extra (user-added) panels on mode change. Each mode's
-    // DockSurface remounts with its own initialLayout — keeping the
-    // accumulated extras would (a) leak forever and (b) revive panels
-    // the user already closed in a previous mode session.
-    setExtraPanels([]);
     // Apply the new mode's preset layout as the persisted starting point.
     // Function-updater form keeps callbacks immune to stale closures when
     // multiple updates land in the same tick.
@@ -325,14 +328,14 @@ function AppInner() {
               the active mode's panel set. Pomodoro / brainstorm modes
               replace editors with their own tool layouts. */}
           <DockSurface
-            // Remount on mode change AND on extra-panel additions — the
-            // demo uses `initialLayout` (uncontrolled) so adding panels
-            // means re-mounting with the new spec list. A controlled-
-            // layout flow (api.fromJSON) would avoid the remount; see
-            // ARCHITECTURE.md §3.3.
-            key={`${activeMode}:${extraPanels.length}`}
+            // Remount only on mode change. Runtime "+ Add" uses the
+            // Dockview API via addDockPanel(), so existing tabs/state survive.
+            key={activeMode}
             tools={registry.tools}
-            initialLayout={[...dockLayout, ...extraPanels]}
+            initialLayout={dockLayout}
+            onReady={(api) => {
+              dockApiRef.current = api;
+            }}
           />
           {pickerOpen && (
             <div className="ide-picker">
@@ -341,15 +344,16 @@ function AppInner() {
                 registry={registry}
                 savedConfigurations={savedConfigs.configurations}
                 expandConfigurations
-                onPick={({ toolId, configId }) => {
-                  setExtraPanels((prev) => [
-                    ...prev,
-                    registry.makePanelSpec({
-                      id: `${toolId}-${configId ?? 'default'}-${Date.now()}`,
-                      toolId,
-                      ...(configId !== undefined ? { configId } : {}),
-                    }),
-                  ]);
+                onPick={(pick) => {
+                  const spec = makePanelSpecFromToolPick({
+                    registry,
+                    pick,
+                    savedConfigurations: savedConfigs.configurations,
+                    id: `${pick.toolId}-${pick.configId ?? 'default'}-${Date.now()}`,
+                  });
+                  if (dockApiRef.current) {
+                    addDockPanel(dockApiRef.current, spec, { tools: registry.tools });
+                  }
                   setPickerOpen(false);
                 }}
               />

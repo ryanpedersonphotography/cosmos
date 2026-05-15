@@ -84,9 +84,15 @@ describe('library invariants', () => {
   });
 
   describe('tool zero-imports', () => {
-    it('files under examples/ide-demo/src/tools/ have zero shell-system imports', () => {
-      const toolsDir = resolve(REPO, 'examples/ide-demo/src/tools');
-      const files = walk(toolsDir, (p) => /\.(ts|tsx)$/.test(p));
+    it('files under example tool folders have zero shell-system imports', () => {
+      const toolDirs = [
+        'examples/ide-demo/src/tools',
+        'examples/db-explorer/src/tools',
+        'examples/story-workspace/src/tools',
+      ];
+      const files = toolDirs.flatMap((dir) =>
+        walk(resolve(REPO, dir), (p) => /\.(ts|tsx)$/.test(p)),
+      );
       const violations: string[] = [];
       for (const f of files) {
         const offending = getStaticModuleEdges(f).filter(
@@ -150,11 +156,15 @@ describe('library invariants', () => {
       for (const p of PRIMITIVES) {
         out.push(...walk(resolve(REPO, 'src', p), (f) => f.endsWith('.css')));
       }
+      // Non-primitive library CSS that ships in components.css (see TOOL_CATALOG_CSS
+      // in tsup.config.ts) must obey the same tokenization invariant — anything
+      // that ends up in the consumer's bundle has to be variable-driven.
+      out.push(resolve(REPO, 'src/tool-catalog/add-tool-menu.css'));
       out.push(resolve(REPO, 'src/tokens/dockview-theme.css'));
       return out;
     }
 
-    it('CSS files contain no bare hex literals (tokens.css is the only place)', () => {
+    it('CSS files contain no bare hex literals outside generated token CSS', () => {
       const violations: string[] = [];
       for (const f of tokenizedCssFiles()) {
         const lines = readFileSync(f, 'utf8').split('\n');
@@ -165,7 +175,7 @@ describe('library invariants', () => {
           }
         });
       }
-      expect(violations, 'hex literals must live only in src/tokens/tokens.css').toEqual([]);
+      expect(violations, 'hex literals must live only in generated token CSS').toEqual([]);
     });
 
     it('CSS files contain no bare px sizes except the 1px outline idiom', () => {
@@ -185,6 +195,26 @@ describe('library invariants', () => {
         'bare px sizes (except 1px outline idiom) must use var(--shell-*) tokens',
       ).toEqual([]);
     });
+
+    it('non-generated CSS does not use deprecated --shell-pad-* aliases', () => {
+      const cssFiles = [
+        ...walk(resolve(REPO, 'src'), (f) => f.endsWith('.css')),
+        ...walk(resolve(REPO, 'examples'), (f) => f.endsWith('.css')),
+      ].filter((f) => !rel(f).startsWith('src/tokens/styles/'));
+      const violations: string[] = [];
+      for (const f of cssFiles) {
+        const lines = readFileSync(f, 'utf8').split('\n');
+        lines.forEach((line, i) => {
+          for (const m of line.matchAll(/--shell-pad-(2xs|xs|sm|md|lg|xl)\b/g)) {
+            violations.push(`${rel(f)}:${i + 1} ${m[0]}`);
+          }
+        });
+      }
+      expect(
+        violations,
+        'deprecated padding aliases are compatibility-only; new CSS should use --shell-space-* or component-specific pad tokens',
+      ).toEqual([]);
+    });
   });
 
   describe('dependency closure', () => {
@@ -193,7 +223,11 @@ describe('library invariants', () => {
       devDependencies?: Record<string, string>;
       peerDependencies?: Record<string, string>;
     } {
-      return JSON.parse(readFileSync(path, 'utf8'));
+      return JSON.parse(readFileSync(path, 'utf8')) as {
+        dependencies?: Record<string, string>;
+        devDependencies?: Record<string, string>;
+        peerDependencies?: Record<string, string>;
+      };
     }
 
     it('library runtime dependencies are the approved closed set', () => {

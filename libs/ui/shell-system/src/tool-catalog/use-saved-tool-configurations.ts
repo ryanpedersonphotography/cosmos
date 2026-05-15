@@ -149,10 +149,11 @@ export function useSavedToolConfigurations(
   );
 
   const clear = React.useCallback(() => {
-    setConfigurations((prev) => {
-      for (const toolId of Object.keys(prev)) storage.write(toolId, []);
-      return {};
-    });
+    // Delegate to the storage adapter so untouched-but-on-disk entries are
+    // wiped too — the in-memory map only knows about tools touched this
+    // session, but the contract is "wipe every saved configuration."
+    storage.clear();
+    setConfigurations({});
   }, [storage]);
 
   return {
@@ -178,7 +179,7 @@ function createLocalStorageAdapter(prefix: string): SavedConfigurationsStorage {
       try {
         const raw = window.localStorage.getItem(keyFor(toolId));
         if (raw === null) return [];
-        const parsed = JSON.parse(raw);
+        const parsed = JSON.parse(raw) as unknown;
         return Array.isArray(parsed) ? (parsed as ToolConfiguration[]) : [];
       } catch {
         return [];
@@ -190,8 +191,28 @@ function createLocalStorageAdapter(prefix: string): SavedConfigurationsStorage {
         window.localStorage.setItem(keyFor(toolId), JSON.stringify(configurations));
       } catch (err) {
         if (process.env.NODE_ENV !== 'production') {
+          const message = err instanceof Error ? err.message : 'unknown';
           console.warn(
-            `[shell-system] useSavedToolConfigurations: failed to write '${keyFor(toolId)}' — ${(err as Error)?.message ?? 'unknown'}`,
+            `[shell-system] useSavedToolConfigurations: failed to write '${keyFor(toolId)}' — ${message}`,
+          );
+        }
+      }
+    },
+    clear() {
+      if (typeof window === 'undefined') return;
+      try {
+        // Collect first, then remove — `removeItem` shifts indices.
+        const toRemove: string[] = [];
+        for (let i = 0; i < window.localStorage.length; i++) {
+          const key = window.localStorage.key(i);
+          if (key?.startsWith(prefix)) toRemove.push(key);
+        }
+        for (const key of toRemove) window.localStorage.removeItem(key);
+      } catch (err) {
+        if (process.env.NODE_ENV !== 'production') {
+          const message = err instanceof Error ? err.message : 'unknown';
+          console.warn(
+            `[shell-system] useSavedToolConfigurations: failed to clear keys with prefix '${prefix}' — ${message}`,
           );
         }
       }

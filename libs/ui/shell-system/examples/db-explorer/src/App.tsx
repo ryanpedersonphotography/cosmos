@@ -1,6 +1,8 @@
-import 'shell-system/tokens.css';
+import 'shell-system/foundation.css';
+import 'shell-system/themes/default-dark.css';
 import 'shell-system/themes/default-light.css';
-import 'shell-system/styles.css';
+import 'shell-system/styles/voyager.css';
+import 'shell-system/components.css';
 import 'shell-system/dockview-theme.css';
 import 'dockview-react/dist/styles/dockview.css';
 import './App.css';
@@ -19,6 +21,7 @@ import {
 } from 'shell-system';
 
 import { dbRegistry } from './catalog';
+import { QueryResultBusProvider, useQueryResultBus } from './QueryResultBus';
 import type { Row } from './mock-db';
 
 const registry = dbRegistry;
@@ -68,10 +71,19 @@ function ModeSwitcher() {
 }
 
 export function App() {
+  return (
+    <QueryResultBusProvider>
+      <AppInner />
+    </QueryResultBusProvider>
+  );
+}
+
+function AppInner() {
   const [storedLayout, setStoredLayout] = useLocalStorageLayout(PERSIST_KEY, {
     activeMode: 'browse',
     shell: shellLayouts.browse.shell,
   });
+  const queryBus = useQueryResultBus();
 
   const [activeMode, setActiveMode] = useState<string>(storedLayout?.activeMode ?? 'browse');
   const [activeTable, setActiveTable] = useState<string>('users');
@@ -82,9 +94,14 @@ export function App() {
   }>({ columns: [], rows: [] });
   const [colorMode, setColorMode] = useState<'dark' | 'light'>('dark');
 
+  const appearanceClassName = `shell-theme-default shell-mode-${colorMode} shell-style-voyager`;
+
   useEffect(() => {
-    document.documentElement.classList.toggle('shell-light', colorMode === 'light');
-  }, [colorMode]);
+    queryBus.setHandler(setQueryResult);
+    return () => {
+      queryBus.setHandler(null);
+    };
+  }, [queryBus]);
 
   const modes = useMemo<Record<string, ModeConfig>>(
     () => ({
@@ -119,7 +136,6 @@ export function App() {
           configId: 'sample-select',
           params: {
             query: `SELECT * FROM ${activeTable} LIMIT 8;`,
-            onResult: setQueryResult,
           },
           title: 'Query',
         }),
@@ -160,6 +176,7 @@ export function App() {
 
   return (
     <Shell
+      className={appearanceClassName}
       defaultSizes={shellLayouts.browse.shell.sizes}
       modes={modes}
       activeMode={activeMode}

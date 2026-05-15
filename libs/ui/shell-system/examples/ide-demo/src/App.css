@@ -1,4 +1,4 @@
-/* ide-demo styles — uses --shell-* tokens loaded by shell-system/tokens.css.
+/* ide-demo styles — uses --shell-* tokens loaded by shell-system CSS entry points.
    Tool components style themselves; this file covers app-shell glue only
    (status bar, html/body reset). */
 
@@ -20,8 +20,8 @@ body,
   display: flex;
   align-items: center;
   height: 100%;
-  padding: 0 var(--shell-pad-md);
-  gap: var(--shell-pad-md);
+  padding: 0 var(--shell-space-10);
+  gap: var(--shell-space-10);
   background: var(--shell-bg-2-color);
   color: var(--shell-fg-muted-color);
   font-size: var(--shell-text-xs);
@@ -30,7 +30,7 @@ body,
 .ide-statusbar-item {
   display: inline-flex;
   align-items: center;
-  gap: var(--shell-pad-xs);
+  gap: var(--shell-space-4);
 }
 
 .ide-statusbar-item--ok {

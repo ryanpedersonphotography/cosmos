@@ -8,11 +8,19 @@
  * automatically. Every --dv-* value resolves to a --shell-* token (or to a
  * 1px border, the well-established CSS idiom) — no raw literals remain.
  *
+ * Selector NOTE: Dockview-react bakes a `dockview-theme-abyss` class onto its
+ * internal `.dv-shell` element (you cannot opt out via a prop in v6.x). That
+ * class sets `--dv-*` to hardcoded dark colors at a closer scope than our
+ * wrapper, which would shadow our mapping by inheritance. The compound
+ * selector below re-asserts the same mapping at any `dockview-theme-*`
+ * descendant — class+class specificity (0,2,0) beats Dockview's (0,1,0).
+ *
  * Re-theming the shell (by overriding --shell-* tokens) re-themes Dockview
  * with no extra wiring required.
  */
 
-.shell-dockview-theme {
+.shell-dockview-theme,
+.shell-dockview-theme [class*='dockview-theme-'] {
   /* Outline + tabs */
   --dv-paneview-active-outline-color: var(--shell-accent-color);
   --dv-tabs-and-actions-container-font-size: var(--shell-text-sm);
@@ -72,7 +80,7 @@
   --dv-tabs-container-scrollbar-color: var(--shell-border-strong-color);
   --dv-context-menu-background-color: var(--shell-bg-2-color);
   --dv-context-menu-color: var(--shell-fg-color);
-  --dv-spacing-padding: var(--shell-pad-sm);
+  --dv-spacing-padding: var(--shell-space-6);
   --dv-tab-margin: 0;
   --dv-overlay-z-index: 999;
 

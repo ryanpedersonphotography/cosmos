@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import './QueryEditor.css';
-import { runQuery, type Row } from '../mock-db';
+import { runQuery } from '../mock-db';
+import { useQueryResultBus } from '../QueryResultBus';
 
 interface QueryEditorParams {
   query?: string;
   autoRun?: boolean;
-  onResult?: (result: { columns: string[]; rows: Row[]; sql: string }) => void;
 }
 
 const SAMPLES: Record<string, string> = {
@@ -18,6 +18,7 @@ const SAMPLES: Record<string, string> = {
 export function QueryEditor({ params }: { params?: QueryEditorParams }) {
   const initial = params?.query ?? SAMPLES.default ?? '';
   const [sql, setSql] = useState(initial);
+  const queryBus = useQueryResultBus();
 
   // Capture mount-time values in a ref so the auto-run effect can fire
   // exactly once without lying to the linter via eslint-disable. The
@@ -26,21 +27,22 @@ export function QueryEditor({ params }: { params?: QueryEditorParams }) {
   const mountInfo = useRef({
     autoRun: params?.autoRun ?? false,
     query: initial,
-    onResult: params?.onResult,
   });
 
   useEffect(() => {
     if (params?.query !== undefined) setSql(params.query);
   }, [params?.query]);
 
-  const run = () => params?.onResult?.({ ...runQuery(sql), sql });
+  const run = () => {
+    queryBus.send({ ...runQuery(sql), sql });
+  };
 
   useEffect(() => {
-    const { autoRun, query, onResult } = mountInfo.current;
-    if (autoRun && onResult) {
-      onResult({ ...runQuery(query), sql: query });
+    const { autoRun, query } = mountInfo.current;
+    if (autoRun) {
+      queryBus.send({ ...runQuery(query), sql: query });
     }
-  }, []);
+  }, [queryBus]);
 
   return (
     <div className="qry-editor">

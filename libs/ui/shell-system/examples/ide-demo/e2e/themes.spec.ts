@@ -12,10 +12,10 @@ import { test, expect } from '@playwright/test';
  */
 
 const COMBINATIONS: { className: string; label: string }[] = [
-  { className: '', label: 'default dark' },
-  { className: 'shell-light', label: 'default light' },
-  { className: 'shell-theme-ocean', label: 'ocean dark' },
-  { className: 'shell-theme-ocean shell-light', label: 'ocean light' },
+  { className: 'shell-theme-default shell-mode-dark', label: 'default dark' },
+  { className: 'shell-theme-default shell-mode-light', label: 'default light' },
+  { className: 'shell-theme-ocean shell-mode-dark', label: 'ocean dark' },
+  { className: 'shell-theme-ocean shell-mode-light', label: 'ocean light' },
 ];
 
 test.describe('Theme axes resolve to expected panel surface colors', () => {
@@ -27,7 +27,24 @@ test.describe('Theme axes resolve to expected panel surface colors', () => {
 
     for (const { className, label } of COMBINATIONS) {
       const result = await page.evaluate((cls) => {
-        document.documentElement.className = cls;
+        // All three appearance axes live on the same element under the new
+        // contract — keep style=voyager applied alongside theme+mode so the
+        // shell renders with a complete component-style surface.
+        document.documentElement.className = `${cls} shell-style-voyager`;
+        // The demo always applies appearance classes to its <Shell> root.
+        // That inner override would beat <html> for descendants of .shell,
+        // contradicting the SSR contract this test verifies. Strip the
+        // Shell's own appearance classes so <html> becomes the sole source
+        // of truth for tokens flowing into the panel surfaces below.
+        const shellEl = document.querySelector('.shell') as HTMLElement | null;
+        if (shellEl) {
+          const APPEARANCE_PREFIXES = ['shell-theme-', 'shell-mode-', 'shell-style-'];
+          for (const klass of Array.from(shellEl.classList)) {
+            if (APPEARANCE_PREFIXES.some((p) => klass.startsWith(p))) {
+              shellEl.classList.remove(klass);
+            }
+          }
+        }
         // Force a layout flush so probe styles resolve against the new class set.
         void document.documentElement.offsetHeight;
 
@@ -129,50 +146,5 @@ test.describe('Theme axes resolve to expected panel surface colors', () => {
       expect(result.body, `${label}: .shell-panel-body`).toBe(result.bg2);
       expect(result.header, `${label}: .shell-panel-header`).toBe(result.bg3);
     }
-  });
-
-  test('ocean-light composes when theme + mode classes are split across ancestors', async ({
-    page,
-  }) => {
-    await page.goto('/');
-    await page.locator('.shell-panel').first().waitFor();
-
-    const result = await page.evaluate(() => {
-      const probe = (token: string): string => {
-        const m = document.createElement('div');
-        m.style.color = `var(${token})`;
-        document.body.appendChild(m);
-        const c = window.getComputedStyle(m).color;
-        m.remove();
-        return c;
-      };
-
-      // Baseline: both classes on the same (root) element.
-      document.documentElement.className = 'shell-theme-ocean shell-light';
-      document.body.className = '';
-      void document.documentElement.offsetHeight;
-      const compound = probe('--shell-bg-2-color');
-
-      // Split: theme on <html>, light on <body>.
-      document.documentElement.className = 'shell-theme-ocean';
-      document.body.className = 'shell-light';
-      void document.documentElement.offsetHeight;
-      const splitAB = probe('--shell-bg-2-color');
-
-      // Split (reverse): light on <html>, theme on <body>.
-      document.documentElement.className = 'shell-light';
-      document.body.className = 'shell-theme-ocean';
-      void document.documentElement.offsetHeight;
-      const splitBA = probe('--shell-bg-2-color');
-
-      return { compound, splitAB, splitBA };
-    });
-
-    expect(result.splitAB, 'ocean+light split across ancestors (theme then light)').toBe(
-      result.compound,
-    );
-    expect(result.splitBA, 'ocean+light split across ancestors (light then theme)').toBe(
-      result.compound,
-    );
   });
 });

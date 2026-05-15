@@ -1,14 +1,14 @@
 .insp {
   display: flex;
   flex-direction: column;
-  gap: var(--shell-pad-md);
+  gap: var(--shell-space-10);
   font-size: var(--shell-text-sm);
 }
 
 .insp-section {
   display: flex;
   flex-direction: column;
-  gap: var(--shell-pad-xs);
+  gap: var(--shell-space-4);
 }
 
 .insp-section-head {
@@ -26,7 +26,7 @@
   display: grid;
   grid-template-columns: 90px 1fr;
   row-gap: 2px;
-  column-gap: var(--shell-pad-sm);
+  column-gap: var(--shell-space-6);
 }
 
 .insp-row {

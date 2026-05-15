@@ -58,7 +58,6 @@ const queryCatalog: ToolCatalog = {
     defineTool<{
       query?: string;
       autoRun?: boolean;
-      onResult?: (r: { columns: string[]; rows: Row[]; sql: string }) => void;
     }>({
       id: 'query-editor',
       label: 'Query Editor',

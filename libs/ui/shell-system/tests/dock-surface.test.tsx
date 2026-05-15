@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, waitFor } from '@testing-library/react';
-import { DockSurface, type DockTool, type DockviewApi } from '@/dock-surface';
+import { act, render, waitFor } from '@testing-library/react';
+import { DockSurface, addDockPanel, type DockTool, type DockviewApi } from '@/dock-surface';
 
 const FileTree: DockTool<{ rootPath: string }> = ({ params }) => (
   <div data-testid="file-tree">tree:{params?.rootPath}</div>
@@ -70,6 +70,41 @@ describe('DockSurface', () => {
     // Each spec corresponds to a panel in the API after onReady fires.
     expect(api?.getPanel('tree')).toBeDefined();
     expect(api?.getPanel('insp')).toBeDefined();
+  });
+
+  it('addDockPanel imperatively adds a DockPanelSpec without remounting', async () => {
+    const onReady = vi.fn();
+    render(<DockSurface tools={tools} onReady={onReady} />);
+    await waitFor(() => {
+      expect(onReady).toHaveBeenCalledTimes(1);
+    });
+    const api = onReady.mock.calls[0]?.[0] as DockviewApi | undefined;
+    expect(api).toBeDefined();
+    let added = false;
+    act(() => {
+      added = addDockPanel(
+        api!,
+        { id: 'runtime-tree', toolId: 'file-tree', title: 'Runtime Tree' },
+        { tools },
+      );
+    });
+    expect(added).toBe(true);
+    expect(api?.getPanel('runtime-tree')).toBeDefined();
+  });
+
+  it('addDockPanel rejects unknown toolIds when a tools registry is supplied', async () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const onReady = vi.fn();
+    render(<DockSurface tools={tools} onReady={onReady} />);
+    await waitFor(() => {
+      expect(onReady).toHaveBeenCalledTimes(1);
+    });
+    const api = onReady.mock.calls[0]?.[0] as DockviewApi | undefined;
+    const added = addDockPanel(api!, { id: 'ghost-panel', toolId: 'ghost' }, { tools });
+    expect(added).toBe(false);
+    expect(api?.getPanel('ghost-panel')).toBeUndefined();
+    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("unknown toolId 'ghost'"));
+    warnSpy.mockRestore();
   });
 
   it('forwards arbitrary div attributes to the wrapper', () => {

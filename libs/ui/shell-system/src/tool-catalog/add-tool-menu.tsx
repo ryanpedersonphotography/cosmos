@@ -72,11 +72,17 @@ interface RenderedGroup {
  *       {open && (
  *         <AddToolMenu
  *           registry={registry}
+ *           savedConfigurations={saved.configurations}
  *           expandConfigurations
- *           onPick={({ toolId, configId }) => {
+ *           onPick={(pick) => {
  *             setPicked((prev) => [
  *               ...prev,
- *               registry.makePanelSpec({ id: `${toolId}-${Date.now()}`, toolId, configId }),
+ *               makePanelSpecFromToolPick({
+ *                 registry,
+ *                 pick,
+ *                 savedConfigurations: saved.configurations,
+ *                 id: `${pick.toolId}-${Date.now()}`,
+ *               }),
  *             ]);
  *             setOpen(false);
  *           }}

@@ -70,8 +70,9 @@ export function useLocalStorageLayout(
           window.localStorage.setItem(keyRef.current, JSON.stringify(resolved));
         } catch (err) {
           if (process.env.NODE_ENV !== 'production') {
+            const message = err instanceof Error ? err.message : 'unknown error';
             console.warn(
-              `[shell-system] useLocalStorageLayout: failed to write key '${keyRef.current}' — ${(err as Error)?.message ?? 'unknown error'}`,
+              `[shell-system] useLocalStorageLayout: failed to write key '${keyRef.current}' — ${message}`,
             );
           }
         }
@@ -91,7 +92,7 @@ function readFromStorage(
   try {
     const raw = window.localStorage.getItem(key);
     if (raw === null) return fallback;
-    const parsed = JSON.parse(raw);
+    const parsed = JSON.parse(raw) as unknown;
     return parsed as SerializedShellLayout;
   } catch {
     return fallback;

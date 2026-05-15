@@ -145,7 +145,16 @@ describe('useSavedToolConfigurations — default localStorage adapter', () => {
     ]);
   });
 
-  it('clear wipes every saved configuration for every touched tool', () => {
+  it('clear wipes every saved configuration for every tool — including untouched-but-on-disk', () => {
+    // Pre-seed localStorage with an entry the hook has never read or written
+    // this session. The old `clear()` only wiped tools tracked in-memory, so
+    // untouched-but-on-disk entries survived. New contract: storage.clear()
+    // owns the wipe.
+    window.localStorage.setItem(
+      `${PREFIX}untouched`,
+      JSON.stringify([{ id: 'orphan', label: 'orphan', params: {}, source: 'saved' }]),
+    );
+
     const { result } = renderHook(() => useSavedToolConfigurations());
     act(() => {
       result.current.save('editor', { id: 'a', label: 'A', params: {} });
@@ -155,8 +164,9 @@ describe('useSavedToolConfigurations — default localStorage adapter', () => {
       result.current.clear();
     });
     expect(Object.keys(result.current.configurations)).toEqual([]);
-    expect(window.localStorage.getItem(`${PREFIX}editor`)).toBe('[]');
-    expect(window.localStorage.getItem(`${PREFIX}notes`)).toBe('[]');
+    expect(window.localStorage.getItem(`${PREFIX}editor`)).toBe(null);
+    expect(window.localStorage.getItem(`${PREFIX}notes`)).toBe(null);
+    expect(window.localStorage.getItem(`${PREFIX}untouched`)).toBe(null);
   });
 });
 
@@ -167,6 +177,11 @@ describe('useSavedToolConfigurations — pluggable storage', () => {
       read: (toolId) => mem[toolId] ?? [],
       write: (toolId, configs) => {
         mem[toolId] = configs;
+      },
+      clear: () => {
+        for (const k of Object.keys(mem)) {
+          mem[k] = [];
+        }
       },
     };
     const readSpy = vi.spyOn(adapter, 'read');

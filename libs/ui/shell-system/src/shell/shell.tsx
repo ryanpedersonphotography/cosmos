@@ -362,27 +362,34 @@ function ShellRoot({
     [topEdge, leftEdge, rightEdge, bottomEdge],
   );
 
-  const isCollapsedControlled = controlledCollapsed !== undefined;
+  // Per-region control: `controlledCollapsed.<region>` wins on render (see
+  // merge above), so internal state for a controlled region is dead and we
+  // skip the setState. For uncontrolled regions we update internal state so
+  // a parent that didn't pass a key for that region still sees the toggle
+  // commit. `onCollapsedChange` always fires with the full next snapshot,
+  // matching the prop's documented "fires on collapsed-state changes" — so
+  // uncontrolled consumers can persist layout from a single callback.
   const setCollapsed = React.useCallback(
     (region: ShellRegion, value: boolean) => {
-      if (isCollapsedControlled) {
-        onCollapsedChange?.({ ...collapsed, [region]: value });
-      } else {
+      const next: ShellCollapsed = { ...collapsed, [region]: value };
+      if (controlledCollapsed?.[region] === undefined) {
         setInternalCollapsedState((c) => ({ ...c, [region]: value }));
       }
+      onCollapsedChange?.(next);
     },
-    [isCollapsedControlled, onCollapsedChange, collapsed],
+    [controlledCollapsed, onCollapsedChange, collapsed],
   );
 
   const toggle = React.useCallback(
     (region: ShellRegion) => {
-      if (isCollapsedControlled) {
-        onCollapsedChange?.({ ...collapsed, [region]: !collapsed[region] });
-      } else {
-        setInternalCollapsedState((c) => ({ ...c, [region]: !c[region] }));
+      const value = !collapsed[region];
+      const next: ShellCollapsed = { ...collapsed, [region]: value };
+      if (controlledCollapsed?.[region] === undefined) {
+        setInternalCollapsedState((c) => ({ ...c, [region]: value }));
       }
+      onCollapsedChange?.(next);
     },
-    [isCollapsedControlled, onCollapsedChange, collapsed],
+    [controlledCollapsed, onCollapsedChange, collapsed],
   );
 
   const ctx: InternalShellContext = React.useMemo(

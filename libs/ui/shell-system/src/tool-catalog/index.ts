@@ -19,6 +19,10 @@ export {
   type ToolPick,
 } from './add-tool-menu';
 export {
+  makePanelSpecFromToolPick,
+  type MakePanelSpecFromToolPickInput,
+} from './make-panel-spec-from-tool-pick';
+export {
   useSavedToolConfigurations,
   type UseSavedToolConfigurationsOptions,
   type UseSavedToolConfigurationsResult,

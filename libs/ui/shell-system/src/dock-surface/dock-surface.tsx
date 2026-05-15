@@ -81,6 +81,43 @@ export interface DockSurfaceProps extends Omit<React.HTMLAttributes<HTMLDivEleme
   onReady?: (api: DockviewApi) => void;
 }
 
+export interface AddDockPanelOptions {
+  /**
+   * Optional registry used to reject unknown `toolId`s before hitting
+   * dockview. Pass the same record used by `<DockSurface tools={...}>`.
+   */
+  tools?: Record<string, DockTool<any>>;
+  /** Internal/shared warn de-dupe set for batch adds. */
+  warnedToolIds?: Set<string>;
+}
+
+/**
+ * Add a `DockPanelSpec` to a live `DockviewApi`.
+ *
+ * This is the imperative counterpart to `initialLayout`: consumers that need
+ * to add panels after mount can use this helper instead of remounting
+ * `<DockSurface>`.
+ */
+export function addDockPanel(
+  api: DockviewApi,
+  spec: DockPanelSpec,
+  options: AddDockPanelOptions = {},
+): boolean {
+  if (options.tools && !(spec.toolId in options.tools)) {
+    if (process.env.NODE_ENV !== 'production' && !options.warnedToolIds?.has(spec.toolId)) {
+      options.warnedToolIds?.add(spec.toolId);
+      console.warn(
+        `[shell-system] DockSurface: panel '${spec.id}' references unknown toolId '${spec.toolId}'. ` +
+          `Registered tools: ${Object.keys(options.tools).join(', ') || '(none)'}`,
+      );
+    }
+    return false;
+  }
+
+  api.addPanel(toDockviewPanelOptions(spec));
+  return true;
+}
+
 /**
  * DockSurface — a tabbed/dockable area, wrapping `dockview-react`. Drag-and-
  * drop tab reorganization, floating groups, and tab groups are handled by
@@ -162,31 +199,7 @@ export function DockSurface({
     } else if (initialLayoutRef.current) {
       const warnedToolIds = new Set<string>();
       for (const spec of initialLayoutRef.current) {
-        if (!(spec.toolId in currentTools)) {
-          if (process.env.NODE_ENV !== 'production' && !warnedToolIds.has(spec.toolId)) {
-            warnedToolIds.add(spec.toolId);
-            console.warn(
-              `[shell-system] DockSurface: panel '${spec.id}' references unknown toolId '${spec.toolId}'. ` +
-                `Registered tools: ${Object.keys(currentTools).join(', ') || '(none)'}`,
-            );
-          }
-          continue;
-        }
-        const options: Parameters<DockviewApi['addPanel']>[0] = {
-          id: spec.id,
-          component: spec.toolId,
-          ...(spec.title !== undefined ? { title: spec.title } : { title: spec.id }),
-          ...(spec.params !== undefined ? { params: spec.params as never } : {}),
-          ...(spec.position
-            ? {
-                position: {
-                  referencePanel: spec.position.referencePanel,
-                  direction: spec.position.direction ?? 'within',
-                },
-              }
-            : {}),
-        };
-        nextApi.addPanel(options);
+        addDockPanel(nextApi, spec, { tools: currentTools, warnedToolIds });
       }
     }
     setApi(nextApi);
@@ -229,13 +242,28 @@ export function DockSurface({
   );
 }
 
+function toDockviewPanelOptions(spec: DockPanelSpec): Parameters<DockviewApi['addPanel']>[0] {
+  return {
+    id: spec.id,
+    component: spec.toolId,
+    ...(spec.title !== undefined ? { title: spec.title } : { title: spec.id }),
+    ...(spec.params !== undefined ? { params: spec.params as never } : {}),
+    ...(spec.position
+      ? {
+          position: {
+            referencePanel: spec.position.referencePanel,
+            direction: spec.position.direction ?? 'within',
+          },
+        }
+      : {}),
+  };
+}
+
 function createToolAdapter(Tool: DockTool<unknown>): React.FunctionComponent<IDockviewPanelProps> {
   function DockSurfaceToolAdapter(props: IDockviewPanelProps) {
-    return <Tool params={props.params} />;
+    return <Tool params={props.params as unknown} />;
   }
-  DockSurfaceToolAdapter.displayName = `DockSurfaceToolAdapter(${
-    Tool.displayName ?? Tool.name ?? 'Tool'
-  })`;
+  DockSurfaceToolAdapter.displayName = `DockSurfaceToolAdapter(${Tool.displayName ?? Tool.name})`;
   return DockSurfaceToolAdapter;
 }
 

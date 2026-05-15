@@ -53,16 +53,23 @@ test.describe('ide-demo smoke', () => {
     expect(count).toBeGreaterThanOrEqual(4);
   });
 
-  test('Light mode applies shell-wide .shell-light', async ({ page }) => {
+  test('Light mode applies shell-wide .shell-mode-light', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Set mode light' }).click();
-    await expect(page.locator('.shell.shell-light')).toHaveCount(1);
+    await expect(page.locator('.shell.shell-mode-light')).toHaveCount(1);
     await expect(page.locator('.shell[data-mode="light"]')).toHaveCount(1);
     await expect(
       page.locator('.ide-statusbar-item', {
         hasText: 'theme: default · style: voyager · light',
       }),
     ).toBeVisible();
+  });
+
+  test('Default theme + dark mode apply co-present on the Shell root', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('.shell.shell-theme-default.shell-mode-dark')).toHaveCount(1);
+    await expect(page.locator('.shell[data-theme="default"]')).toHaveCount(1);
+    await expect(page.locator('.shell[data-mode="dark"]')).toHaveCount(1);
   });
 
   test('Ocean theme applies shell-wide .shell-theme-ocean', async ({ page }) => {
@@ -73,11 +80,17 @@ test.describe('ide-demo smoke', () => {
   });
 
   // One smoke per style — locks the 5-style public catalog at the contract level.
+  // All three appearance axes (theme + mode + style) must co-present on the
+  // same `.shell` element under the new same-element-only selector contract.
   for (const style of ['voyager', 'nautilus', 'meadow', 'observatory', 'lantern'] as const) {
-    test(`${style} style applies shell-wide .shell-style-${style}`, async ({ page }) => {
+    test(`${style} style applies co-present with theme + mode on the Shell root`, async ({
+      page,
+    }) => {
       await page.goto('/');
       await page.getByRole('button', { name: `Set style ${style}` }).click();
-      await expect(page.locator(`.shell.shell-style-${style}`)).toHaveCount(1);
+      await expect(
+        page.locator(`.shell.shell-theme-default.shell-mode-dark.shell-style-${style}`),
+      ).toHaveCount(1);
       await expect(page.locator(`.shell[data-style="${style}"]`)).toHaveCount(1);
     });
   }

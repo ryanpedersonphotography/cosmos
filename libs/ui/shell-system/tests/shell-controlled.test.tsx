@@ -129,4 +129,77 @@ describe('Shell — controlled collapsed', () => {
     void act(() => fireEvent.click(getByText('toggle')));
     expect(getByTestId('left-collapsed').textContent).toBe('true');
   });
+
+  it('toggle() also calls onCollapsedChange when uncontrolled (persistence path)', () => {
+    const onCollapsedChange = vi.fn();
+    function ToggleBtn() {
+      const { toggle } = useShell();
+      return (
+        <button
+          type="button"
+          onClick={() => {
+            toggle('left');
+          }}
+        >
+          toggle
+        </button>
+      );
+    }
+    const { getByText } = render(
+      <Shell defaultSizes={{ left: 240 }} onCollapsedChange={onCollapsedChange}>
+        <Shell.Center>
+          <ToggleBtn />
+        </Shell.Center>
+      </Shell>,
+    );
+    void act(() => fireEvent.click(getByText('toggle')));
+    expect(onCollapsedChange).toHaveBeenCalledTimes(1);
+    expect(onCollapsedChange.mock.calls[0]?.[0]?.left).toBe(true);
+  });
+
+  it('partial control: an uncontrolled region still updates internal state', () => {
+    // Per the prop contract: when a region's key is present in `collapsed`,
+    // that region is controlled; keys NOT present stay internal. Toggling
+    // an uncontrolled region must still commit to internal state — the
+    // partial controlled prop should not freeze every region.
+    function Probe() {
+      const { toggle, collapsed } = useShell();
+      return (
+        <>
+          <button
+            type="button"
+            onClick={() => {
+              toggle('right');
+            }}
+          >
+            toggle-right
+          </button>
+          <span data-testid="left-collapsed">{String(collapsed.left)}</span>
+          <span data-testid="right-collapsed">{String(collapsed.right)}</span>
+        </>
+      );
+    }
+    const onCollapsedChange = vi.fn();
+    const { getByText, getByTestId } = render(
+      <Shell
+        defaultSizes={{ left: 240, right: 280 }}
+        collapsed={{ left: false }}
+        onCollapsedChange={onCollapsedChange}
+      >
+        <Shell.Center>
+          <Probe />
+        </Shell.Center>
+      </Shell>,
+    );
+    expect(getByTestId('right-collapsed').textContent).toBe('false');
+    void act(() => fireEvent.click(getByText('toggle-right')));
+    // Right is uncontrolled, so internal state must commit.
+    expect(getByTestId('right-collapsed').textContent).toBe('true');
+    // Left stays controlled at false.
+    expect(getByTestId('left-collapsed').textContent).toBe('false');
+    // Snapshot fires with both keys present.
+    expect(onCollapsedChange).toHaveBeenCalledTimes(1);
+    expect(onCollapsedChange.mock.calls[0]?.[0]?.left).toBe(false);
+    expect(onCollapsedChange.mock.calls[0]?.[0]?.right).toBe(true);
+  });
 });

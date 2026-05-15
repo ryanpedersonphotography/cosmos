@@ -1,7 +1,7 @@
 .ft {
   display: flex;
   flex-direction: column;
-  padding: var(--shell-pad-xs) 0;
+  padding: var(--shell-space-4) 0;
   font-size: var(--shell-text-sm);
   color: var(--shell-fg-muted-color);
 }
@@ -9,10 +9,10 @@
 .ft-row {
   display: flex;
   align-items: center;
-  gap: var(--shell-pad-xs);
+  gap: var(--shell-space-4);
   width: 100%;
   height: 22px;
-  padding-right: var(--shell-pad-sm);
+  padding-right: var(--shell-space-6);
   background: transparent;
   border: 0;
   color: inherit;

@@ -65,7 +65,8 @@ describe('ARCHITECTURE.md is honest about the codebase', () => {
 
   it('every CSS entry point mentioned in §2 exists on disk', () => {
     const cssPaths = [
-      'src/tokens/tokens.css',
+      'src/tokens/foundation.css',
+      'src/tokens/themes/default-dark.css',
       'src/tokens/themes/default-light.css',
       'src/tokens/themes/ocean-dark.css',
       'src/tokens/themes/ocean-light.css',
@@ -168,4 +169,32 @@ describe('style / theme content contract', () => {
       ).toEqual([]);
     }
   });
+});
+
+/**
+ * Stale-CSS guard — every legacy CSS output from the pre-refactor contract
+ * must be absent from both `src/tokens/` and `dist/`. Past renames left orphan
+ * files behind that had to be removed by hand. The build now wipes generated
+ * dirs before regenerating, and `clean: true` wipes dist/; this test locks in
+ * that hygiene.
+ */
+describe('stale-CSS guard', () => {
+  const STALE_PATHS = [
+    'src/tokens/tokens.css',
+    'src/tokens/styles.css',
+    'src/tokens/light.css',
+    'src/tokens/themes/ocean.css',
+    'src/tokens/styles/manhattan.css',
+    'src/tokens/styles/soho.css',
+    'dist/tokens.css',
+    'dist/styles.css',
+    'dist/themes/ocean.css',
+    'dist/styles/manhattan.css',
+    'dist/styles/soho.css',
+  ];
+  for (const p of STALE_PATHS) {
+    it(`${p} does not exist`, () => {
+      expect(existsSync(resolve(REPO, p))).toBe(false);
+    });
+  }
 });

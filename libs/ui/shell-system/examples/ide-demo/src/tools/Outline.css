@@ -1,7 +1,7 @@
 .ol {
   display: flex;
   flex-direction: column;
-  padding: var(--shell-pad-xs) 0;
+  padding: var(--shell-space-4) 0;
   font-size: var(--shell-text-sm);
   font-family: var(--shell-font-mono);
 }
@@ -9,9 +9,9 @@
 .ol-row {
   display: flex;
   align-items: center;
-  gap: var(--shell-pad-sm);
+  gap: var(--shell-space-6);
   height: 22px;
-  padding-right: var(--shell-pad-sm);
+  padding-right: var(--shell-space-6);
   color: var(--shell-fg-muted-color);
   transition: background var(--shell-dur-fast) var(--shell-ease);
 }

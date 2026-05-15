@@ -1,10 +1,10 @@
 .wel {
   display: flex;
   flex-direction: column;
-  gap: var(--shell-pad-xl);
+  gap: var(--shell-space-20);
   height: 100%;
   min-height: 0;
-  padding: var(--shell-pad-xl) var(--shell-pad-xl);
+  padding: var(--shell-space-20) var(--shell-space-20);
   background: var(--shell-bg-0-color);
   color: var(--shell-fg-color);
   overflow: auto;
@@ -13,7 +13,7 @@
 .wel-header {
   display: flex;
   flex-direction: column;
-  gap: var(--shell-pad-sm);
+  gap: var(--shell-space-6);
 }
 
 .wel-title {
@@ -33,14 +33,14 @@
 .wel-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: var(--shell-pad-xl);
+  gap: var(--shell-space-20);
 }
 
 .wel-card {
   display: flex;
   flex-direction: column;
-  gap: var(--shell-pad-sm);
-  padding: var(--shell-pad-lg);
+  gap: var(--shell-space-6);
+  padding: var(--shell-space-14);
   background: var(--shell-bg-1-color);
   border: 1px solid var(--shell-border-color);
   border-radius: var(--shell-radius-chip);
@@ -67,7 +67,7 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--shell-pad-md);
+  gap: var(--shell-space-10);
   padding: 2px 0;
 }
 
@@ -95,7 +95,7 @@
 
 .wel-foot {
   margin-top: auto;
-  padding-top: var(--shell-pad-lg);
+  padding-top: var(--shell-space-14);
   border-top: 1px solid var(--shell-border-color);
 }
 

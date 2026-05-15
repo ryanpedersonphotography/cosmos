@@ -9,7 +9,7 @@
   border-radius: var(--shell-radius-input);
   font-family: var(--shell-font-sans);
   font-size: var(--shell-text-sm);
-  min-width: 220px;
+  min-width: var(--shell-size-menu-min);
 }
 
 .shell-add-tool-menu-label {

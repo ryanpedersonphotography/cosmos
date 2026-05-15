@@ -8,7 +8,7 @@ A creative-writing workspace built on shell-system. Demonstrates:
 - **Four modes** (Draft / Outline / Brainstorm / Review) — each remaps the Shell layout and the DockSurface contents.
 - **Autosave** per-story drafts via the `StoryEditor` tool's own localStorage.
 - **Layout persistence** via `useLocalStorageLayout`.
-- **Light/dark toggle** via the `.shell-light` class.
+- **Light/dark toggle** via explicit `shell-mode-dark` / `shell-mode-light` classes.
 
 ## Run
 

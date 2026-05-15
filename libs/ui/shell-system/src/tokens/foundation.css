@@ -1,0 +1,42 @@
+/**
+ * shell-system tokens — generated from tokens/*.json by style-dictionary.
+ * Do NOT hand-edit. Run `pnpm tokens` to regenerate after changing JSON sources.
+ * 
+ * Foundation — raw design scales at :root. Required.
+ * A theme×mode file and a style file are also required to render a Shell.
+ */
+
+:root {
+  --shell-space-0: 0;
+  --shell-space-1: 1px;
+  --shell-space-2: 2px;
+  --shell-space-4: 4px;
+  --shell-space-6: 6px;
+  --shell-space-8: 8px;
+  --shell-space-10: 10px;
+  --shell-space-12: 12px;
+  --shell-space-14: 14px;
+  --shell-space-16: 16px;
+  --shell-space-20: 20px;
+  --shell-space-24: 24px;
+  --shell-space-28: 28px;
+  --shell-space-32: 32px;
+  --shell-space-40: 40px;
+  --shell-space-48: 48px;
+  --shell-space-56: 56px;
+  --shell-space-64: 64px;
+  --shell-space-80: 80px;
+  --shell-space-96: 96px;
+  --shell-radius-pill: 9999px; /** Pill shape — primitive, not a style-axis choice */
+  --shell-font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --shell-font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --shell-leading-tight: 1.25;
+  --shell-leading-base: 1.4;
+  --shell-dur-fast: 0.12s;
+  --shell-dur-med: 0.18s;
+  --shell-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --shell-z-tab: 10;
+  --shell-z-handle: 20;
+  --shell-z-popup: 100;
+  --shell-z-modal: 1000;
+}

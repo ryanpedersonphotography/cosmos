@@ -9,20 +9,23 @@ import { resolve } from 'node:path';
  * resolved root values. Per W3C CSS Custom Properties Level 1, custom-
  * property values substitute `var()` at computed-value time, and
  * inheritance copies the substituted value — so a descendant matched only
- * by `.shell-theme-ocean` would otherwise see the root-baked default-dark
- * color even when its own `--shell-bg-2` is overridden.
+ * by a different theme scope would otherwise inherit the baked colors of
+ * whichever theme happens to live at :root.
  *
- * Runtime proof: examples/ide-demo/e2e/themes.spec.ts (split-across-
- * ancestors). This test is the fast pre-flight that catches the build
- * regression cheaper than spinning up Playwright.
+ * Under the post-refactor contract, default-dark is no longer the implicit
+ * :root baseline — it's a scoped class like every other theme×mode pair.
+ * All four scopes use the same-element compound selector
+ * `.shell-theme-X.shell-mode-Y` (no split-across-ancestors, no
+ * `:root.X, .X` dual form).
  */
 
 const ROOT = resolve(__dirname, '..');
 
-const SCOPES = [
-  'src/tokens/themes/default-light.css',
-  'src/tokens/themes/ocean-dark.css',
-  'src/tokens/themes/ocean-light.css',
+const SCOPES: { file: string; theme: string; mode: string }[] = [
+  { file: 'src/tokens/themes/default-dark.css', theme: 'default', mode: 'dark' },
+  { file: 'src/tokens/themes/default-light.css', theme: 'default', mode: 'light' },
+  { file: 'src/tokens/themes/ocean-dark.css', theme: 'ocean', mode: 'dark' },
+  { file: 'src/tokens/themes/ocean-light.css', theme: 'ocean', mode: 'light' },
 ];
 
 const ALIASES: { alias: string; channel: string }[] = [
@@ -34,16 +37,20 @@ const ALIASES: { alias: string; channel: string }[] = [
 
 describe('cascade fix — *-color aliases re-emit at every theme/mode scope', () => {
   beforeAll(() => {
-    if (SCOPES.some((f) => !existsSync(resolve(ROOT, f)))) {
+    if (SCOPES.some(({ file }) => !existsSync(resolve(ROOT, file)))) {
       execSync('pnpm tokens', { cwd: ROOT, stdio: 'inherit' });
     }
   }, 60_000);
 
-  for (const scope of SCOPES) {
-    describe(scope, () => {
+  for (const { file, theme, mode } of SCOPES) {
+    describe(file, () => {
       let css: string;
       beforeAll(() => {
-        css = readFileSync(resolve(ROOT, scope), 'utf8');
+        css = readFileSync(resolve(ROOT, file), 'utf8');
+      });
+
+      it(`uses the same-element compound selector .shell-theme-${theme}.shell-mode-${mode}`, () => {
+        expect(css).toContain(`.shell-theme-${theme}.shell-mode-${mode}`);
       });
 
       for (const { alias, channel } of ALIASES) {
@@ -51,7 +58,7 @@ describe('cascade fix — *-color aliases re-emit at every theme/mode scope', ()
           const re = new RegExp(
             `${alias.replace(/-/g, '\\-')}\\s*:\\s*hsl\\(var\\(${channel.replace(/-/g, '\\-')}\\)`,
           );
-          expect(css, `${scope}: must re-emit ${alias}`).toMatch(re);
+          expect(css, `${file}: must re-emit ${alias}`).toMatch(re);
         });
       }
     });

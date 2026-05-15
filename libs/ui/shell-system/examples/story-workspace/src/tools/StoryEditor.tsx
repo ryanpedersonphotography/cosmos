@@ -12,6 +12,15 @@ interface StoryEditorParams {
 
 const STORAGE_PREFIX = 'story-workspace.draft.';
 
+interface StoredDraft {
+  title?: unknown;
+  body?: unknown;
+}
+
+function isStoredDraft(value: unknown): value is StoredDraft {
+  return typeof value === 'object' && value !== null;
+}
+
 /**
  * StoryEditor — a minimalist textarea-based prose editor with per-story
  * localStorage persistence. Zero shell-system imports; the tool only
@@ -28,9 +37,10 @@ export function StoryEditor({ params }: { params?: StoryEditorParams }) {
     const raw = window.localStorage.getItem(`${STORAGE_PREFIX}${storyId}`);
     if (!raw) return;
     try {
-      const parsed = JSON.parse(raw);
-      if (typeof parsed?.title === 'string') setTitle(parsed.title);
-      if (typeof parsed?.body === 'string') setBody(parsed.body);
+      const parsed = JSON.parse(raw) as unknown;
+      if (!isStoredDraft(parsed)) return;
+      if (typeof parsed.title === 'string') setTitle(parsed.title);
+      if (typeof parsed.body === 'string') setBody(parsed.body);
     } catch {
       // Corrupted draft — start fresh.
     }

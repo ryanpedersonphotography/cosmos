@@ -20,7 +20,7 @@ Adding a sixth style is mechanical: append one `[name, intent]` entry to `STYLE_
 
 ## Multi-axis selector strategy (when adding a 3rd color axis)
 
-The current `theme × mode` compound emits 3 selectors per combination to support split-across-ancestors application. A third independent color axis would push this to 7+ selectors per compound. See ARCHITECTURE.md §3.4 "Selector cost at N axes" for the two documented mitigations. Pick before implementing the third axis — the choice constrains the JSON layout.
+Under the 2026-05 refactor, all three appearance classes live on the same element and theme × mode emits a single compound selector per combination (`.shell-theme-X.shell-mode-Y`). A third independent color axis would push this to one three-way compound per cell of the matrix. Pick the layout strategy before implementing the third axis — the choice constrains the JSON layout and the build's source-merge ordering.
 
 ## Publish to npm
 

@@ -1,5 +1,6 @@
-export { DockSurface } from './dock-surface';
+export { DockSurface, addDockPanel } from './dock-surface';
 export type {
+  AddDockPanelOptions,
   DockSurfaceProps,
   DockTool,
   DockPanelSpec,

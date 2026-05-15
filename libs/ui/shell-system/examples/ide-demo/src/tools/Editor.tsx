@@ -18,8 +18,10 @@ createRoot(root).render(
   </StrictMode>,
 );
 `,
-  'App.tsx': `import 'shell-system/tokens.css';
-import 'shell-system/styles.css';
+  'App.tsx': `import 'shell-system/foundation.css';
+import 'shell-system/themes/default-dark.css';
+import 'shell-system/styles/voyager.css';
+import 'shell-system/components.css';
 import 'shell-system/dockview-theme.css';
 
 import {
@@ -28,7 +30,10 @@ import {
 
 export function App() {
   return (
-    <Shell defaultSizes={{ top: 32, left: 240, right: 280, bottom: 200, footer: 22 }}>
+    <Shell
+      className="shell-theme-default shell-mode-dark shell-style-voyager"
+      defaultSizes={{ top: 32, left: 240, right: 280, bottom: 200, footer: 22 }}
+    >
       <Shell.Top><Toolbar>{/* ... */}</Toolbar></Shell.Top>
       <Shell.Left><Panel>{/* FileTree */}</Panel></Shell.Left>
       <Shell.Center><DockSurface tools={dockTools} /></Shell.Center>
