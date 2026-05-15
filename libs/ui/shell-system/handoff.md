@@ -1,195 +1,196 @@
-**Status:** 2026-05 heavy refactor in progress through Phase 7. Public CSS API rewritten around `foundation.css` and `components.css`; theme × mode selectors are same-element compound (`.shell-theme-X.shell-mode-Y`); every axis carries an explicit class (no implicit dark, no classless Voyager); each style file is now a self-contained component-style contract via build-time `voyager.json` source merge. README + ROADMAP + this handoff updated. ARCHITECTURE.md update is the remaining doc work (its own follow-up); Phase 8 verification (full pipeline + stale-CSS sweep + codex scan) still to run.
+**Status:** 2026-05 design-system refactor shipped and pushed (`6b0a087`, master). Every appearance axis is explicit, the foundation/style content split is real, the dockview-react black-strip is fixed, and the public CSS API is reshaped (`foundation.css` + `components.css` replace `tokens.css` + `styles.css`; `themes/<theme>-<mode>.css` use same-element compound selectors). All medium + low review findings landed in the same commit. New public helpers: `makePanelSpecFromToolPick` and `addDockPanel`. Working tree clean.
 **Last updated:** 2026-05-14
 
 ## Goal
 
-`shell-system` is a UI-lib-free React component library for IDE-style application shells. Six primitives (`Shell`, `Panel`, `Toolbar`, `Splitter`, `SplitSurface`, `DockSurface`), three orthogonal theming axes (Style × Theme × Mode) compiled by Style Dictionary, three orthogonal seam systems (tool catalog, modes, persistence), three Vite-based example apps that exercise every seam. Dual ESM+CJS, strict TypeScript + 2026 lint stack, co-located CSS, generated tokens.
+`shell-system` is a UI-lib-free React component library for IDE-style application shells. Six primitives (`Shell`, `Panel`, `Toolbar`, `Splitter`, `SplitSurface`, `DockSurface`), three orthogonal appearance axes (Theme × Mode × Style) compiled by Style Dictionary, three orthogonal seam systems (tool catalog, modes, persistence), three Vite-based example apps that exercise every seam. Dual ESM+CJS, strict TypeScript + 2026 lint stack, co-located CSS, generated tokens.
 
 ## Where things stand
 
-### Library — `/Users/ryanpederson/Cosmos/shell-system/`
-
-- `package.json` — v0.1.0, `private: true`, `UNLICENSED`. Peer: react `^18 || ^19`. Runtime deps: `dockview-react@^6.2.2` · `react-resizable-layout@^0.7.3` · `react-resizable-panels@^4.11.1`. Exports: `.`, `./foundation.css`, `./components.css`, `./dockview-theme.css`, `./themes/{default-dark,default-light,ocean-dark,ocean-light}.css`, `./styles/{voyager,nautilus,meadow,observatory,lantern}.css`. Removed legacy CSS export aliases stay covered by tests.
-- `src/` — six primitive folders, plus `tool-catalog/` (registry + ToolHost + AddToolMenu — demoted to plain buttons + named `<section>` groups, no `role="menu"`), `persistence/`, `internal/` (cx, Slot, useSplitter), `tokens/` (generated CSS — never hand-edit), `types/`.
-- `src/shell/shell.tsx` — six region components now accept `as?: ShellRegionElement` (narrow union: `'header' | 'aside' | 'main' | 'footer' | 'section' | 'div'`) for nested-shell scenarios. Defaults stay semantic.
-- `tokens/` — JSON SSOT. Restructured in the 2026-05 refactor.
-  - `foundation.json` — raw scales only: `space-*`, `font-*`, `leading-*`, motion (`dur-*`, `ease`), z-indices, `radius-pill`; component-style tokens live in `styles/voyager.json`.
-  - `color-aliases.json` — `*-color` aliases (`hsl(var(--shell-*))`) re-emitted at every theme×mode scope per the cascade fix (W3C CSS Custom Properties Level 1 § computed-value-time substitution).
-  - `styles/voyager.json` — **full baseline component-style contract**: radii, `pad-*`, `size-*`, `text-*`, `weight-*`, `letter-spacing-*`, `divider-size`, `opacity-*`. Voyager is no longer a no-op identity — it declares the complete style surface.
-  - `styles/{nautilus,meadow,observatory,lantern}.json` — overrides on top of voyager. Each one's generated CSS file carries the full component-style surface because the build sources `[foundation.json, voyager.json, <style>.json]` and last-source-wins.
-  - `themes/{default,ocean}/{dark,light}.json` — palette only, no geometry.
-- `scripts/build-tokens.mjs` — Style Dictionary driver. Pre-build clean step (`rmSync` of `src/tokens/foundation.css`, `src/tokens/themes/`, `src/tokens/styles/`, plus defensive legacy paths) wipes generated CSS before each run. `BUILDS` table emits 10 files: `foundation.css` at `:root`, four theme×mode files at `.shell-theme-X.shell-mode-Y`, five style files at `.shell-style-X`. Non-Voyager style builds source `voyager.json` alongside their own JSON; the filter (`endsWith('styles/voyager.json') || endsWith('styles/<name>.json')`) keeps the merged output self-contained. The `src/tokens/dockview-theme.css` hand-authored bridge file lives at the directory root and is NOT touched by the clean step.
-- `eslint.config.js` — flat config, ESLint v10. `strictTypeChecked` + `stylisticTypeChecked` + React + react-hooks + react-compiler. Covers `examples/**` with a scoped `disableTypeChecked` override for `e2e/**` + `playwright.config.ts` (those files aren't in each example's tsconfig `include`).
-- `biome.json` — v2.4.15. `useSemanticElements` / `useAriaPropsForRole` / `useAriaPropsSupportedByRole` / `useFocusableInteractive` scoped to resize-handle files only (was global disable). `useKeyWithClickEvents` re-enabled globally.
-- `tests/` — 25 files, 231 tests.
-  - `tests/architecture-invariants.test.ts` (6 tests) — public-export contract + **two new content-invariant tests** that lock style/theme separation. Style JSONs may not declare color tokens or `radius-pill`; theme JSONs may not declare geometry/typography tokens. Uses a local `readdirSync` helper (workspace runs Node 20 — fs.globSync unavailable).
-  - `tests/cascade-invariant.test.ts` (12 tests) — CSS-text guard that every theme/mode scope re-emits the `*-color` aliases.
-  - `tests/style-tokens.test.ts` (13 tests) — per-style assertions for all 5; counter-style invariant narrowed to axis-defining tokens (radius-input, size-header, size-toolbar, pad-toolbar-item); dead-override loop exempts Voyager (it IS the source of baseline values).
-  - `tests/css-exports.test.ts` (12 tests) — per-style emission + exports map; asserts old manhattan.css/soho.css export paths are gone.
-  - `tests/shell.test.tsx` (24 tests) — landmark defaults + new `as` opt-out test.
-  - `tests/add-tool-menu.test.tsx` (6 tests) — uses `within(menu).getAllByRole('button' | 'region')` after the role demote.
-- `dist/` — gitignored. After build: ESM/CJS/DTS sizes carried over from prior session (re-measure on Phase 8). CSS output is now 11 files: `foundation.css`, `components.css`, `dockview-theme.css`, 4× `themes/{default-dark,default-light,ocean-dark,ocean-light}.css`, 5× `styles/{voyager,nautilus,meadow,observatory,lantern}.css`. Legacy CSS files are gone (`clean: true` in tsup wipes `dist/` before each build).
-- `README.md` — refreshed for 5-style matrix + new theme file naming. Style intent matrix is the full 2×2 + balanced center, no future placeholders.
-- `ARCHITECTURE.md` — §3.4 "Where to apply appearance classes" (Shell-root canonical, `<html>` is SSR exception), §3.4 "Selector cost at N axes", §3.6 Shell.as escape hatch, §2 CSS file tree expanded.
-- `ROADMAP.md` — created in PR 2 (commit `7819016`); style-axis breadth note rewritten in commit `e0975bf` to talk about token-coverage breadth (which primitives could move into style-axis control later) rather than "third style coming".
-
-### Examples — `examples/{ide-demo,story-workspace,db-explorer}/`
-
-- All three Vite apps build clean and are now in lint + format scope.
-- ide-demo `appearance.ts`: `AppearanceStyle = 'voyager' | 'nautilus' | 'meadow' | 'observatory' | 'lantern'`. Voyager's option has required `className: 'shell-style-voyager'` so the explicit baseline class is exercised in the demo, not bypassed.
-- ide-demo e2e: 27 tests (was 18).
-  - 4 smoke + 5 style smokes (one per style) + 4 tool-catalog + 3 themes + 5 style measurement blocks + 1 counter-direction + 1 triple-axis composition + 4 misc.
-  - Voyager test asserts `.shell-style-voyager` provides the full baseline style surface, then strips and reapplies it to prove the demo cannot fall back to an implicit style baseline.
-- Vite servers pinned at `127.0.0.1` with `strictPort: true` (5183 / 5184 / 5185).
-
-### Commit chain this session (master, atop `13146a7`)
+### Commit chain on master (atop `13146a7`)
 
 ```
+6b0a087  Design-system: explicit axes, foundation/style split, Dockview bridge   ← this session
 e0975bf  Lock the 5-style matrix: Voyager / Nautilus / Meadow / Observatory / Lantern
 7819016  Token cleanup: symmetric theme×mode naming + Manhattan/SoHo scale coupling
 446b351  Address 2026-05 review: contract fixes, a11y, lint scope, cascade test
+13146a7  Docs: refresh ARCHITECTURE.md + handoff after the 2026 session
+346c889  Adopt 2026 React/TS lint stack: strict ESLint + Biome v2
 ```
 
-Three commits, all green, no fix-list. Branch is 10 commits ahead of `origin/master` (the 3 above + 7 from prior sessions).
+`6b0a087` is 72 files changed (+1869 / −871). Pushed to `origin/master`. Working tree clean.
+
+### Public CSS API (current)
+
+Consumer imports — minimum is foundation + one theme×mode + one style + components:
+
+```ts
+import 'shell-system/foundation.css';            // raw scales at :root — required
+import 'shell-system/themes/default-dark.css';   // .shell-theme-default.shell-mode-dark
+import 'shell-system/themes/default-light.css';  // .shell-theme-default.shell-mode-light
+import 'shell-system/themes/ocean-dark.css';     // .shell-theme-ocean.shell-mode-dark
+import 'shell-system/themes/ocean-light.css';    // .shell-theme-ocean.shell-mode-light
+import 'shell-system/styles/voyager.css';        // .shell-style-voyager — full baseline-style contract
+import 'shell-system/styles/nautilus.css';       // .shell-style-nautilus
+import 'shell-system/styles/meadow.css';         // .shell-style-meadow
+import 'shell-system/styles/observatory.css';    // .shell-style-observatory
+import 'shell-system/styles/lantern.css';        // .shell-style-lantern
+import 'shell-system/components.css';            // primitive component CSS — required
+import 'shell-system/dockview-theme.css';        // optional, only when using DockSurface
+```
+
+All three appearance classes live on ONE element — default `<Shell>` root, SSR exception `<html>`. No split-across-ancestors. No implicit baseline (every axis carries an explicit class).
+
+Removed export paths (asserted absent by `tests/css-exports.test.ts`): `./tokens.css`, `./styles.css`, `./themes/ocean.css`, `./styles/manhattan.css`, `./styles/soho.css`.
+
+### Source token layout
+
+- `tokens/foundation.json` — raw scales only: `space-*`, `font-{sans,mono}`, `leading-*`, motion (`dur-*`, `ease`), z-indices, `radius-pill`. NOTHING component-level lives here.
+- `tokens/color-aliases.json` — `*-color` HSL aliases re-emitted at every theme×mode scope. Cascade-correctness depends on this.
+- `tokens/styles/voyager.json` — **full baseline component-style contract**: `radius-*`, `pad-*`, `size-*` (including the new `size-menu-min: 220px`), `divider-size`, `text-*`, `weight-*`, `letter-spacing-*`, `opacity-*`. Plus deprecated `pad-2xs..xl` aliases relocated here (a follow-up can delete them).
+- `tokens/styles/{nautilus,meadow,observatory,lantern}.json` — overrides on top of voyager. Build sources `[foundation.json, voyager.json, <style>.json]` and the filter keeps the emitted CSS self-contained.
+- `tokens/themes/{default,ocean}/{dark,light}.json` — palette only, no geometry.
+
+### Generated CSS (committed; `pnpm tokens` regenerates)
+
+- `src/tokens/foundation.css` (`:root`)
+- `src/tokens/themes/{default-dark,default-light,ocean-dark,ocean-light}.css` (same-element compound `.shell-theme-X.shell-mode-Y`)
+- `src/tokens/styles/{voyager,nautilus,meadow,observatory,lantern}.css` (`.shell-style-X` — simple class)
+- `src/tokens/dockview-theme.css` — **hand-authored** bridge. Selector is `.shell-dockview-theme, .shell-dockview-theme [class*='dockview-theme-']` — the inner-class match is load-bearing (see Dockview note below).
+
+`scripts/build-tokens.mjs` has a pre-build clean step that wipes `src/tokens/foundation.css`, `src/tokens/themes/`, and `src/tokens/styles/` (plus defensive legacy paths) before each run. It does NOT touch `src/tokens/dockview-theme.css`.
+
+### New public API surface
+
+- `addDockPanel(api, spec, { tools: registry.tools })` — exported from `src/dock-surface/index.ts` + `src/index.ts`. Appends a panel via the live Dockview API without remounting `<DockSurface>` (which would reset tab/local tool state).
+- `makePanelSpecFromToolPick({ registry, pick, savedConfigurations, id })` — exported from `src/tool-catalog/index.ts` + `src/index.ts`. Resolves built-in AND saved configs before baking params into a `DockPanelSpec`. Companion to the existing `registry.makePanelSpec(...)` which only resolves built-ins.
+- `SavedConfigurationsStorage.clear()` is now REQUIRED on the interface. Bundled localStorage adapter enumerates and removes prefix-keyed entries; custom adapters must do the equivalent (server DELETE, IndexedDB clear, etc.). Hook's `clear()` delegates, so untouched-but-on-disk configs are wiped too.
+
+### Demo apps
+
+- `examples/ide-demo/src/appearance.ts` — explicit `shell-theme-default`, `shell-mode-{dark,light}`, `shell-style-{voyager,nautilus,meadow,observatory,lantern}`. No implicit baseline.
+- `examples/db-explorer/` — uses the new `QueryResultBus` pattern (live callbacks flow through a host bus, not `DockPanelSpec.params`).
+- `examples/story-workspace/` — uses the new `addDockPanel` + `makePanelSpecFromToolPick` helpers; light-mode tab strip renders correctly now (Dockview bridge fix).
+- All three Vite apps build clean.
+
+### Gates (final state)
+
+- `pnpm tokens` ✅ — 10 generated CSS files
+- `pnpm typecheck` ✅
+- `pnpm check` (Biome 115 files) ✅
+- `pnpm lint` ✅ — 0 errors, 7 warnings (down from 37 — most pre-existing warnings cleared during this session)
+- `pnpm test` ✅ — **260/260** unit tests across 26 files
+- `pnpm build` ✅
+- `pnpm --filter ide-demo build` ✅
+- `pnpm --filter db-explorer build` ✅
+- `pnpm --filter story-workspace build` ✅
+- `pnpm --filter ide-demo e2e` ✅ — **27/27**
+- Stale-CSS sweep: empty
 
 ### Working tree
 
-Two uncommitted items, both intentional / pre-existing:
-
-- `ARCHITECTURE.md` + `README.md` — small doc-staleness tweaks made during this handoff prep (removed "future styles fill the unclaimed quadrants" placeholder text now that all 5 quadrants are filled; tightened the `tokens/` directory listing). Either fold into the next commit, or commit standalone as "Docs: refresh after 5-style matrix" — both are fine.
-- `handoff.prior-session.md` — pre-existing untracked file from before this session chain. Can be removed (`git rm handoff.prior-session.md` once you've extracted anything useful) or committed as-is.
+Clean. Nothing uncommitted.
 
 ## Resume instructions
 
-For a fresh-context agent picking up this repo mid-refactor:
+For a fresh-context agent picking up this repo:
 
-1. **Verify checkout.** `cd /Users/ryanpederson/Cosmos/shell-system && git status && git log --oneline -6`. The 2026-05 refactor branch should show staged/unstaged Phase 1–7 work; if it's already squashed and on `master`, `pnpm install` to relink the workspace.
-2. **Finish Phase 7 docs.** ARCHITECTURE.md still needs three sections updated (§2 CSS entry-points list, §3.4 Theming axes, §6 Extension cheat-sheet) — see Phase 7 in `/Users/ryanpederson/.claude/plans/iridescent-weaving-rainbow.md` for the exact surgery. README.md, ROADMAP.md, and this handoff are already done.
-3. **Run Phase 8 verification.** The full pipeline should be green:
-   ```
-   pnpm clean
-   pnpm tokens                          # regenerate src/tokens/**/*.css from JSON
-   pnpm typecheck                       # lib
-   pnpm --filter ide-demo typecheck     # demo
-   pnpm lint                            # 0 errors expected
-   pnpm check                           # Biome
-   pnpm format:check
-   pnpm test                            # vitest
-   pnpm build                           # tsup — emits dist/foundation.css, dist/components.css, dist/themes/*.css, dist/styles/*.css, dist/dockview-theme.css
-   pnpm --filter ide-demo build
-   pnpm --filter ide-demo e2e
-   ```
-4. **Stale-CSS sweep — must print nothing:**
+1. **Verify checkout.** `cd /Users/ryanpederson/Cosmos/shell-system && git log --oneline -3`. HEAD should be `6b0a087`. If not, `git fetch && git checkout master && git pull`.
+2. **Install + smoke.** `pnpm install`. Then run the full gate:
    ```sh
-   find src/tokens dist -type f \( \
-     -name 'tokens.css' -o \
-     -name 'styles.css' -o \
-     -name 'light.css' -o \
-     -name 'ocean.css' -o \
-     -name 'manhattan.css' -o \
-     -name 'soho.css' \
-   \) -print
+   pnpm tokens && pnpm typecheck && pnpm check && pnpm lint && pnpm test && pnpm build && pnpm --filter ide-demo e2e
    ```
-   If anything prints, the build's `rmSync` clean step or `tsup`'s `clean: true` missed a path — fix before declaring green.
-5. **Visual sanity (optional).** `pnpm --filter ide-demo dev` → http://127.0.0.1:5183/. Cycle through every (theme × mode × style) cell — surfaces should recolor and density/radius should shift. Inspect the Shell root in DevTools: all three of `shell-theme-*`, `shell-mode-*`, `shell-style-*` must be on the same element in every combination.
-6. **Pick the next workstream once Phase 8 is green.** ROADMAP.md candidates:
-   - **Black Dockview strip** — orthogonal to all the recent style work. Needs `--dv-* → --shell-*` mapping extension in `src/tokens/dockview-theme.css` to cover dock header/tab surfaces, or a custom theme class passed to Dockview.
+   Expected: green across the board. 260/260 unit tests, 27/27 e2e.
+3. **Stale-CSS sweep** — must print nothing:
+   ```sh
+   find src/tokens dist -type f \( -name 'tokens.css' -o -name 'styles.css' -o -name 'light.css' -o -name 'ocean.css' -o -name 'manhattan.css' -o -name 'soho.css' \) -print
+   ```
+4. **Visual sanity (optional).** `pnpm --filter ide-demo dev` → http://127.0.0.1:5183/. Cycle through every (theme × mode × style) cell. All three classes should be co-present on the `.shell` root in every combination. Then `pnpm --filter story-workspace dev` → toggle light mode → confirm the Dockview tab strip is light beige, not near-black.
+5. **Pick the next workstream.** ROADMAP.md candidates, ordered by "small/cheap" first:
+   - **Delete the deprecated `pad-2xs..xl` aliases** from `tokens/styles/voyager.json`. They relocated there as a follow-up during the refactor; a usage grep against `src/` and `examples/` will tell you whether anything still consumes them. The CSS-tokenization invariant in `tests/invariants.test.ts` (the `--shell-pad-*` deprecation check) already discourages new use.
+   - **Clear the remaining 7 lint warnings** if desired. `pnpm lint` shows them; mostly `@typescript-eslint/no-unsafe-*` warnings in adapter seams (use-saved-tool-configurations, use-local-storage-layout, dock-surface, split-surface).
+   - **Add a third theme** (brass / moss / parchment / celestial). Recipe: `tokens/themes/<name>/{dark,light}.json` palette files + two BUILDS entries in `scripts/build-tokens.mjs` (one per mode; selector `.shell-theme-<name>.shell-mode-<mode>`; source includes `color-aliases.json` and `outputReferences: true`) + `tsup.config.ts` `TOKEN_CSS` rows + `package.json` exports + `tests/css-exports.test.ts` coverage. See ARCHITECTURE.md §6 cheat-sheet.
    - **Component-semantic color tokens** (`panel-bg`, `panel-header-bg`, `panel-body-bg`). Cross-cuts the theme axis; re-opens the `*-color` cascade pattern.
-   - **Style axis token-coverage breadth** — splitter handle thickness, panel body padding, tab geometry, motion durations could move into style-axis control. ROADMAP.md captures the inventory.
-   - **Delete the deprecated `pad-2xs..xl` aliases** from `tokens/styles/voyager.json` if a usage sweep confirms they're unreferenced (Phase 1 relocated them as a follow-up).
-   - **Add a third theme** (brass / moss / parchment / celestial) using the existing `tokens/themes/<name>/{dark,light}.json` pattern + cascade rule (`color-aliases.json` + `outputReferences: true`).
-   - **Publish to npm.** Pre-reqs in ROADMAP.md.
+   - **Style-axis token-coverage breadth** — splitter handle thickness, panel body padding, tab geometry, motion durations could move into style-axis control. ROADMAP.md has the inventory.
+   - **Publish to npm.** Pre-reqs in ROADMAP.md (license, version bump from 0.1.0, CHANGELOG, removing `private: true`).
 
 ## Decisions awaiting user
 
-- **ARCHITECTURE.md update.** Reserved for a follow-up step (not done in this Phase 7 doc pass). Three sections need surgery — see resume step 2.
-- **Codex / reviewer scan.** Phase 8 plan calls for the standard verification gate; running a codex-style review pass over the refactor is optional but recommended before merge.
-- **`handoff.prior-session.md`** — pre-existing untracked file, frozen snapshot of an earlier session. Do not edit. Remove or keep as-is at the user's discretion.
+None. The refactor + every flagged review finding shipped together in `6b0a087`. Open follow-ups (the bullets in resume step 5) are all optional next-steps, not blocked decisions.
 
 ## Friction / lessons
 
-These hurt during the session and would hurt again if the next agent doesn't know them. Saved as memory entries in `~/.claude/projects/-Users-ryanpederson-Cosmos-shell-system/memory/` for future sessions; surfacing here for in-context reading too.
+These hurt during the session and would hurt again. Saved as memory entries in `~/.claude/projects/-Users-ryanpederson-Cosmos-shell-system/memory/`; surfacing for in-context reading:
 
-- **Workspace runs Node 20**, despite `@types/node@^22` in devDependencies. Don't use `fs.globSync` or other Node 22+ runtime APIs — code will typecheck clean and fail at execution. The invariant test uses a local `readdirSync`-based `listFiles` helper instead.
-- **`getComputedStyle().letterSpacing` returns px even when the CSS source is em.** A `parseEm` helper that just strips `em` will return wrong numbers. Assert em values in unit tests against the generated CSS text (vitest), not in Playwright. The `panelHeaderLetterSpacing` field was deleted from `measureChrome` because of this.
-- **Explicit-baseline classes need absence-and-reapply tests.** Voyager's e2e test must prove the class supplies the baseline style variables and that removing it removes that style surface. Do not compare class-applied measurements to themselves.
-- **CSS Variable Cascade fix** is load-bearing — the `*-color` aliases (e.g. `--shell-bg-2-color: hsl(var(--shell-bg-2))`) re-emit at every theme×mode scope because custom-property `var()` substitution happens at computed-value time, and inheritance copies the substituted value. Without re-emission, a Shell-root descendant overridden with a different theme×mode class would inherit baked colors from the ancestor scope. `tests/cascade-invariant.test.ts` (CSS-text) guards this and now covers four scopes (default-dark joins now that it lives at `.shell-theme-default.shell-mode-dark` rather than `:root`). **Do not remove `color-aliases.json` from any theme×mode build** without re-checking that test.
-- **Voyager is not an identity transform** under the 2026-05 contract — it now declares the full component-style baseline (radii, sizes, paddings, text scale, weights, tracking, opacity, divider thickness). Tests that strip `.shell-style-voyager` should expect style variables to disappear while theme+mode variables remain.
-- **`src/tokens/themes/` and `src/tokens/styles/` are generated-only.** The `scripts/build-tokens.mjs` pre-build clean step wipes them entirely. Anything hand-authored there will be lost on the next `pnpm tokens`. The only hand-authored CSS in `src/tokens/` is `dockview-theme.css`, which lives at the directory root and is NOT touched by the clean step.
-- **The `radius-pill: 9999px` token** lives in `tokens/foundation.json`, NOT in any style file. The content-invariant test in `tests/architecture-invariants.test.ts` explicitly forbids `radius-pill` from style JSONs because pill is a primitive shape, not a style-axis decision.
-- **Style files may not declare color tokens; theme files may not declare geometry tokens.** Two invariant tests in `tests/architecture-invariants.test.ts` enforce this at the JSON layer before generated CSS. Adding `bg-*`, `fg-*`, `accent`, `border`, `ring`, `tab-group`, `status-`, or `tone-` to any style JSON fails the gate; adding `radius-*`, `size-*`, `pad-*`, `space-*`, `text-*`, `weight-*`, `letter-spacing-*`, `divider-*`, `opacity-*`, `dur-*`, `ease`, or `leading-` to any theme JSON fails symmetrically.
-- **Dead-override invariant** in `tests/style-tokens.test.ts` catches lazy style files — a style declaring a token at its baseline value (e.g., Lantern's first draft had `pad-toolbar-item: {space-6}` which equals baseline) fails the test. Voyager is exempt because it IS the baseline source. If intent ("use the baseline because it's already correct") needs to be visible, put it in the `_design-intent` comment.
-- **Counter-style overlap test** is narrowed to axis-defining tokens only (`radius-input`, `size-header`, `size-toolbar`, `pad-toolbar-item`). Two styles can reasonably share incidental values like `weight-header: 600` (Nautilus + Observatory are both "precise"). The strict-pairwise version of this test would fail on harmless overlap.
-- **AddToolMenu is a button list, not a keyboard menu.** No `role="menu"`, no roving focus, no Escape handling. The JSDoc states this explicitly. For keyboard-rich menus, consumers build their own from `registry.listTools()`.
-- **Shell.as escape hatch** — `<Shell.Center as="div">` opts out of `<main>`. Use for nested shells, embedded previews, test fixtures. Defaults stay semantic.
-- **`STYLE_BUILDS` is data-driven.** To add a sixth style: append `[name, intent]` to the array in `scripts/build-tokens.mjs`, create `tokens/styles/<name>.json`, run `pnpm tokens`, add a CSS export entry to `package.json` + `tsup.config.ts`, add measurement block to `examples/ide-demo/e2e/styles.spec.ts`, add a smoke loop entry (the existing `for` loop in `smoke.spec.ts` covers it automatically), add to `examples/ide-demo/src/appearance.ts`.
+- **Dockview-react v6.x bakes `dockview-theme-abyss` onto its internal `.dv-shell` element with no opt-out prop.** That descendant element sets every `--dv-*` to hardcoded dark colors at a scope CLOSER to the tab strip than our outer `.shell-dockview-theme` wrapper, shadowing the bridge by inheritance and painting the tabs near-black in light mode. Fix: the bridge selector is now `.shell-dockview-theme, .shell-dockview-theme [class*='dockview-theme-']` — class+class (0,2,0) wins over Dockview's (0,1,0). When upgrading `dockview-react`, re-verify in light mode that the tab strip's computed `background-color` resolves to `hsl(var(--shell-bg-2))`, not Dockview's `#1c1c2a`.
+- **`getPropertyValue` returns the SUBSTITUTED value, not the `var()` literal.** A test that expects `padToolbarItem: 'var(--shell-space-6)'` will fail because the browser returns `'6px'`. The Voyager e2e test learned this the hard way.
+- **React state vs DOM-mutation interaction.** Stripping a class directly via DOM and then clicking a button that re-asserts the SAME React state is a no-op — React doesn't re-render. The Voyager strip-then-apply e2e test rounds through Nautilus first to force the state change.
+- **Renaming a file doesn't enforce a layer contract** — only a content split does. The first draft of this refactor proposed `tokens/base.json → tokens/foundation.json` "content unchanged." The user pointed out that `base.json` actually contained component-style tokens (`size-header`, `pad-toolbar-item`, etc.) and the rename alone left the new "exactly one style file is required" contract half a lie. Memory: `feedback_token_rename_layer_contract.md`.
+- **Voyager is NOT a no-op identity** under the new contract — it declares the full component-style baseline. Tests that strip `.shell-style-voyager` should expect component-style variables to disappear while theme+mode variables remain.
+- **`src/tokens/themes/` and `src/tokens/styles/` are generated-only.** The pre-build clean step wipes them entirely. Hand-authored CSS goes ONLY in `src/tokens/dockview-theme.css` at the directory root, which the clean step leaves alone.
+- **CSS Variable Cascade fix is load-bearing.** `*-color` aliases re-emit at every theme×mode scope because `var()` substitution inside a custom-property happens at COMPUTED-VALUE TIME at the declaring element, and inheritance copies the substituted value. Without re-emission, descendants would inherit baked colors from the ancestor scope. `tests/cascade-invariant.test.ts` guards this and now covers four scopes (default-dark joined when it left `:root`). Do NOT remove `color-aliases.json` from any theme×mode build without re-checking that test.
+- **Style files may not declare color tokens; theme files may not declare geometry tokens.** Two invariants in `tests/architecture-invariants.test.ts` enforce this at the JSON layer.
+- **Workspace runs Node 20**, despite `@types/node@^22`. Don't use `fs.globSync` or other Node 22+ runtime APIs.
+- **Codex hung after applying its last fix without writing a final summary** — be ready to query `node …/codex-companion.mjs status --all --json` and `cancel <job-id>` when a codex rescue stops emitting events. The work it did before hanging was correct; the next agent verified state and continued.
 
 ## Status snapshot
 
 ```
 project_root: /Users/ryanpederson/Cosmos/shell-system
 branch: master
-overall_state: phase_7_partial — README + ROADMAP + handoff updated; ARCHITECTURE.md pending; Phase 8 verification pending
+head_commit: 6b0a087
+ahead_of_origin: 0 (pushed)
+overall_state: shipped — refactor + medium/low fixes + Dockview bridge fix all in one commit
+working_tree: clean
 
 # Library
 primitives_dir: src/{shell,panel,toolbar,splitter,split-surface,dock-surface}
-tool_catalog_dir: src/tool-catalog
+tool_catalog_dir: src/tool-catalog (now includes make-panel-spec-from-tool-pick.ts)
 internal_dir: src/internal (not exported)
 tokens_source: tokens/*.json (SSOT) — foundation.json + color-aliases.json + styles/*.json + themes/<name>/<mode>.json
-tokens_generated: src/tokens/**/*.css (do not hand-edit; pre-build clean step wipes themes/ and styles/ on every pnpm tokens)
+tokens_generated: src/tokens/**/*.css (pre-build clean wipes themes/ and styles/; dockview-theme.css is hand-authored and survives)
 tests_dir: tests
-build_artifacts: dist/ (gitignored) — foundation.css + components.css + dockview-theme.css + 4× themes/<theme>-<mode>.css + 5× styles/<style>.css (11 CSS files)
+build_artifacts: dist/ (gitignored) — foundation.css + components.css + dockview-theme.css + 4× themes/<theme>-<mode>.css + 5× styles/<style>.css
 
-# Style axis (5 styles in a 2×2 + balanced matrix)
-style_voyager: balanced baseline — full component-style contract; not a no-op identity under the 2026-05 contract
-style_nautilus: sharp + dense (instrument-panel)
-style_meadow: soft + airy (calm; counter to Nautilus)
-style_observatory: sharp + airy (scientific; widest label tracking)
-style_lantern: soft + dense (warm-workbench; 2px dividers; counter to Observatory)
+# Appearance axes
+theme_axis: default, ocean (both explicit)
+mode_axis: dark, light (both explicit — no implicit baseline)
+style_axis: voyager (baseline contract), nautilus, meadow, observatory, lantern
+class_contract: all three of shell-theme-*, shell-mode-*, shell-style-* live on ONE element (Shell root default; <html> for SSR)
+theme_files_layout: themes/{default-dark,default-light,ocean-dark,ocean-light}.css at .shell-theme-X.shell-mode-Y
 
-# Theme + mode axes
-theme_axis_built: default, ocean
-mode_axis_built: dark, light (both explicit — no implicit baseline)
-theme_files_layout: themes/{default-dark,default-light,ocean-dark,ocean-light}.css at .shell-theme-X.shell-mode-Y (same-element compound)
-class_contract: all three of shell-theme-*, shell-mode-*, shell-style-* live on the same element (Shell root by default; <html> for SSR)
+# Public API additions this session
+addDockPanel: src/dock-surface/index.ts + re-exported from src/index.ts
+makePanelSpecFromToolPick: src/tool-catalog/index.ts + re-exported from src/index.ts
+SavedConfigurationsStorage.clear: now required on the interface
 
-# Demo (ide-demo)
-demo_dir: examples/ide-demo
-demo_appearance_module: examples/ide-demo/src/appearance.ts (every axis has explicit className)
-demo_dev_url: http://127.0.0.1:5183
-demo_e2e_files: 4 (smoke + tool-catalog + themes + styles)
+# Dockview bridge
+bridge_file: src/tokens/dockview-theme.css (HAND-AUTHORED — do not delete)
+bridge_selector: .shell-dockview-theme, .shell-dockview-theme [class*='dockview-theme-']
+bridge_reason: dockview-react v6.x bakes dockview-theme-abyss internally with no opt-out
 
-# Lint stack (2026)
-eslint_version: 10.3.0
-eslint_status: 0 errors, 36 intentional warnings (adapter seams)
-biome_version: 2.4.15
-biome_status: 112 files clean
-a11y_overrides_scoped_to: src/{shell,splitter,split-surface}/** + src/toolbar/toolbar.tsx
-examples_scope: in (with e2e/playwright.config.ts under disableTypeChecked override)
+# Gates (final)
+typecheck: green
+check_biome: green (115 files)
+lint: 0 errors, 7 warnings (was 37 pre-session)
+test_count: 260/260 across 26 files
+e2e_count: 27/27 (ide-demo)
+demo_builds: ide-demo + db-explorer + story-workspace all green
+stale_css_sweep: empty
 
-# Scripts
-typecheck: pnpm typecheck
-lint: pnpm lint
-format: pnpm format
-check: pnpm check
-test: pnpm test
-build: pnpm build
-tokens: pnpm tokens
-
-# Invariants (mechanical contracts)
+# Invariants
 style_theme_content_contract: tests/architecture-invariants.test.ts
-cascade_emission: tests/cascade-invariant.test.ts
-dead_override: tests/style-tokens.test.ts (Voyager exempt)
+cascade_emission: tests/cascade-invariant.test.ts (4 scopes)
+dead_override: tests/style-tokens.test.ts (Voyager exempt — it IS the baseline)
 counter_style_axis_tokens: radius-input, size-header, size-toolbar, pad-toolbar-item
 public_exports: tests/css-exports.test.ts
-
-# Decisions / open work
-fix_list: ARCHITECTURE.md update (§2 file tree, §3.4 theming axes, §6 extension cheat-sheet) · Phase 8 verification (full pipeline + stale-CSS sweep)
-untracked: handoff.prior-session.md (pre-existing, frozen — do not edit)
-deferred: delete deprecated pad-2xs..xl aliases · black Dockview strip · component-semantic color tokens · style-axis token-coverage breadth · third theme (brass/moss/parchment/celestial) · publish-to-npm
+css_tokenization: tests/invariants.test.ts (covers primitives + tool-catalog + dockview-theme)
+tool_zero_imports: tests/invariants.test.ts (covers ide-demo + db-explorer + story-workspace tool folders)
+deprecated_pad_aliases_check: tests/invariants.test.ts ("--shell-pad-* aliases" describe block)
+stale_css_guard: tests/architecture-invariants.test.ts ("stale-CSS guard" describe block)
 
 # External versions
-react: ^18 || ^19 (peer; dev 19.2.6)
+react: ^18 || ^19 (peer; dev 19.x)
 dockview-react: ^6.2.2
 react-resizable-layout: ^0.7.3
 react-resizable-panels: ^4.11.1
@@ -205,13 +206,17 @@ eslint-plugin-react-compiler: 19.1.0-rc.2 (pinned RC for React 19)
 style-dictionary: ^5.4.0
 node_runtime: 20 (NOT 22 — @types/node@^22 is just the type surface)
 
-# Memory entries written this session
-- feedback_polymorphic_as_typing.md (PR 1 era)
-- feedback_jsdom_css_variables.md (PR 1 era)
-- feedback_component_test_queries.md (PR 1 era)
-- feedback_lint_scope_tsconfig.md (PR 1 era)
-- feedback_pr_scope_split.md (PR 1/PR 2 split)
-- feedback_computed_style_units.md (5-style era)
-- feedback_explicit_baseline_class.md (5-style era)
-- feedback_node_version_vs_types.md (5-style era)
+# Deferred (optional follow-ups; ROADMAP.md has details)
+- Delete deprecated pad-2xs..xl aliases from tokens/styles/voyager.json
+- Clear remaining 7 lint warnings in adapter seams
+- Component-semantic color tokens (panel-bg / panel-header-bg / panel-body-bg)
+- Style-axis token-coverage breadth (handle thickness, panel body padding, tab geometry, motion duration roles)
+- Third theme (brass / moss / parchment / celestial)
+- Publish to npm (license, version bump, CHANGELOG, remove private:true)
+- Re-verify Dockview bridge specificity on next dockview-react upgrade
+
+# Companion artifacts
+plan_file: /Users/ryanpederson/.claude/plans/iridescent-weaving-rainbow.md (approved + executed)
+prior_session: handoff.prior-session.md (frozen snapshot from 2026-05-13 — do not edit)
+memory_dir: ~/.claude/projects/-Users-ryanpederson-Cosmos-shell-system/memory/
 ```
