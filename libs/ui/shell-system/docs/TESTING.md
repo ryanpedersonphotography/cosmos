@@ -46,7 +46,7 @@ Playwright. Visual smoke (Shell renders, all six regions, Toolbar focusable), th
 |---|---|
 | `pnpm test` | All vitest suites (everything except e2e) |
 | `pnpm test:watch` | Vitest in watch mode |
-| `pnpm test -- tests/foo.test.ts` | Single suite |
+| `pnpm exec vitest run tests/foo.test.ts` | Single suite (the `pnpm test -- foo` form does not filter — it runs the full suite) |
 | `pnpm --filter ide-demo e2e` | Playwright e2e only |
 | `pnpm --filter ide-demo e2e:ui` | Playwright UI mode (headed, debuggable) |
 | `pnpm ready` | The full canonical gate — required before commit |
