@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { createToolRegistry, type DockTool, type ToolCatalog } from '@/index';
+import { composeRegistries, createToolRegistry, type DockTool, type ToolCatalog } from '@/index';
 
 const Editor: DockTool<{ filename: string }> = ({ params }) => (
   <div data-testid="editor">editor:{params?.filename}</div>
@@ -108,7 +108,7 @@ describe('createToolRegistry', () => {
     expect(r.listConfigurations('ghost')).toEqual([]);
   });
 
-  it('warns on duplicate tool ids and keeps the later entry', () => {
+  it('warns on duplicate tool ids, merges into a single entry, later wins per field', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const dup: ToolCatalog = {
       tools: [
@@ -118,7 +118,73 @@ describe('createToolRegistry', () => {
     };
     const r = createToolRegistry(dup);
     expect(r.getDescriptor('x')?.label).toBe('Second');
+    expect(r.listTools()).toHaveLength(1);
+    expect(r.listTools()[0]?.label).toBe('Second');
+    expect(r.tools.x).toBe(Editor);
     expect(warn).toHaveBeenCalled();
     warn.mockRestore();
+  });
+
+  it('unions configurations across duplicate tool ids within a single catalog', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const dup: ToolCatalog = {
+      tools: [
+        {
+          id: 'shared',
+          label: 'A',
+          Component: Editor,
+          configurations: [{ id: 'x', label: 'X', params: { filename: 'x.tsx' } }],
+        },
+        {
+          id: 'shared',
+          label: 'B',
+          Component: Editor,
+          configurations: [{ id: 'y', label: 'Y', params: { filename: 'y.tsx' } }],
+        },
+      ],
+    };
+    const r = createToolRegistry(dup);
+    expect(
+      r
+        .listConfigurations('shared')
+        .map((c) => c.id)
+        .sort(),
+    ).toEqual(['x', 'y']);
+    expect(r.getDescriptor('shared')?.label).toBe('B');
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
+  it('preserves first-appearance order when merging duplicates mid-catalog', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const dup: ToolCatalog = {
+      tools: [
+        { id: 'a', label: 'A', Component: Notes },
+        { id: 'b', label: 'B', Component: Notes },
+        { id: 'a', label: 'A-dup', Component: Editor },
+      ],
+    };
+    const r = createToolRegistry(dup);
+    expect(r.listTools().map((t) => t.id)).toEqual(['a', 'b']);
+    expect(r.getDescriptor('a')?.label).toBe('A-dup');
+    warn.mockRestore();
+  });
+
+  it('equivalence: createToolRegistry([A,B]) matches composeRegistries(create([A]), create([B]))', () => {
+    const [editorTool, notesTool] = catalog.tools;
+    if (!editorTool || !notesTool) throw new Error('catalog fixture changed');
+
+    const single = createToolRegistry(catalog);
+    const composed = composeRegistries(
+      createToolRegistry({ tools: [editorTool] }),
+      createToolRegistry({ tools: [notesTool] }),
+    );
+
+    expect(single.listTools().map((t) => ({ id: t.id, label: t.label }))).toEqual(
+      composed.listTools().map((t) => ({ id: t.id, label: t.label })),
+    );
+    expect(single.listConfigurations('editor').map((c) => c.id)).toEqual(
+      composed.listConfigurations('editor').map((c) => c.id),
+    );
   });
 });

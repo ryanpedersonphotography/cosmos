@@ -1,5 +1,6 @@
-import type { DockTool, DockPanelSpec } from '../dock-surface';
-import type { ToolDescriptor, ToolConfiguration, ToolRegistry } from './types';
+import { buildRegistry } from './build-registry';
+import { mergeDescriptor } from './merge-descriptor';
+import type { ToolConfiguration, ToolDescriptor, ToolRegistry } from './types';
 
 /**
  * `composeRegistries` — merge multiple `ToolRegistry`s into a single
@@ -8,8 +9,9 @@ import type { ToolDescriptor, ToolConfiguration, ToolRegistry } from './types';
  * registry; the host composes them at app init.
  *
  * Conflict rules:
- *   - Duplicate `toolId`s: the LATER registry wins. A dev-mode warn fires
- *     so accidental collisions are noisy.
+ *   - Duplicate `toolId`s: the LATER registry wins on top-level fields
+ *     (label, Component, icon, etc.); `configurations` are unioned by id.
+ *     A dev-mode warn fires so accidental collisions are noisy.
  *   - Configurations for the same tool merge by union — later entries
  *     overwrite earlier `configuration.id` collisions, again with a
  *     dev-mode warn.
@@ -52,96 +54,34 @@ import type { ToolDescriptor, ToolConfiguration, ToolRegistry } from './types';
  *   ]} />
  */
 export function composeRegistries(...registries: ToolRegistry[]): ToolRegistry {
-  // Re-build through ToolDescriptor objects so the merged registry behaves
-  // exactly like a freshly-created one. This avoids subtle differences
-  // between `tools` and `getDescriptor` lookup paths.
-  const merged = new Map<string, ToolDescriptor>();
-  const orderedIds: string[] = [];
+  const byId = new Map<string, ToolDescriptor>();
 
   for (const registry of registries) {
     for (const descriptor of registry.listTools()) {
-      if (merged.has(descriptor.id)) {
+      const prev = byId.get(descriptor.id);
+      if (prev) {
         if (process.env.NODE_ENV !== 'production') {
           console.warn(
-            `[shell-system] composeRegistries: duplicate toolId '${descriptor.id}' — the later registry overrides.`,
+            `[shell-system] composeRegistries: duplicate toolId '${descriptor.id}' — top-level fields from the later registry win; configurations union.`,
           );
         }
-        // Justified non-null: the surrounding `if (merged.has(descriptor.id))`
-        // guard guarantees the entry exists at this point.
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-        const existing = merged.get(descriptor.id)!;
-        // Merge configurations: later configuration with same id wins.
-        const configById = new Map<string, ToolConfiguration>();
-        for (const c of existing.configurations ?? []) configById.set(c.id, c);
-        for (const c of descriptor.configurations ?? []) {
-          if (configById.has(c.id) && process.env.NODE_ENV !== 'production') {
-            console.warn(
-              `[shell-system] composeRegistries: duplicate configuration '${c.id}' on tool '${descriptor.id}' — later wins.`,
-            );
-          }
-          configById.set(c.id, c);
-        }
-        merged.set(descriptor.id, {
-          ...descriptor,
-          configurations: Array.from(configById.values()),
-        });
-        // Keep its original position in orderedIds.
+        byId.set(
+          descriptor.id,
+          mergeDescriptor(prev, descriptor, (configId) => {
+            if (process.env.NODE_ENV !== 'production') {
+              console.warn(
+                `[shell-system] composeRegistries: duplicate configuration '${configId}' on tool '${descriptor.id}' — later wins.`,
+              );
+            }
+          }),
+        );
       } else {
-        merged.set(descriptor.id, descriptor);
-        orderedIds.push(descriptor.id);
+        byId.set(descriptor.id, descriptor);
       }
     }
   }
 
-  // Justified non-null: every id in `orderedIds` was pushed alongside a
-  // `merged.set(id, ...)` call above; the map is guaranteed populated.
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-  const toolsList = orderedIds.map((id) => merged.get(id)!);
-  const tools: Record<string, DockTool<unknown>> = {};
-  for (const d of toolsList) tools[d.id] = d.Component;
-
-  const getDescriptor: ToolRegistry['getDescriptor'] = (toolId) => merged.get(toolId);
-  const getConfiguration: ToolRegistry['getConfiguration'] = (toolId, configId) =>
-    merged.get(toolId)?.configurations?.find((c) => c.id === configId);
-  const resolveParams: ToolRegistry['resolveParams'] = (toolId, configId) =>
-    getConfiguration(toolId, configId)?.params;
-
-  const makePanelSpec: ToolRegistry['makePanelSpec'] = ({
-    id,
-    toolId,
-    configId,
-    title,
-    params,
-    position,
-  }) => {
-    const descriptor = merged.get(toolId);
-    if (process.env.NODE_ENV !== 'production' && !descriptor) {
-      console.warn(`[shell-system] makePanelSpec: unknown toolId '${toolId}'.`);
-    }
-    const config = configId
-      ? descriptor?.configurations?.find((c) => c.id === configId)
-      : undefined;
-    const resolvedTitle = title ?? config?.label;
-    const resolvedParams = params ?? config?.params;
-    const spec: DockPanelSpec = {
-      id,
-      toolId,
-      ...(resolvedTitle !== undefined ? { title: resolvedTitle } : {}),
-      ...(resolvedParams !== undefined ? { params: resolvedParams } : {}),
-      ...(position ? { position } : {}),
-    };
-    return spec;
-  };
-
-  return {
-    tools,
-    getDescriptor,
-    getConfiguration,
-    resolveParams,
-    makePanelSpec,
-    listTools: () => toolsList,
-    listConfigurations: (toolId) => merged.get(toolId)?.configurations ?? [],
-  };
+  return buildRegistry(byId);
 }
 
 /**

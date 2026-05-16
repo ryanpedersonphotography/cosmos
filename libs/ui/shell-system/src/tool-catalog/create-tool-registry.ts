@@ -1,9 +1,20 @@
-import type { DockTool, DockPanelSpec } from '../dock-surface';
-import type { ToolCatalog, ToolConfiguration, ToolDescriptor, ToolRegistry } from './types';
+import { buildRegistry } from './build-registry';
+import { mergeDescriptor } from './merge-descriptor';
+import type { ToolCatalog, ToolDescriptor, ToolRegistry } from './types';
 
 /**
  * `createToolRegistry` — flattens a `ToolCatalog` into the lookup helpers
  * `<DockSurface>`, `<ToolHost>`, and `<AddToolMenu>` consume.
+ *
+ * Duplicate `tool.id` entries within a single catalog are merged with the
+ * same policy `composeRegistries` uses for cross-registry collisions:
+ * top-level fields (label, Component, icon, group, description) come from
+ * the LATER entry; `configurations` are unioned by `configuration.id`,
+ * with later entries winning on collision. A dev-mode warn fires per
+ * duplicate `toolId` and per duplicate `configuration.id` so accidental
+ * collisions are noisy. The "silent type-shape mismatch" caveat from
+ * `mergeDescriptor` applies — namespace `configuration.id` per system or
+ * keep `toolId` unique to avoid it.
  *
  * @example
  *   const registry = createToolRegistry({
@@ -26,73 +37,27 @@ import type { ToolCatalog, ToolConfiguration, ToolDescriptor, ToolRegistry } fro
  */
 export function createToolRegistry(catalog: ToolCatalog): ToolRegistry {
   const byId = new Map<string, ToolDescriptor>();
-  const tools: Record<string, DockTool<unknown>> = {};
 
   for (const tool of catalog.tools) {
-    if (process.env.NODE_ENV !== 'production' && byId.has(tool.id)) {
+    const prev = byId.get(tool.id);
+    if (process.env.NODE_ENV !== 'production' && prev) {
       console.warn(
-        `[shell-system] createToolRegistry: duplicate tool id '${tool.id}' — the later entry overwrites the earlier one.`,
+        `[shell-system] createToolRegistry: duplicate tool id '${tool.id}' — top-level fields from the later entry win; configurations union.`,
       );
     }
-    byId.set(tool.id, tool as ToolDescriptor);
-    tools[tool.id] = tool.Component as DockTool<unknown>;
+    byId.set(
+      tool.id,
+      prev
+        ? mergeDescriptor(prev, tool as ToolDescriptor, (configId) => {
+            if (process.env.NODE_ENV !== 'production') {
+              console.warn(
+                `[shell-system] createToolRegistry: duplicate configuration '${configId}' on tool '${tool.id}' — later wins.`,
+              );
+            }
+          })
+        : (tool as ToolDescriptor),
+    );
   }
 
-  const toolsList = catalog.tools as ToolDescriptor[];
-
-  const getDescriptor: ToolRegistry['getDescriptor'] = (toolId) => byId.get(toolId);
-
-  const getConfiguration: ToolRegistry['getConfiguration'] = (toolId, configId) =>
-    byId.get(toolId)?.configurations?.find((c): c is ToolConfiguration => c.id === configId);
-
-  const resolveParams: ToolRegistry['resolveParams'] = (toolId, configId) =>
-    getConfiguration(toolId, configId)?.params;
-
-  const makePanelSpec: ToolRegistry['makePanelSpec'] = ({
-    id,
-    toolId,
-    configId,
-    title,
-    params,
-    position,
-  }) => {
-    const descriptor = byId.get(toolId);
-    if (process.env.NODE_ENV !== 'production' && !descriptor) {
-      console.warn(
-        `[shell-system] makePanelSpec: unknown toolId '${toolId}'. Registered: ${Array.from(byId.keys()).join(', ') || '(none)'}.`,
-      );
-    }
-    const config = configId
-      ? descriptor?.configurations?.find((c) => c.id === configId)
-      : undefined;
-    if (process.env.NODE_ENV !== 'production' && configId !== undefined && !config && descriptor) {
-      console.warn(
-        `[shell-system] makePanelSpec: tool '${toolId}' has no configuration '${configId}'. Available: ${(descriptor.configurations ?? []).map((c) => c.id).join(', ') || '(none)'}.`,
-      );
-    }
-    const resolvedTitle = title ?? config?.label;
-    const resolvedParams = params ?? config?.params;
-    const spec: DockPanelSpec = {
-      id,
-      toolId,
-      ...(resolvedTitle !== undefined ? { title: resolvedTitle } : {}),
-      ...(resolvedParams !== undefined ? { params: resolvedParams } : {}),
-      ...(position ? { position } : {}),
-    };
-    return spec;
-  };
-
-  const listTools: ToolRegistry['listTools'] = () => toolsList;
-  const listConfigurations: ToolRegistry['listConfigurations'] = (toolId) =>
-    byId.get(toolId)?.configurations ?? [];
-
-  return {
-    tools,
-    getDescriptor,
-    getConfiguration,
-    resolveParams,
-    makePanelSpec,
-    listTools,
-    listConfigurations,
-  };
+  return buildRegistry(byId);
 }
