@@ -1,5 +1,5 @@
-**Status:** Interaction-primitives roadmap COMPLETE (9-for-9 shipped overnight, master HEAD `5e363e8`, drift audit 13/13 CLEAN). New generic orchestrator skill built at `~/.claude/skills/orchestrate-roadmap/` (v3). Next target: **Icons** future-work candidate via Phase 0 scaffold + beta-mode run + runner book. NOT YET EXECUTING — awaiting user go-ahead.
-**Last updated:** 2026-05-16 (morning, post-overnight)
+**Status:** Interaction-primitives roadmap COMPLETE (9-for-9 shipped overnight, master HEAD `86628e1`, drift audit 13/13 CLEAN). Repo CLEAN + PUSHED + `dist/` FRESH. New generic orchestrator skill built at `~/.claude/skills/orchestrate-roadmap/` (v3). Next target: **Icons** future-work candidate via Phase 0 scaffold + beta-mode run + runner book. NOT YET EXECUTING — Phase 0 scaffolder dispatch is the next action.
+**Last updated:** 2026-05-16 (midday, post-cleanup)
 
 ## Goal
 
@@ -12,6 +12,7 @@
 ### Commits landed across sessions (atop `1c373c2` baseline)
 
 ```
+86628e1  Update handoff for post-overnight Icons-candidate kickoff
 5e363e8  Phase 5d: mixed-substrate workspace shapes (dockview + traditional)
 476b015  Phase 5c: story switcher + per-story useVersionedStorage layouts
 a7d076f  story-workspace empty-panel + replace-in-place
@@ -28,7 +29,7 @@ fdd442e  Extend orchestrate-phases skill to v2 with full 2026 agentic surface
 1c373c2  Update handoff for Phase 1 readiness                                      ← baseline
 ```
 
-Master pushed: NOT yet (10 unpushed commits). User's call.
+Master pushed: YES (origin/master at `86628e1`).
 
 ### Overnight run outcome
 
@@ -111,11 +112,10 @@ A fresh agent (after `/clear` or next session) should:
 
 ## Decisions awaiting user
 
-1. **Push the 10 unpushed master commits to remote.** `git push origin master` at user's convenience. No urgency.
-2. **Kick off Phase 0 for Icons, or defer?** The plan is approved; the trigger is the next invocation of either `/orchestrate-roadmap` or a "go ahead and start Phase 0" message.
-3. **Choose which candidate after Icons.** Most likely **Disclosure** (it wants Icons shipped first so `<ShellRegionToggle>` can demo with real glyphs). Could also be **IDE-Style Behaviors** (largest scope; foundation for everything else). Or **MCP Server** (would accelerate authoring future primitives; pending decision a/b/c noted in the roadmap appendix).
-4. **Master `dist/` is stale** — overnight run rebuilt in worktrees but never on master. Run `pnpm build` at the master CWD before next session if you want lint/typecheck to be quick.
-5. **`pnpm lint` needs 8GB Node heap on this machine** (`NODE_OPTIONS=--max-old-space-size=8192`). Pre-existing on baseline; the `examples/shell-system/config.json` includes this prefix on `commands.lint_master` for the drift-audit step. Worth investigating root cause when time permits (probably a type-aware lint scope question).
+1. **Choose which candidate after Icons.** Most likely **Disclosure** (it wants Icons shipped first so `<ShellRegionToggle>` can demo with real glyphs). Could also be **IDE-Style Behaviors** (largest scope; foundation for everything else). Or **MCP Server** (would accelerate authoring future primitives; pending decision a/b/c noted in the roadmap appendix).
+2. **`pnpm lint` needs 8GB Node heap on this machine** (`NODE_OPTIONS=--max-old-space-size=8192`). Pre-existing on baseline; the `examples/shell-system/config.json` includes this prefix on `commands.lint_master` for the drift-audit step. Worth investigating root cause when time permits (probably a type-aware lint scope question).
+
+(Resolved this session: handoff committed, 9 phase worktrees+branches removed, master pushed to origin, `dist/` rebuilt fresh.)
 
 ## Friction / lessons
 
@@ -144,7 +144,8 @@ Beta-mode skill-friction items being watched for during Icons (will surface in `
 ## Status snapshot
 
 ```
-master:                       5e363e8 (overnight run shipped 9 phases + 1 doc commit)
+master:                       86628e1 (overnight run + handoff commit, all pushed)
+origin/master:                86628e1 (in sync)
 prior session HEAD:           1c373c2 (pre-overnight baseline)
 overnight run outcome:        9-for-9 phases shipped; drift audit 13/13 CLEAN
 new skill location:           ~/.claude/skills/orchestrate-roadmap/ (v3, 1519 lines across 18 files)
@@ -157,8 +158,9 @@ ports reserved:               ide-demo 5183, story-workspace 5184, db-explorer 5
 canonical docs:               AGENTS.md, ARCHITECTURE.md, README.md, ROADMAP.md, docs/{TESTING,README,ADR/*,feature-map,public-api,roadmap-interaction-primitives}.md
 future-work candidates:       Icons (NEXT), Disclosure, IDE-Style Behaviors, MCP Server (a/b/c pending)
 next target:                  Icons via Phase 0 + beta mode + runner book
-next-run shape:               ~45–90 min, user-monitored, NOT overnight
+next-run shape:               user-monitored, NOT overnight
 post-icons:                   review skill-amendments.md; bump skill to v3.1; pick Item 2
-master pushed:                no (10 commits ahead of origin)
-master dist/ fresh:           no (stale from before overnight run; rebuild before next run)
+phase worktrees on disk:      none (all 9 removed post-merge)
+phase branches on disk:       none (all 9 deleted post-merge)
+master dist/ fresh:           yes (rebuilt 2026-05-16 midday)
 ```
