@@ -45,6 +45,7 @@ describe('ARCHITECTURE.md is honest about the codebase', () => {
       'useMode',
       'useSplitter',
       'useLocalStorageLayout',
+      'useVersionedStorage',
       'useSavedToolConfigurations',
       'usePanelContextMenu',
       // Factories
@@ -73,6 +74,11 @@ describe('ARCHITECTURE.md is honest about the codebase', () => {
       'replaceDockPanel',
       'ReplaceDockPanelOptions',
       'ReplaceDockPanelSpec',
+      // Phase 4 — `useVersionedStorage` is the general-purpose
+      // schema-versioned persistence primitive. Its options type opens
+      // the migrator/onMigrationFailure contract.
+      'VersionedStorageOptions',
+      'VersionedStorageUpdater',
     ];
     const missing = expectedExports.filter(
       (sym) =>

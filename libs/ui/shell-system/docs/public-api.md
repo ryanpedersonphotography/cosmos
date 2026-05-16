@@ -20,6 +20,7 @@ Categorical listing of exports from `src/index.ts`. Source folder shown in itali
 ## Hooks
 
 - useLocalStorageLayout _(`./persistence`)_
+- useVersionedStorage _(`./persistence`)_
 - useShell _(`./shell`)_
 - useMode _(`./shell`)_
 - usePanelContextMenu _(`./panel`)_
@@ -50,6 +51,8 @@ Categorical listing of exports from `src/index.ts`. Source folder shown in itali
 - SerializedDockLayout _(`./types`)_
 - SerializedShellLayout _(`./types`)_
 - ModeConfig _(`./types`)_
+- VersionedStorageOptions _(`./persistence`)_
+- VersionedStorageUpdater _(`./persistence`)_
 - ShellProps _(`./shell`)_
 - ShellSizes _(`./shell`)_
 - ShellCollapsed _(`./shell`)_

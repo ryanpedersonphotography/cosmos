@@ -10,7 +10,11 @@ export type {
   ModeConfig,
 } from './types';
 
-export { useLocalStorageLayout } from './persistence';
+export { useLocalStorageLayout, useVersionedStorage } from './persistence';
+export type {
+  VersionedStorageOptions,
+  VersionedStorageUpdater,
+} from './persistence';
 
 export { Shell, useShell, useMode } from './shell';
 export type {

@@ -1,5 +1,5 @@
-import * as React from 'react';
 import type { SerializedShellLayout } from '../types/layout';
+import { useVersionedStorage } from './use-versioned-storage';
 
 export type SerializedShellLayoutUpdater =
   | SerializedShellLayout
@@ -27,6 +27,15 @@ export type SerializedShellLayoutUpdater =
  * - SSR-safe: a `typeof window === 'undefined'` guard returns `fallback`
  *   without ever touching `localStorage`.
  *
+ * Internals: built on `useVersionedStorage` with `currentVersion: 1` and a
+ * passthrough migrator that adopts any prior payload as-is. This bakes
+ * versioning into newly-written entries (`{ version: 1, data: … }`) while
+ * preserving backward compatibility with already-stored unversioned values
+ * — they're treated as v0 and adopted without modification, then re-stamped
+ * at v1 on the next write. The public API of this hook is unchanged;
+ * consumers wanting custom migrations should reach for `useVersionedStorage`
+ * directly with their own schema version + migrator.
+ *
  * @example
  *   const [layout, setLayout] = useLocalStorageLayout('my-ide.layout');
  *   return (
@@ -44,57 +53,33 @@ export function useLocalStorageLayout(
   key: string,
   fallback?: SerializedShellLayout,
 ): [SerializedShellLayout | undefined, (next: SerializedShellLayoutUpdater) => void] {
-  const [value, setValue] = React.useState<SerializedShellLayout | undefined>(() =>
-    readFromStorage(key, fallback),
+  const [value, write] = useVersionedStorage<SerializedShellLayout | undefined>(
+    key,
+    fallback,
+    LAYOUT_STORAGE_OPTIONS,
   );
 
-  const keyRef = React.useRef(key);
-  keyRef.current = key;
-  const fallbackRef = React.useRef(fallback);
-  fallbackRef.current = fallback;
-
-  // Re-read when `key` changes after mount. Skip the initial-mount cycle
-  // since useState already seeded from the same key.
-  const previousKeyRef = React.useRef(key);
-  React.useEffect(() => {
-    if (previousKeyRef.current === key) return;
-    previousKeyRef.current = key;
-    setValue(readFromStorage(key, fallbackRef.current));
-  }, [key]);
-
-  const write = React.useCallback((next: SerializedShellLayoutUpdater) => {
-    setValue((prev) => {
-      const resolved = typeof next === 'function' ? next(prev) : next;
-      if (typeof window !== 'undefined') {
-        try {
-          window.localStorage.setItem(keyRef.current, JSON.stringify(resolved));
-        } catch (err) {
-          if (process.env.NODE_ENV !== 'production') {
-            const message = err instanceof Error ? err.message : 'unknown error';
-            console.warn(
-              `[shell-system] useLocalStorageLayout: failed to write key '${keyRef.current}' — ${message}`,
-            );
-          }
-        }
-      }
-      return resolved;
-    });
-  }, []);
-
+  // The function-updater shape `(prev) => SerializedShellLayout` returned
+  // by useLocalStorageLayout's writer is assignable to useVersionedStorage's
+  // `(prev) => SerializedShellLayout | undefined` (the non-optional return
+  // type is a subtype). Passing `next` directly typechecks.
   return [value, write];
 }
 
-function readFromStorage(
-  key: string,
-  fallback: SerializedShellLayout | undefined,
-): SerializedShellLayout | undefined {
-  if (typeof window === 'undefined') return fallback;
-  try {
-    const raw = window.localStorage.getItem(key);
-    if (raw === null) return fallback;
-    const parsed = JSON.parse(raw) as unknown;
-    return parsed as SerializedShellLayout;
-  } catch {
-    return fallback;
-  }
-}
+/**
+ * Module-level options literal keeps the migrator identity stable across
+ * renders (otherwise every render would seed `useVersionedStorage` with
+ * a fresh options object, which is fine because optionsRef captures it,
+ * but stable identity is cheaper and clearer).
+ *
+ * `currentVersion: 1` is the first versioned shape for SerializedShellLayout.
+ * The passthrough migrator means any pre-Phase-4 payload (v0, unversioned)
+ * is adopted as-is — there's no shape change in this phase, only the
+ * envelope is new. A future SerializedShellLayout shape change would bump
+ * `currentVersion` and grow the migrator into a real upgrade function.
+ */
+const LAYOUT_STORAGE_OPTIONS = {
+  currentVersion: 1,
+  migrate: (legacy: unknown, _fromVersion: number): SerializedShellLayout | undefined =>
+    legacy as SerializedShellLayout | undefined,
+} as const;

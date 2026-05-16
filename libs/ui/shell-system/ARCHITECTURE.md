@@ -21,7 +21,7 @@ Plus three orthogonal seam systems:
 
 - **Tool catalog** (`createToolRegistry`, `ToolHost`, `AddToolMenu`, `composeRegistries`, `defineTool`, `defineConfiguration`, `useSavedToolConfigurations`) — registry of tools + named configurations consumers can pick from.
 - **Modes** (`Shell.modes`, `useMode()`) — named layout presets with lifecycle hooks and action registry.
-- **Persistence** (`useLocalStorageLayout`, `SerializedShellLayout`) — opt-in localStorage adapter; consumers can swap any storage backend.
+- **Persistence** (`useLocalStorageLayout`, `useVersionedStorage`, `SerializedShellLayout`) — opt-in localStorage adapters; consumers can swap any storage backend. `useVersionedStorage` is the schema-versioned primitive — every persisted shape carries `version` from day one and migrates safely on shape changes. `useLocalStorageLayout` is the convenience adapter for `SerializedShellLayout` and is built on top of it.
 
 ## 2. Public API map (single source of truth: `src/index.ts`)
 
@@ -41,6 +41,7 @@ shell-system
 │   ├── useMode()
 │   ├── useSplitter()
 │   ├── useLocalStorageLayout()
+│   ├── useVersionedStorage()
 │   ├── useSavedToolConfigurations()
 │   ├── usePanelContextMenu() — tool-runtime hook contributing items to the enclosing `<Panel.ContextMenu>` (Phase 2a)
 │   └── (react-resizable-panels passthroughs) useDefaultLayout / useGroupRef / usePanelRef / …
@@ -61,6 +62,7 @@ shell-system
 │   ├── AddDockPanelOptions / ReplaceDockPanelSpec / ReplaceDockPanelOptions (imperative helpers)
 │   ├── DockviewApi / DockviewReadyEvent / IDockviewPanelProps (passthroughs)
 │   ├── ModeConfig / SerializedShellLayout / SerializedDockLayout
+│   ├── VersionedStorageOptions / VersionedStorageUpdater (Phase 4 — schema-versioned persistence primitive)
 │   ├── ToolCatalog / ToolDescriptor / ToolConfiguration / ToolRegistry
 │   ├── ContextMenuCtx / ContextMenuItem (Phase 1 type seam on ToolDescriptor.contextMenu — runtime in Phase 2a)
 │   ├── ToolHostProps / AddToolMenuProps / ToolPick

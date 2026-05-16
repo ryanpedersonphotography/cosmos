@@ -30,8 +30,14 @@ describe('useLocalStorageLayout', () => {
     act(() => {
       result.current[1]({ activeMode: 'code' });
     });
+    // Post-Phase-4: writes go through useVersionedStorage and land in
+    // a `{ version, data }` envelope so SerializedShellLayout carries
+    // its schema version from day one. Old unversioned payloads still
+    // read correctly via the passthrough migrator (see "hydrates from
+    // existing localStorage entry on mount" above).
     expect(JSON.parse(window.localStorage.getItem(KEY)!)).toEqual({
-      activeMode: 'code',
+      version: 1,
+      data: { activeMode: 'code' },
     });
     expect(result.current[0]).toEqual({ activeMode: 'code' });
   });
@@ -58,10 +64,14 @@ describe('useLocalStorageLayout', () => {
       activeMode: 'a',
       shell: { sizes: { left: 200 } },
     });
-    // Persisted snapshot matches the in-memory value.
+    // Persisted snapshot wraps the in-memory value in the versioned
+    // envelope written by useVersionedStorage (currentVersion: 1).
     expect(JSON.parse(window.localStorage.getItem(KEY)!)).toEqual({
-      activeMode: 'a',
-      shell: { sizes: { left: 200 } },
+      version: 1,
+      data: {
+        activeMode: 'a',
+        shell: { sizes: { left: 200 } },
+      },
     });
   });
 

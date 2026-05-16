@@ -388,6 +388,8 @@ Storage payload: `{ version: number, data: T }`. Unversioned payloads treated as
 
 **Verification**: tests cover fresh / current / migration / discard / corruption / SSR; `useLocalStorageLayout` existing tests still pass; ide-demo + starter-workspace e2e green.
 
+**Test-update clarification**: The canonical on-disk format declared above (`{ version, data }`) is the authoritative output of the write path. Two `useLocalStorageLayout` tests that previously asserted byte-level *write-path* output (the raw layout JSON) MUST be updated to assert the wrapped envelope (`{ version: 1, data: {...layout...} }`) — this is a correct, expected change because the spec mandates the envelope, not because the public API changed. The byte-level *read-path* test that hydrates from an unwrapped legacy payload (`window.localStorage.setItem(KEY, JSON.stringify(stored))`) MUST continue to pass unmodified — it is the actual backward-compat invariant for users with pre-Phase-4 entries in their browsers, and its preservation proves the v0 passthrough migrator works. If a future reviewer cites the earlier "existing tests still pass without modification" phrasing, prefer this clarification: only the read-path legacy-hydration tests are guaranteed unmodified; write-path byte assertions necessarily reflect the new envelope.
+
 ### /plan prompt for Phase 4
 
 ```
@@ -421,7 +423,7 @@ Design constraints (from roadmap):
 - React Compiler memoization; no manual useMemo.
 - Synchronous against localStorage — no Suspense, no async.
 
-Verification: tests/use-versioned-storage.test.ts covers fresh-state / current-version-read / prior-version-migrated / unknown-version-discarded-with-callback / corrupt-JSON-discarded / SSR-safe; useLocalStorageLayout existing tests still pass without modification (this is the integration test); ide-demo + starter-workspace e2e green (proves existing persisted state still loads); pnpm ready green.
+Verification: tests/use-versioned-storage.test.ts covers fresh-state / current-version-read / prior-version-migrated / unknown-version-discarded-with-callback / corrupt-JSON-discarded / SSR-safe; useLocalStorageLayout existing READ-path tests (including the legacy-unwrapped hydration test) still pass without modification — this is the load-bearing backward-compat invariant; the two WRITE-path byte-level tests MUST be updated to assert the new envelope per the "Test-update clarification" note in §Phase 4 above; ide-demo + starter-workspace e2e green (proves existing persisted state still loads); pnpm ready green.
 
 Read the roadmap file first, then plan in detail.
 ```

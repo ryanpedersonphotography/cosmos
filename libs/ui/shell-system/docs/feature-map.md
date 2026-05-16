@@ -17,9 +17,9 @@ The "Referenced by" column comes from grep — it proves the symbol name appears
 ## persistence
 
 - **Owns:** `src/persistence/`
-- **Exports (values):** useLocalStorageLayout
-- **Exports (types):** _none_
-- **Files:** index.ts, use-local-storage-layout.ts
+- **Exports (values):** useLocalStorageLayout, useVersionedStorage
+- **Exports (types):** VersionedStorageOptions, VersionedStorageUpdater
+- **Files:** index.ts, use-local-storage-layout.ts, use-versioned-storage.ts
 - **Referenced by:** examples/db-explorer, examples/ide-demo, examples/starter-workspace, examples/story-workspace
 
 ## shell
