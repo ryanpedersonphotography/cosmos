@@ -60,7 +60,7 @@ The "Referenced by" column comes from grep — it proves the symbol name appears
 - **Exports (values):** SplitSurface, useDefaultLayout, useGroupRef, useGroupCallbackRef, usePanelRef, usePanelCallbackRef, isCoarsePointer
 - **Exports (types):** SplitSurfaceProps, SplitSurfacePaneProps, SplitSurfaceOrientation, Layout, LayoutStorage, PanelSize, GroupImperativeHandle, PanelImperativeHandle
 - **Files:** index.ts, split-surface.css, split-surface.tsx
-- **Referenced by:** examples/ide-demo
+- **Referenced by:** examples/ide-demo, examples/story-workspace
 
 ## dock-surface
 

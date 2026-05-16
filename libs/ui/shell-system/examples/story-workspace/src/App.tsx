@@ -9,27 +9,24 @@ import './App.css';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Shell,
-  Panel,
   Toolbar,
-  DockSurface,
-  ToolHost,
   AddToolMenu,
   composeRegistries,
   createToolRegistry,
   replaceDockPanel,
-  useMode,
   useLocalStorageLayout,
   type DockPanelSpec,
   type DockviewApi,
   type ModeConfig,
-  type SerializedDockLayout,
+  type ShellCollapsed,
+  type ShellSizes,
   type ToolPick,
 } from 'shell-system';
 
 import { storyRegistry, writingCatalog, structureCatalog, brainstormCatalog } from './catalog';
 import { STORIES } from './stories';
-import { useStoryLayout } from './use-story-layout';
+import { DockviewWorkspace } from './workspaces/dockview-workspace';
+import { TraditionalWorkspace } from './workspaces/traditional-workspace';
 
 const registry = storyRegistry;
 
@@ -47,6 +44,21 @@ const chooserRegistry = composeRegistries(
 );
 
 const PERSIST_KEY = 'story-workspace.layout';
+
+/**
+ * Phase 5d — workspace shapes.
+ *
+ * `dockview` — the legacy shape that ships <DockSurface> in Shell.Center.
+ * `traditional` — Shell.Center is a pure CSS-grid + <SplitSurface>; NO
+ *                 DockSurface. Same registry serves both shapes; tools
+ *                 are `({params}) => JSX` so they don't care which
+ *                 substrate is rendering them.
+ */
+type WorkspaceShape = 'dockview' | 'traditional';
+const WORKSPACE_SHAPES: readonly { id: WorkspaceShape; label: string; icon: string }[] = [
+  { id: 'dockview', label: 'Dockview', icon: '⊟' },
+  { id: 'traditional', label: 'Traditional', icon: '▦' },
+];
 
 /**
  * Four modes — each opens a curated DockSurface layout attached to the
@@ -146,8 +158,11 @@ function makeDockLayout(mode: string, storyId: string): DockPanelSpec[] {
   ];
 }
 
-function ModeSwitcher() {
-  const { activeMode, setActiveMode } = useMode();
+interface ModeSwitcherProps {
+  activeMode: string;
+  onSelect: (next: string) => void;
+}
+function ModeSwitcher({ activeMode, onSelect }: ModeSwitcherProps) {
   return (
     <>
       {(['draft', 'outline', 'brainstorm', 'review'] as const).map((m) => (
@@ -155,7 +170,7 @@ function ModeSwitcher() {
           key={m}
           active={activeMode === m}
           onClick={() => {
-            setActiveMode(m);
+            onSelect(m);
           }}
         >
           {m === 'draft'
@@ -204,6 +219,37 @@ function StorySwitcher({ storyId, onSelect }: StorySwitcherProps) {
   );
 }
 
+/**
+ * Phase 5d — workspace-shape selector. Pure <Toolbar.Item> button row
+ * (no popup, no chord) so the e2e can flip shapes by accessible name
+ * without needing modal interaction.
+ */
+interface ShapeSwitcherProps {
+  shape: WorkspaceShape;
+  onSelect: (next: WorkspaceShape) => void;
+}
+function ShapeSwitcher({ shape, onSelect }: ShapeSwitcherProps) {
+  return (
+    <div className="story-shape-switcher" data-testid="shape-switcher">
+      <Toolbar.Label>Shape</Toolbar.Label>
+      {WORKSPACE_SHAPES.map((option) => (
+        <Toolbar.Item
+          key={option.id}
+          active={shape === option.id}
+          onClick={() => {
+            onSelect(option.id);
+          }}
+          aria-label={`Switch to ${option.label} workspace`}
+          data-shape-id={option.id}
+          data-testid={`shape-switcher-${option.id}`}
+        >
+          <span aria-hidden="true">{option.icon}</span> {option.label}
+        </Toolbar.Item>
+      ))}
+    </div>
+  );
+}
+
 export function App() {
   const [storedLayout, setStoredLayout] = useLocalStorageLayout(PERSIST_KEY, {
     activeMode: 'draft',
@@ -213,6 +259,10 @@ export function App() {
   const [activeMode, setActiveMode] = useState<string>(storedLayout?.activeMode ?? 'draft');
   const [storyId, setStoryId] = useState<string>('lab-notebook');
   const [colorMode, setColorMode] = useState<'dark' | 'light'>('dark');
+  // Phase 5d — workspace shape lives in a simple useState (per spec). It
+  // is NOT persisted; both shapes render the same registry against the
+  // same per-story layouts so flipping the shape doesn't lose work.
+  const [shape, setShape] = useState<WorkspaceShape>('dockview');
   const appearanceClassName = `shell-theme-default shell-mode-${colorMode} shell-style-voyager`;
   // Tick the sidebar's word counts every 2s so it stays in sync with the
   // editor's autosave. Decouples StoryList from StoryEditor — neither has
@@ -249,28 +299,23 @@ export function App() {
     [],
   );
 
-  const dockLayout = useMemo(() => makeDockLayout(activeMode, storyId), [activeMode, storyId]);
-
-  // Phase 5c — per-story dock-layout persistence. `useStoryLayout` is
-  // keyed by storyId (so flipping the StorySwitcher reads the matching
-  // story's saved layout) and is a thin wrapper over Phase 4's
-  // `useVersionedStorage`. The hook returns `null` until the user has
-  // moved or resized panels for that story — that `null` is the host's
-  // signal to fall back to the mode-derived `dockLayout` declarative
-  // initialization. Once a snapshot is stored, the controlled `layout`
-  // prop wins (see `<DockSurface>` JSDoc — controlled mode ignores
-  // `initialLayout`).
-  const [persistedLayout, writePersistedLayout] = useStoryLayout(storyId);
-
-  // Phase 5b — capture the DockviewApi via `<DockSurface onReady>` so the
-  // chooser dialog can call `replaceDockPanel(api, panelId, …)` to swap a
-  // placeholder for a picked tool while preserving tab position. The ref
-  // pattern mirrors ide-demo's "Swap Welcome" / "Update Editor" demos.
+  // Phase 5b — capture the DockviewApi via DockviewWorkspace's onReady so
+  // the chooser dialog can call `replaceDockPanel(api, panelId, …)` to
+  // swap a placeholder for a picked tool while preserving tab position.
+  // The ref lives here so App.tsx owns chooser logic and the dock
+  // workspace forwards the api up through a callback (not a ref prop —
+  // react-compiler rejects prop mutation). The traditional shape never
+  // calls this.
   const dockApiRef = useRef<DockviewApi | null>(null);
+  const handleDockReady = useCallback((api: DockviewApi) => {
+    dockApiRef.current = api;
+  }, []);
 
   // Chooser state. `panelId` is the dockview slot that opened the chooser
   // (set by the `story-workspace:open-chooser` CustomEvent from the
-  // empty-panel tool's right-click flow).
+  // empty-panel tool's right-click flow). Only meaningful while the
+  // dockview shape is active; flipping to the traditional shape implicitly
+  // closes the chooser via the effect below.
   const [chooserState, setChooserState] = useState<{ panelId: string } | null>(null);
 
   useEffect(() => {
@@ -285,6 +330,12 @@ export function App() {
       window.removeEventListener('story-workspace:open-chooser', handle);
     };
   }, []);
+
+  // Flipping shapes drops any open chooser — the dockview-only flow it
+  // belongs to is no longer on screen.
+  useEffect(() => {
+    if (shape !== 'dockview') setChooserState(null);
+  }, [shape]);
 
   const dismissChooser = useCallback(() => {
     setChooserState(null);
@@ -322,175 +373,104 @@ export function App() {
     [chooserState],
   );
 
-  // Phase 5c — wrap each dock-layout delta in a v2 envelope and persist
-  // under the active story's key. `metadata.createdAt` is stamped once,
-  // the first time a real snapshot is captured for this story (later
-  // writes preserve the existing timestamp). The callback identity
-  // changes when storyId/persistedLayout changes, but DockSurface
-  // captures it by ref internally so this does NOT cause a re-apply
-  // loop.
-  const handleDockLayoutChange = useCallback(
-    (layout: SerializedDockLayout) => {
-      writePersistedLayout({
-        layout,
-        metadata: {
-          createdAt: persistedLayout?.metadata.createdAt ?? new Date().toISOString(),
-        },
-      });
+  const handleActiveModeChange = useCallback(
+    (next: string) => {
+      setActiveMode(next);
+      const preset = modes[next]?.layout ?? {};
+      setStoredLayout((prev) => ({
+        ...prev,
+        ...preset,
+        activeMode: next,
+      }));
     },
-    [persistedLayout, writePersistedLayout],
+    [modes, setStoredLayout],
   );
 
-  const handleActiveModeChange = (next: string) => {
-    setActiveMode(next);
-    const preset = modes[next]?.layout ?? {};
-    setStoredLayout((prev) => ({
-      ...prev,
-      ...preset,
-      activeMode: next,
-    }));
-  };
+  const handleShellSizesChange = useCallback(
+    (sizes: ShellSizes) => {
+      setStoredLayout((prev) => ({
+        ...prev,
+        shell: { ...prev?.shell, sizes },
+        activeMode,
+      }));
+    },
+    [activeMode, setStoredLayout],
+  );
+
+  const handleShellCollapsedChange = useCallback(
+    (collapsed: ShellCollapsed) => {
+      setStoredLayout((prev) => ({
+        ...prev,
+        shell: { ...prev?.shell, collapsed },
+        activeMode,
+      }));
+    },
+    [activeMode, setStoredLayout],
+  );
+
+  // Shared toolbar slots — passed to whichever workspace is mounted so
+  // both substrates surface the same controls in identical positions
+  // (the spec's "same registry, same selector" guarantee).
+  const modeSwitcher = <ModeSwitcher activeMode={activeMode} onSelect={handleActiveModeChange} />;
+  const storySwitcher = <StorySwitcher storyId={storyId} onSelect={setStoryId} />;
+  const shapeSelector = <ShapeSwitcher shape={shape} onSelect={setShape} />;
 
   return (
-    <Shell
-      className={appearanceClassName}
-      defaultSizes={staticShellLayouts.draft.shell.sizes}
-      modes={modes}
-      activeMode={activeMode}
-      onActiveModeChange={handleActiveModeChange}
-      sizes={storedLayout?.shell?.sizes}
-      onSizesChange={(sizes) => {
-        setStoredLayout((prev) => ({
-          ...prev,
-          shell: { ...prev?.shell, sizes },
-          activeMode,
-        }));
-      }}
-      collapsed={storedLayout?.shell?.collapsed}
-      onCollapsedChange={(collapsed) => {
-        setStoredLayout((prev) => ({
-          ...prev,
-          shell: { ...prev?.shell, collapsed },
-          activeMode,
-        }));
-      }}
-    >
-      <Shell.Top>
-        <Toolbar>
-          <Toolbar.Label>Story Workspace</Toolbar.Label>
-          <Toolbar.Divider />
-          <ModeSwitcher />
-          <Toolbar.Divider />
-          {/* Phase 5c — story switcher; each story id keys its own
-              persisted dock layout via `useStoryLayout` (Phase 4
-              `useVersionedStorage` under the hood). */}
-          <StorySwitcher storyId={storyId} onSelect={setStoryId} />
-          <Toolbar.Spacer />
-          <Toolbar.Item
-            active={colorMode === 'light'}
-            onClick={() => {
-              setColorMode(colorMode === 'light' ? 'dark' : 'light');
-            }}
-            aria-label="Toggle light mode"
-          >
-            {colorMode === 'light' ? '☀' : '☾'}
-          </Toolbar.Item>
-        </Toolbar>
-      </Shell.Top>
-
-      <Shell.Left>
-        <Panel data-testid="story-list-panel">
-          <Panel.Header title="Stories" icon={<span aria-hidden="true">📚</span>} />
-          <Panel.Body flush>
-            <ToolHost registry={registry} toolId="story-list" params={storyListParams} />
-          </Panel.Body>
-          {/* Phase 5a — wire the right-click menu. Story-list's contextMenu
-              is an ASYNC resolver (Promise), exercising the
-              `'loading' → 'ready'` Suspense-driven path through ONE
-              <Panel.ContextMenu> boundary (Phase 2a pattern). */}
-          <Panel.ContextMenu
-            registry={registry}
-            toolId="story-list"
-            panelId="story-list-panel"
-            params={storyListParams}
-          >
-            {(state) => <Panel.ContextMenu.Default state={state} />}
-          </Panel.ContextMenu>
-        </Panel>
-      </Shell.Left>
-
-      <Shell.Center>
-        <DockSurface
-          // Re-mount on story OR mode change so the per-story persisted
-          // snapshot (or the mode-derived fresh layout) is applied
-          // cleanly. We do NOT key on whether a saved layout exists for
-          // the current story — that would force a remount the first
-          // time the user reorganized panels in a fresh story (the
-          // declarative→controlled transition), throwing away
-          // uncontrolled tool state like the editor's typed text.
-          //
-          // Both `initialLayout` and `layout` are passed: `initialLayout`
-          // wins when the story has no saved snapshot, `layout` wins
-          // when one is present (per DockSurface JSDoc — controlled
-          // mode supersedes the declarative path).
-          key={`${activeMode}:${storyId}`}
-          tools={registry.tools}
-          initialLayout={dockLayout}
-          layout={persistedLayout?.layout}
-          onLayoutChange={handleDockLayoutChange}
-          onReady={(api) => {
-            dockApiRef.current = api;
-          }}
+    <>
+      {shape === 'dockview' ? (
+        <DockviewWorkspace
+          registry={registry}
+          storyId={storyId}
+          activeMode={activeMode}
+          modes={modes}
+          shellSizes={storedLayout?.shell?.sizes}
+          shellCollapsed={storedLayout?.shell?.collapsed}
+          defaultShellSizes={staticShellLayouts.draft.shell.sizes}
+          onShellSizesChange={handleShellSizesChange}
+          onShellCollapsedChange={handleShellCollapsedChange}
+          onActiveModeChange={handleActiveModeChange}
+          makeDockLayout={makeDockLayout}
+          storyListParams={storyListParams}
+          charactersParams={charactersParams}
+          appearanceClassName={appearanceClassName}
+          colorMode={colorMode}
+          onColorModeChange={setColorMode}
+          shapeSelector={shapeSelector}
+          storySwitcher={storySwitcher}
+          modeSwitcher={modeSwitcher}
+          onDockReady={handleDockReady}
         />
-      </Shell.Center>
+      ) : (
+        <TraditionalWorkspace
+          registry={registry}
+          storyId={storyId}
+          activeMode={activeMode}
+          modes={modes}
+          shellSizes={storedLayout?.shell?.sizes}
+          shellCollapsed={storedLayout?.shell?.collapsed}
+          defaultShellSizes={staticShellLayouts.draft.shell.sizes}
+          onShellSizesChange={handleShellSizesChange}
+          onShellCollapsedChange={handleShellCollapsedChange}
+          onActiveModeChange={handleActiveModeChange}
+          storyListParams={storyListParams}
+          charactersParams={charactersParams}
+          appearanceClassName={appearanceClassName}
+          colorMode={colorMode}
+          onColorModeChange={setColorMode}
+          shapeSelector={shapeSelector}
+          storySwitcher={storySwitcher}
+          modeSwitcher={modeSwitcher}
+        />
+      )}
 
-      <Shell.Right>
-        <Panel data-testid="outline-panel">
-          <Panel.Header title="Structure" icon={<span aria-hidden="true">≡</span>} />
-          <Panel.Body flush>
-            <ToolHost registry={registry} toolId="outline" />
-          </Panel.Body>
-          <Panel.ContextMenu registry={registry} toolId="outline" panelId="outline-panel">
-            {(state) => <Panel.ContextMenu.Default state={state} />}
-          </Panel.ContextMenu>
-        </Panel>
-      </Shell.Right>
-
-      <Shell.Bottom>
-        <Panel tone="muted" data-testid="characters-panel">
-          <Panel.Header title="Characters" icon={<span aria-hidden="true">⛬</span>} />
-          <Panel.Body flush>
-            <ToolHost registry={registry} toolId="characters" />
-          </Panel.Body>
-          <Panel.ContextMenu
-            registry={registry}
-            toolId="characters"
-            panelId="characters-panel"
-            params={charactersParams}
-          >
-            {(state) => <Panel.ContextMenu.Default state={state} />}
-          </Panel.ContextMenu>
-        </Panel>
-      </Shell.Bottom>
-
-      <Shell.Footer>
-        <div className="story-statusbar" role="status" aria-label="Status">
-          <span className="story-status-item">mode: {activeMode}</span>
-          <span className="story-status-item">story: {storyId}</span>
-          <span className="story-status-spacer" />
-          <span className="story-status-item">✦ shell-system POC: story-workspace</span>
-        </div>
-      </Shell.Footer>
-
-      {/* Phase 5b — chooser dialog. Rendered INLINE inside the Shell
-          subtree (no createPortal — matches the Phase 2b friction note)
-          so the Shell root's .shell-theme-* / .shell-mode-* /
-          .shell-style-* class cascade resolves the dialog's and
-          AddToolMenu's var(--shell-…-color) lookups. Gated by
-          chooserState — only mounts when a panel asked to be configured. */}
+      {/* Phase 5b — chooser dialog. Rendered INLINE (no createPortal —
+          matches the Phase 2b friction note) at the App-level so it's
+          workspace-shape agnostic; today it's only triggered by the
+          dockview shape's empty-panel placeholder, but the chooser
+          itself doesn't care which substrate is mounted. */}
       {chooserState && (
         <div
-          className="story-chooser-overlay"
+          className={`story-chooser-overlay ${appearanceClassName}`}
           role="dialog"
           aria-modal="true"
           aria-labelledby="story-chooser-title"
@@ -525,6 +505,6 @@ export function App() {
           </div>
         </div>
       )}
-    </Shell>
+    </>
   );
 }

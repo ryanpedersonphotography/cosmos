@@ -15,6 +15,32 @@ html, body, #root {
   gap: var(--shell-space-1);
 }
 
+/* Phase 5d — workspace-shape switcher grouping. Same layout language as
+ * the story switcher; lives on the toolbar between the story buttons and
+ * the theme toggle. */
+.story-shape-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--shell-space-1);
+}
+
+/* Phase 5d — pure-traditional Shell.Center substrate. The traditional
+ * workspace renders its center area as a CSS-grid wrapper around a
+ * <SplitSurface>; this rule just sizes the wrapper to fill the region.
+ * Token discipline (Phase 5b): no hard-coded color/length literals; the
+ * background reads through to whatever theme/mode the Shell root sets.
+ * No `var(--foo, fallback)` patterns. */
+.story-traditional-center {
+  display: grid;
+  grid-template-rows: 1fr;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: var(--shell-bg-1-color);
+  padding: var(--shell-space-2);
+  gap: var(--shell-space-2);
+}
+
 .story-statusbar {
   display: flex;
   align-items: center;
