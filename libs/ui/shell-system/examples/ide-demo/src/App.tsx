@@ -25,6 +25,7 @@ import {
   SplitSurface,
   DockSurface,
   addDockPanel,
+  replaceDockPanel,
   AddToolMenu,
   makePanelSpecFromToolPick,
   useMode,
@@ -298,6 +299,42 @@ function AppInner() {
             aria-label="Add tool"
           >
             + Add
+          </Toolbar.Item>
+          {/* Demonstrates replaceDockPanel: swaps the existing `welcome` panel
+              into an Outline tool while preserving tab position. Both
+              branches of the helper are exercised by the e2e — the same-id
+              swap from main.tsx → other.tsx tests `updateParameters`, and
+              the welcome → outline swap tests the different-component path
+              with position preservation. */}
+          <Toolbar.Item
+            onClick={() => {
+              if (dockApiRef.current) {
+                replaceDockPanel(
+                  dockApiRef.current,
+                  'welcome',
+                  { toolId: 'outline', title: 'Outline (replaced)' },
+                  { tools: registry.tools },
+                );
+              }
+            }}
+            aria-label="Replace welcome with outline"
+          >
+            ⇄ Swap Welcome
+          </Toolbar.Item>
+          <Toolbar.Item
+            onClick={() => {
+              if (dockApiRef.current) {
+                replaceDockPanel(
+                  dockApiRef.current,
+                  'main.tsx',
+                  { toolId: 'editor', params: { filename: 'replaced.tsx' } },
+                  { tools: registry.tools },
+                );
+              }
+            }}
+            aria-label="Update editor params"
+          >
+            ⇪ Update Editor
           </Toolbar.Item>
           <Toolbar.Spacer />
           <AppearanceControls appearance={appearance} onAppearanceChange={setAppearance} />

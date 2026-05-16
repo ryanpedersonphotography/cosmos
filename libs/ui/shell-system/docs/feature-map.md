@@ -65,8 +65,8 @@ The "Referenced by" column comes from grep — it proves the symbol name appears
 ## dock-surface
 
 - **Owns:** `src/dock-surface/`
-- **Exports (values):** DockSurface, addDockPanel
-- **Exports (types):** AddDockPanelOptions, DockSurfaceProps, DockTool, DockPanelSpec, DockPanelDirection, DockviewApi, DockviewReadyEvent, DockviewTheme, IDockviewPanelProps
+- **Exports (values):** DockSurface, addDockPanel, replaceDockPanel
+- **Exports (types):** AddDockPanelOptions, DockSurfaceProps, DockTool, DockPanelSpec, DockPanelDirection, DockviewApi, DockviewReadyEvent, DockviewTheme, IDockviewPanelProps, ReplaceDockPanelOptions, ReplaceDockPanelSpec
 - **Files:** dock-surface.css, dock-surface.tsx, index.ts
 - **Referenced by:** examples/db-explorer, examples/ide-demo, examples/starter-workspace, examples/story-workspace
 

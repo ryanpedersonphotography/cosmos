@@ -58,6 +58,7 @@ shell-system
 │   ├── SplitterProps / SplitterHandleProps / SplitterAxis / UseSplitterOptions / UseSplitterResult
 │   ├── SplitSurfaceProps / SplitSurfacePaneProps / SplitSurfaceOrientation / Layout / LayoutStorage
 │   ├── DockSurfaceProps / DockTool / DockPanelSpec / DockPanelDirection
+│   ├── AddDockPanelOptions / ReplaceDockPanelSpec / ReplaceDockPanelOptions (imperative helpers)
 │   ├── DockviewApi / DockviewReadyEvent / IDockviewPanelProps (passthroughs)
 │   ├── ModeConfig / SerializedShellLayout / SerializedDockLayout
 │   ├── ToolCatalog / ToolDescriptor / ToolConfiguration / ToolRegistry
@@ -141,6 +142,8 @@ const registry = composeRegistries(
 Both flow through the same `AddToolMenu.savedConfigurations` prop so picker UIs treat them uniformly. When a pick should become a DockSurface panel, use `makePanelSpecFromToolPick({ registry, pick, savedConfigurations, id })`; it resolves both built-in and saved configs before baking params into `DockPanelSpec`. `registry.makePanelSpec(...)` intentionally resolves built-in catalog configs only.
 
 For panels added after mount, use the live Dockview API with `addDockPanel(api, spec, { tools: registry.tools })`. Do not remount `<DockSurface>` just to append a panel; remounts reset tab/local tool state.
+
+To mutate an existing panel in place — change its `toolId`, `params`, or `title` — use `replaceDockPanel(api, id, newSpec, { tools: registry.tools })`. Two branches by intent: when `newSpec.toolId` matches the existing panel's component, the helper calls `panel.api.updateParameters` so the tool keeps its scroll/focus/internal state; when the `toolId` differs, the panel is removed and re-added at the same group index, preserving tab position but remounting the underlying tool. Position preservation is the load-bearing invariant; if you need both branches in your UX (e.g., a right-click "configure" verb that may or may not change the tool), prefer this helper over hand-rolling a remove+add.
 
 ### 3.2 Modes — preconfigured workspace states
 

@@ -67,6 +67,12 @@ describe('ARCHITECTURE.md is honest about the codebase', () => {
       // `<Panel.ContextMenu.Default>` (the compound itself is reachable via
       // `Panel.ContextMenu.Default` so it doesn't need its own named export).
       'PanelContextMenuDefaultProps',
+      // Phase 3 — `replaceDockPanel` is a sibling imperative helper to
+      // `addDockPanel`, mutating one DockSurface panel in place without
+      // losing tab position. Its option/spec types open the contract.
+      'replaceDockPanel',
+      'ReplaceDockPanelOptions',
+      'ReplaceDockPanelSpec',
     ];
     const missing = expectedExports.filter(
       (sym) =>

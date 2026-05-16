@@ -144,6 +144,163 @@ export function addDockPanel(
 }
 
 /**
+ * Spec for the replacement panel passed to {@link replaceDockPanel}. The
+ * panel's id is taken from the helper's `id` argument — the spec describes
+ * the new content (toolId, params, title) that lands in that slot. `position`
+ * is intentionally NOT part of this shape: position preservation is the
+ * load-bearing invariant of the helper and is derived from the existing
+ * panel's group/index, not the caller.
+ */
+export interface ReplaceDockPanelSpec<TParams = unknown> {
+  /** Key into the `tools` registry — may match the existing toolId or differ. */
+  toolId: string;
+  /** New visible tab title. Defaults to the existing panel's id. */
+  title?: string;
+  /** New parameters passed to the tool's `params` prop. */
+  params?: TParams;
+}
+
+export interface ReplaceDockPanelOptions {
+  /**
+   * Optional registry used to reject unknown `toolId`s before hitting
+   * dockview. Pass the same record used by `<DockSurface tools={...}>`.
+   */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- registry holds tools with heterogeneous params shapes; type-erasure is the design (see JSDoc on DockTool above)
+  tools?: Record<string, DockTool<any>>;
+}
+
+/**
+ * Mutate one DockSurface panel in place — change its `toolId`, `params`,
+ * and/or `title` — without losing tab position. Mirrors {@link addDockPanel}
+ * as the imperative counterpart for editing-an-existing-panel scenarios
+ * (e.g., a right-click "configure" menu that swaps an empty placeholder for
+ * a real tool).
+ *
+ * Two branches by intent:
+ * 1. **Same `toolId`, params/title only** — calls `panel.api.updateParameters`
+ *    (and `setTitle` if the title differs). The tool component does NOT
+ *    remount; scroll, focus, and internal state survive. This is the cheap
+ *    path and is what most real-world "edit panel settings" flows want.
+ * 2. **`toolId` changes** — removes the existing panel and re-adds the new
+ *    spec with `referenceGroup` + `index` derived from the original panel's
+ *    group, preserving tab order. Active state is restored if the original
+ *    panel was active. The tool component WILL remount (different component);
+ *    internal state loss is expected and inherent.
+ *
+ * Returns `true` on success, `false` when the panel doesn't exist or the new
+ * `toolId` is not in the supplied registry (a single dev-mode warn fires for
+ * the unknown-toolId case, matching {@link addDockPanel}'s behaviour).
+ *
+ * @example
+ *   // Same-component swap — preserves internal state
+ *   replaceDockPanel(api, 'editor-main', {
+ *     toolId: 'editor',
+ *     params: { filename: 'other.tsx' },
+ *   }, { tools: registry.tools });
+ *
+ *   // Different-component swap — preserves tab position, loses internal state
+ *   replaceDockPanel(api, 'slot-1', {
+ *     toolId: 'outline',
+ *     title: 'Outline',
+ *   }, { tools: registry.tools });
+ */
+export function replaceDockPanel(
+  api: DockviewApi,
+  id: string,
+  newSpec: ReplaceDockPanelSpec,
+  options: ReplaceDockPanelOptions = {},
+): boolean {
+  if (options.tools && !(newSpec.toolId in options.tools)) {
+    if (process.env.NODE_ENV !== 'production') {
+      console.warn(
+        `[shell-system] DockSurface.replaceDockPanel: panel '${id}' new toolId ` +
+          `'${newSpec.toolId}' is not registered. ` +
+          `Registered tools: ${Object.keys(options.tools).join(', ') || '(none)'}`,
+      );
+    }
+    return false;
+  }
+
+  const panel = api.getPanel(id);
+  if (!panel) {
+    if (process.env.NODE_ENV !== 'production') {
+      console.warn(`[shell-system] DockSurface.replaceDockPanel: no panel found with id '${id}'.`);
+    }
+    return false;
+  }
+
+  // Branch 1 — same component: cheap update via panel.api.updateParameters.
+  // panel.api.component is the dockview "component" id, which we set to the
+  // shell-system toolId in toDockviewPanelOptions(). Compare against the new
+  // toolId to decide whether the underlying React component would change.
+  if (panel.api.component === newSpec.toolId) {
+    panel.api.updateParameters(newSpec.params ?? {});
+    if (newSpec.title !== undefined && newSpec.title !== panel.api.title) {
+      panel.api.setTitle(newSpec.title);
+    }
+    return true;
+  }
+
+  // Branch 2 — different component: position-preservation strategy depends
+  // on whether the existing panel is alone in its group.
+  //
+  // When >1 panel in the group, removePanel leaves the group intact and we
+  // can re-add at the same group + index — cheap and structurally local.
+  //
+  // When the panel is the SOLE occupant, removePanel would dispose the
+  // group itself, stranding any `referenceGroup` reference we captured. In
+  // that case we splice the dockview JSON snapshot — replacing the matching
+  // entry in the `panels` record while keeping the surrounding grid shape
+  // (group positions, sibling groups, sizes) intact — and re-apply via
+  // fromJSON. This is the "full layout round-trip" path the roadmap calls
+  // out as the fallback for differing components.
+  const group = panel.api.group;
+  const wasActive = panel.api.isActive;
+  const groupHasSiblings = group.panels.length > 1;
+
+  if (groupHasSiblings) {
+    const index = group.panels.indexOf(panel);
+    api.removePanel(panel);
+    const nextOptions: Parameters<DockviewApi['addPanel']>[0] = {
+      id,
+      component: newSpec.toolId,
+      title: newSpec.title ?? id,
+      ...(newSpec.params !== undefined ? { params: newSpec.params as never } : {}),
+      position: {
+        referenceGroup: group,
+        ...(index >= 0 ? { index } : {}),
+      },
+      inactive: !wasActive,
+    };
+    api.addPanel(nextOptions);
+    return true;
+  }
+
+  // Sole-occupant path: splice the serialized snapshot.
+  const snap = api.toJSON();
+  const nextSnap = {
+    ...snap,
+    panels: {
+      ...snap.panels,
+      [id]: {
+        ...snap.panels[id],
+        id,
+        contentComponent: newSpec.toolId,
+        ...(newSpec.title !== undefined ? { title: newSpec.title } : { title: id }),
+        ...(newSpec.params !== undefined
+          ? { params: newSpec.params as Record<string, unknown> }
+          : { params: {} }),
+      },
+    },
+  };
+  api.fromJSON(nextSnap);
+  if (wasActive) {
+    api.getPanel(id)?.api.setActive();
+  }
+  return true;
+}
+
+/**
  * DockSurface — a tabbed/dockable area, wrapping `dockview-react`. Drag-and-
  * drop tab reorganization, floating groups, and tab groups are handled by
  * the underlying library.

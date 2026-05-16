@@ -43,6 +43,7 @@ Categorical listing of exports from `src/index.ts`. Source folder shown in itali
 ## Utilities
 
 - isCoarsePointer _(`./split-surface`)_
+- replaceDockPanel _(`./dock-surface`)_
 
 ## Types
 
@@ -95,6 +96,8 @@ Categorical listing of exports from `src/index.ts`. Source folder shown in itali
 - DockviewReadyEvent _(`./dock-surface`)_
 - DockviewTheme _(`./dock-surface`)_
 - IDockviewPanelProps _(`./dock-surface`)_
+- ReplaceDockPanelOptions _(`./dock-surface`)_
+- ReplaceDockPanelSpec _(`./dock-surface`)_
 - ToolConfiguration _(`./tool-catalog`)_
 - ToolDescriptor _(`./tool-catalog`)_
 - ToolCatalog _(`./tool-catalog`)_

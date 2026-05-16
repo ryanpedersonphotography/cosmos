@@ -77,7 +77,7 @@ export type {
   PanelImperativeHandle,
 } from './split-surface';
 
-export { DockSurface, addDockPanel } from './dock-surface';
+export { DockSurface, addDockPanel, replaceDockPanel } from './dock-surface';
 export type {
   AddDockPanelOptions,
   DockSurfaceProps,
@@ -88,6 +88,8 @@ export type {
   DockviewReadyEvent,
   DockviewTheme,
   IDockviewPanelProps,
+  ReplaceDockPanelOptions,
+  ReplaceDockPanelSpec,
 } from './dock-surface';
 
 export {
