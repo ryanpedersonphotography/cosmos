@@ -38,22 +38,22 @@ DAG order: **1.1 → 1.3**. (Phase 1.2 `IconButton` was decomposed and dropped a
 
 ### Phase 1.3 — Example-app migration + e2e smoke
 
-Blocked on: 1.1.
+Unblocked: 1.1 completed at 3e9f4aa.
 
 | Stage | Status | Notes |
 |-------|--------|-------|
 | Probe (n/a — no probes declared) | n/a | |
-| Executor | [ ] | |
-| Critic | [ ] | |
-| Troubleshooter (conditional) | [ ] | Only if Critic FAIL or Executor FAILED |
-| Integrator | [ ] | ff-only merge with rebase fallback |
-| Reflection | [ ] | Appends to `lessons.md`; classification logged |
+| Executor | [x] GREEN | 6 files / +153/-17; all e2e green (ide-demo 37/37 incl. 3 new icons.spec.ts; story-workspace 28/28; db-explorer 5/5); 0 new disables; 0 new deps. CAVEAT: `pnpm ready` fails at `pnpm check` step due to pre-existing biome failures on orchestrator-state files (master HEAD 4cf7bc1), NOT 1.3 scope. |
+| Critic | [x] PASS 11/11 | biome pre-existing failure on orchestrator-state files validated as out-of-scope (reproduced on master HEAD with worktree changes stashed); story-workspace sub-files vs spec's App.tsx correct (Phase 5d refactor); spec staleness logged for skill-friction |
+| Troubleshooter (conditional) | n/a | Not invoked — Critic passed |
+| Integrator | [x] MERGED | commit 61302d5; ff-only from 4cf7bc1 |
+| Reflection | [x] LOGGED | template-issue / `derivative-spec-stale-vs-current-example-shape`; friction-note + skill-friction added; orchestrator-state biome pattern now 3 independent observations |
 
 ---
 
 ## Final-report gate
 
-- [ ] All sub-phases in `{completed, needs_attention, blocked}` — no `pending` left
+- [x] All sub-phases in `{completed, needs_attention, blocked}` — no `pending` left (1.1 + 1.3 both completed)
 - [ ] Drift audit dispatched + status captured (CLEAN or DRIFT-DETECTED)
 - [ ] Stall watchdog stopped (`TaskStop` on the background Monitor)
 - [ ] `RUN-COMPLETE.md` (all completed + CLEAN) OR `issues.md` (anything partial/blocked) written
