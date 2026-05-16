@@ -1,5 +1,6 @@
 import type * as React from 'react';
 import { cx } from '../internal/cx';
+import { PanelContextMenu, PanelContextMenuRuntimeProvider } from './panel-context-menu';
 
 export type PanelTone = 'default' | 'muted' | 'accent';
 
@@ -38,8 +39,18 @@ export interface PanelBodyProps extends React.HTMLAttributes<HTMLDivElement> {
  *     </Panel.Body>
  *   </Panel>
  */
-function PanelRoot({ tone = 'default', className, ...props }: PanelProps) {
-  return <div data-tone={tone} className={cx('shell-panel', className)} {...props} />;
+function PanelRoot({ tone = 'default', className, children, ...props }: PanelProps) {
+  // Wrap children in a runtime-items provider so `usePanelContextMenu()` works
+  // from anywhere inside the panel (most importantly from tools mounted in
+  // `<Panel.Body>`, which are siblings — not descendants — of
+  // `<Panel.ContextMenu>`). The provider is a no-op overhead when no
+  // `<Panel.ContextMenu>` is mounted; tools without a context menu render
+  // unchanged.
+  return (
+    <div data-tone={tone} className={cx('shell-panel', className)} {...props}>
+      <PanelContextMenuRuntimeProvider>{children}</PanelContextMenuRuntimeProvider>
+    </div>
+  );
 }
 
 function PanelHeader({ icon, title, actions, className, children, ...props }: PanelHeaderProps) {
@@ -66,4 +77,11 @@ function PanelBody({ flush, noScroll, className, ...props }: PanelBodyProps) {
 export const Panel = Object.assign(PanelRoot, {
   Header: PanelHeader,
   Body: PanelBody,
+  /**
+   * `<Panel.ContextMenu>` — right-click trigger seam. Peer to
+   * `<Panel.Header>` / `<Panel.Body>`. Renders nothing chrome-wise; supply
+   * the menu UI through a children-as-render-prop. See
+   * `./panel-context-menu.tsx` for the contract.
+   */
+  ContextMenu: PanelContextMenu,
 });

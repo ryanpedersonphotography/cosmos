@@ -46,6 +46,7 @@ describe('ARCHITECTURE.md is honest about the codebase', () => {
       'useSplitter',
       'useLocalStorageLayout',
       'useSavedToolConfigurations',
+      'usePanelContextMenu',
       // Factories
       'createToolRegistry',
       'composeRegistries',
@@ -55,9 +56,13 @@ describe('ARCHITECTURE.md is honest about the codebase', () => {
       // a documented seam belong here. `ContextMenuCtx` / `ContextMenuItem`
       // open the Phase 1 type seam on `ToolDescriptor.contextMenu`, so
       // their existence in both `src/index.ts` and `ARCHITECTURE.md` is the
-      // contract this test enforces.
+      // contract this test enforces. `PanelContextMenu*` types open the
+      // Phase 2a render-prop contract for `<Panel.ContextMenu>`.
       'ContextMenuCtx',
       'ContextMenuItem',
+      'PanelContextMenuProps',
+      'PanelContextMenuState',
+      'PanelContextMenuStatus',
     ];
     const missing = expectedExports.filter(
       (sym) =>

@@ -22,6 +22,7 @@ Categorical listing of exports from `src/index.ts`. Source folder shown in itali
 - useLocalStorageLayout _(`./persistence`)_
 - useShell _(`./shell`)_
 - useMode _(`./shell`)_
+- usePanelContextMenu _(`./panel`)_
 - useSplitter _(`./splitter`)_
 - useDefaultLayout _(`./split-surface`)_
 - useGroupRef _(`./split-surface`)_
@@ -62,6 +63,9 @@ Categorical listing of exports from `src/index.ts`. Source folder shown in itali
 - PanelBodyProps _(`./panel`)_
 - PanelTone _(`./panel`)_
 - PanelActionProps _(`./panel`)_
+- PanelContextMenuProps _(`./panel`)_
+- PanelContextMenuState _(`./panel`)_
+- PanelContextMenuStatus _(`./panel`)_
 - ToolbarProps _(`./toolbar`)_
 - ToolbarItemProps _(`./toolbar`)_
 - ToolbarLabelProps _(`./toolbar`)_

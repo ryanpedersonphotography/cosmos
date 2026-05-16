@@ -25,13 +25,16 @@ export type {
   UseModeResult,
 } from './shell';
 
-export { Panel, PanelAction } from './panel';
+export { Panel, PanelAction, usePanelContextMenu } from './panel';
 export type {
   PanelProps,
   PanelHeaderProps,
   PanelBodyProps,
   PanelTone,
   PanelActionProps,
+  PanelContextMenuProps,
+  PanelContextMenuState,
+  PanelContextMenuStatus,
 } from './panel';
 
 export { Toolbar } from './toolbar';
