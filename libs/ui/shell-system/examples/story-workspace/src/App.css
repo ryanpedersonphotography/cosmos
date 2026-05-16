@@ -37,7 +37,7 @@ html, body, #root {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--shell-scrim-color, rgba(0, 0, 0, 0.4));
+  background: var(--shell-scrim-color);
 }
 
 .story-chooser-dialog {
@@ -49,7 +49,7 @@ html, body, #root {
   color: var(--shell-fg-color);
   border: 1px solid var(--shell-border-color);
   border-radius: var(--shell-radius-input);
-  box-shadow: var(--shell-shadow-popup, 0 4px 16px rgba(0, 0, 0, 0.3));
+  box-shadow: var(--shell-shadow-float);
   min-width: calc(var(--shell-size-menu-min) * 2);
   max-width: 90vw;
   max-height: 80vh;

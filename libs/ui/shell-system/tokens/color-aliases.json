@@ -38,5 +38,11 @@
     "value": "0 6px 24px hsl(0 0% 0% / 0.5)",
     "type": "shadow",
     "comment": "Floating group shadow — color stays neutral across themes"
+  },
+
+  "scrim-color": {
+    "value": "hsl(0 0% 0% / 0.4)",
+    "type": "shadow",
+    "comment": "Modal/dialog scrim — neutral darkening overlay across themes. Typed as 'shadow' to bypass Style Dictionary's color/css transform, which collapses hsl() alpha to opaque hex; the value itself is a CSS color string"
   }
 }

@@ -49,6 +49,7 @@
   --shell-tab-group-purple-color: hsl(var(--shell-tab-group-purple));
   --shell-tab-group-cyan-color: hsl(var(--shell-tab-group-cyan));
   --shell-shadow-float: 0 6px 24px hsl(0 0% 0% / 0.5); /** Floating group shadow — color stays neutral across themes */
+  --shell-scrim-color: hsl(0 0% 0% / 0.4); /** Modal/dialog scrim — neutral darkening overlay across themes. Typed as 'shadow' to bypass Style Dictionary's color/css transform, which collapses hsl() alpha to opaque hex; the value itself is a CSS color string */
   --shell-tone-default-bg: var(--shell-bg-2-color);
   --shell-tone-default-fg: var(--shell-fg-color);
   --shell-tone-muted-bg: var(--shell-bg-1-color);
