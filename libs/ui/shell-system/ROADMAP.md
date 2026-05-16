@@ -25,3 +25,9 @@ Under the 2026-05 refactor, all three appearance classes live on the same elemen
 ## Publish to npm
 
 Currently `private: true`, `UNLICENSED`. Pre-reqs: pick a license, scope the package name, set up semver discipline, add `publishConfig.access`, decide on the release flow (manual `pnpm publish` vs. CI). Wait until there's a second real consumer outside this workspace.
+
+## Multi-phase initiatives
+
+Larger scoped initiatives that don't fit the one-bullet style live in their own files:
+
+- **[Interaction-primitives roadmap](./docs/roadmap-interaction-primitives.md)** — six-phase plan for tool-aware right-click context menus (`<Panel.ContextMenu>` seam + `usePanelContextMenu` hook), in-place panel reconfiguration (`replaceDockPanel`), versioned persistence (`useVersionedStorage`), and one end-to-end demonstration in `examples/story-workspace`. Each phase has its own `/plan` prompt and ships on its own branch.
