@@ -10,6 +10,7 @@ import { Welcome } from './tools/Welcome';
 import { Editor } from './tools/Editor';
 import { Pomodoro } from './tools/Pomodoro';
 import { NodeMap } from './tools/NodeMap';
+import { Outline } from './tools/Outline';
 
 /**
  * Demo catalog organized as PER-SYSTEM contributions composed into one
@@ -53,6 +54,61 @@ const workspaceCatalog: ToolCatalog = {
           description: 'Root component',
           params: { filename: 'App.tsx' },
         }),
+      ],
+    }),
+    /**
+     * Outline tool — registered so the Outline panel in Shell.Right can wire
+     * `<Panel.ContextMenu>` against a real registry descriptor. The
+     * `contextMenu` declares a small action set (sync + one async resolver
+     * branch via a submenu) used by the Phase 2b default renderer
+     * demonstration.
+     */
+    defineTool({
+      id: 'outline',
+      label: 'Outline',
+      group: 'workspace',
+      Component: Outline,
+      contextMenu: [
+        {
+          kind: 'action',
+          id: 'collapse-all',
+          label: 'Collapse all',
+          run: () => {
+            // Demo-only: real implementation would dispatch into outline state.
+            console.info('[outline] collapse-all');
+          },
+        },
+        {
+          kind: 'action',
+          id: 'expand-all',
+          label: 'Expand all',
+          run: () => {
+            console.info('[outline] expand-all');
+          },
+        },
+        { kind: 'separator' },
+        {
+          kind: 'submenu',
+          label: 'Sort by',
+          items: [
+            {
+              kind: 'action',
+              id: 'sort-name',
+              label: 'Name',
+              run: () => {
+                console.info('[outline] sort-name');
+              },
+            },
+            {
+              kind: 'action',
+              id: 'sort-kind',
+              label: 'Kind',
+              run: () => {
+                console.info('[outline] sort-kind');
+              },
+            },
+          ],
+        },
       ],
     }),
   ],

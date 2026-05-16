@@ -29,7 +29,7 @@ Plus three orthogonal seam systems:
 shell-system
 ├── Components
 │   ├── Shell / Shell.{Top,Left,Center,Right,Bottom,Footer}
-│   ├── Panel / Panel.Header / Panel.Body / Panel.ContextMenu / PanelAction
+│   ├── Panel / Panel.Header / Panel.Body / Panel.ContextMenu / Panel.ContextMenu.Default / PanelAction
 │   ├── Toolbar / Toolbar.{Item,Spacer,Divider,Label}
 │   ├── Splitter / Splitter.Handle
 │   ├── SplitSurface / SplitSurface.Pane
@@ -53,6 +53,7 @@ shell-system
 │   ├── ShellProps / ShellSizes / ShellCollapsed / ShellRegion / UseShellResult / UseModeResult
 │   ├── PanelProps / PanelTone / PanelHeaderProps / PanelBodyProps / PanelActionProps
 │   ├── PanelContextMenuProps / PanelContextMenuState / PanelContextMenuStatus (Phase 2a render-prop contract for `<Panel.ContextMenu>`)
+│   ├── PanelContextMenuDefaultProps (Phase 2b default-renderer props — starter ergonomics, not a public contract)
 │   ├── ToolbarProps / ToolbarTone / ToolbarSize / ToolbarOrientation / ToolbarItemProps / ToolbarLabelProps
 │   ├── SplitterProps / SplitterHandleProps / SplitterAxis / UseSplitterOptions / UseSplitterResult
 │   ├── SplitSurfaceProps / SplitSurfacePaneProps / SplitSurfaceOrientation / Layout / LayoutStorage

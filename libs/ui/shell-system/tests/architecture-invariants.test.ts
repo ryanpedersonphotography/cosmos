@@ -63,6 +63,10 @@ describe('ARCHITECTURE.md is honest about the codebase', () => {
       'PanelContextMenuProps',
       'PanelContextMenuState',
       'PanelContextMenuStatus',
+      // Phase 2b default-renderer props — the only exported surface for
+      // `<Panel.ContextMenu.Default>` (the compound itself is reachable via
+      // `Panel.ContextMenu.Default` so it doesn't need its own named export).
+      'PanelContextMenuDefaultProps',
     ];
     const missing = expectedExports.filter(
       (sym) =>

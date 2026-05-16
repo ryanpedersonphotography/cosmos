@@ -373,11 +373,18 @@ function AppInner() {
             </Panel>
           </SplitSurface.Pane>
           <SplitSurface.Pane id="outline" defaultSize="50%" minSize="120px">
-            <Panel>
+            <Panel data-testid="outline-panel">
               <Panel.Header title="Outline" icon={<span aria-hidden="true">≡</span>} />
               <Panel.Body flush>
                 <Outline />
               </Panel.Body>
+              {/* Phase 2b — wire the default context-menu renderer for the
+                  Outline tool. Right-click anywhere on the panel raises a
+                  menu populated from the `outline` tool descriptor's
+                  `contextMenu` (see catalog.tsx). */}
+              <Panel.ContextMenu registry={registry} toolId="outline" panelId="outline-panel">
+                {(state) => <Panel.ContextMenu.Default state={state} />}
+              </Panel.ContextMenu>
             </Panel>
           </SplitSurface.Pane>
         </SplitSurface>

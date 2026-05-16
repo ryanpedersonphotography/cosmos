@@ -66,6 +66,7 @@ Categorical listing of exports from `src/index.ts`. Source folder shown in itali
 - PanelContextMenuProps _(`./panel`)_
 - PanelContextMenuState _(`./panel`)_
 - PanelContextMenuStatus _(`./panel`)_
+- PanelContextMenuDefaultProps _(`./panel`)_
 - ToolbarProps _(`./toolbar`)_
 - ToolbarItemProps _(`./toolbar`)_
 - ToolbarLabelProps _(`./toolbar`)_

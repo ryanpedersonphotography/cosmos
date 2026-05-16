@@ -35,6 +35,7 @@ export type {
   PanelContextMenuProps,
   PanelContextMenuState,
   PanelContextMenuStatus,
+  PanelContextMenuDefaultProps,
 } from './panel';
 
 export { Toolbar } from './toolbar';

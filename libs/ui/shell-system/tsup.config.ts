@@ -29,6 +29,7 @@ const TOKEN_CSS: Array<[string, string]> = [
 
 const PRIMITIVE_CSS: string[] = [
   'src/panel/panel.css',
+  'src/panel/panel-context-menu-default.css',
   'src/toolbar/toolbar.css',
   'src/splitter/splitter.css',
   'src/shell/shell.css',

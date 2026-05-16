@@ -1,6 +1,7 @@
 import type * as React from 'react';
 import { cx } from '../internal/cx';
 import { PanelContextMenu, PanelContextMenuRuntimeProvider } from './panel-context-menu';
+import { PanelContextMenuDefault } from './panel-context-menu-default';
 
 export type PanelTone = 'default' | 'muted' | 'accent';
 
@@ -74,14 +75,24 @@ function PanelBody({ flush, noScroll, className, ...props }: PanelBodyProps) {
   );
 }
 
+/**
+ * `<Panel.ContextMenu>` — right-click trigger seam. Peer to
+ * `<Panel.Header>` / `<Panel.Body>`. Renders nothing chrome-wise; supply
+ * the menu UI through a children-as-render-prop. See
+ * `./panel-context-menu.tsx` for the contract.
+ *
+ * `<Panel.ContextMenu.Default>` — the minimal accessible default chrome
+ * shipped for example apps (Phase 2b). Wire as the child of
+ * `<Panel.ContextMenu>` to get a working right-click menu without
+ * supplying any UI. Production consumers will supply their own chrome from
+ * the render-prop state.
+ */
+const PanelContextMenuCompound = Object.assign(PanelContextMenu, {
+  Default: PanelContextMenuDefault,
+});
+
 export const Panel = Object.assign(PanelRoot, {
   Header: PanelHeader,
   Body: PanelBody,
-  /**
-   * `<Panel.ContextMenu>` — right-click trigger seam. Peer to
-   * `<Panel.Header>` / `<Panel.Body>`. Renders nothing chrome-wise; supply
-   * the menu UI through a children-as-render-prop. See
-   * `./panel-context-menu.tsx` for the contract.
-   */
-  ContextMenu: PanelContextMenu,
+  ContextMenu: PanelContextMenuCompound,
 });

@@ -34,8 +34,8 @@ The "Referenced by" column comes from grep — it proves the symbol name appears
 
 - **Owns:** `src/panel/`
 - **Exports (values):** Panel, PanelAction, usePanelContextMenu
-- **Exports (types):** PanelProps, PanelHeaderProps, PanelBodyProps, PanelTone, PanelActionProps, PanelContextMenuProps, PanelContextMenuState, PanelContextMenuStatus
-- **Files:** index.ts, panel-action.tsx, panel-context-menu.tsx, panel.css, panel.tsx
+- **Exports (types):** PanelProps, PanelHeaderProps, PanelBodyProps, PanelTone, PanelActionProps, PanelContextMenuProps, PanelContextMenuState, PanelContextMenuStatus, PanelContextMenuDefaultProps
+- **Files:** index.ts, panel-action.tsx, panel-context-menu-default.css, panel-context-menu-default.tsx, panel-context-menu.tsx, panel.css, panel.tsx
 - **Referenced by:** examples/db-explorer, examples/ide-demo, examples/starter-workspace, examples/story-workspace
 
 ## toolbar

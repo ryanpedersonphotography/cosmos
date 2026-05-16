@@ -8,3 +8,4 @@ export type {
   PanelContextMenuState,
   PanelContextMenuStatus,
 } from './panel-context-menu';
+export type { PanelContextMenuDefaultProps } from './panel-context-menu-default';
