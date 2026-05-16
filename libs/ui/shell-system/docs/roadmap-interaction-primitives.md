@@ -636,3 +636,186 @@ Each phase is "done" when:
 - **5a–5d**: per sub-deliverable, visual artifact + e2e in `examples/story-workspace/e2e/`; `pnpm --filter story-workspace e2e` green; `pnpm ready` repo-level green.
 
 Each phase ships to `master` independently. 5a–5d may ship in any order after their prerequisite primitives.
+
+---
+
+## Future-Work Candidates (post-roadmap)
+
+Items flagged during interaction-primitives work but **not committed** to this roadmap. Each is a candidate for a follow-up roadmap, not a sub-phase here.
+
+### Candidate: Icon + UI-Interaction Affordance Primitives
+
+**Problem.** `PanelAction`, `ToolDescriptor`, `ToolConfiguration`, and `ContextMenuItem` all expose an `icon?: React.ReactNode` slot, but the library ships zero icon content. Every example app (`ide-demo`, `story-workspace`, `db-explorer`) independently hand-rolls the same set of affordances using Unicode/emoji placeholders:
+
+- `examples/ide-demo/src/App.tsx` — panel headers use 📁 / ⓘ / ≡ / ▶; panel-actions use `+` / `⟳` / `⌫`
+- `examples/story-workspace/src/App.tsx` — panel headers use 📚 / ≡ / ⛬
+- `examples/db-explorer/src/App.tsx` — panel headers use ⛁ / ≡ / ▤
+
+Unicode/emoji rendering is brittle across platforms and fonts; it also doesn't theme via shell tokens.
+
+**Constraint.** `AGENTS.md:20` forbids new UI-lib dependencies. Adopting `lucide-react` / `@radix-ui/icons` / `phosphor-react` is out.
+
+**Candidate scope** (NOT committed):
+
+- A small suite of hand-rolled inline-SVG icon primitives matching shell-system's token aesthetic (stroke width, sizing via `--shell-size-*` vars, color via `--shell-text-*-color` vars). Probable starting set: `Gear`, `Kebab`, `ChevronDown`, `ChevronRight`, `Close`, `Plus`, `Refresh`, `DragHandle`, `Folder`, `Info`, `Play`. ~10–12 icons.
+- Optional `IconButton` interaction primitive — thin wrapper that composes a button affordance + size/color tokens + the icon slot (sub-case of `PanelAction` if it already covers this; revisit).
+- Storybook/Ladle entries demonstrating per-token theming.
+- `tests/icon-primitives.test.tsx` for size/color token wiring; e2e smoke that confirms icons render in all three example apps without layout shift.
+
+**Design constraints that would apply:**
+
+- All icons inline-SVG, no `<img>` / no font-icon hack / no external dep.
+- Size driven by a shell token, not hardcoded `width="16"`.
+- Color via `currentColor` so consumers theme via parent text color, not by passing prop overrides.
+- ADR-0002 type-erasure unaffected (icons are inert React nodes; no registry boundary impact).
+
+**Verification (hypothetical):** `tests/icon-primitives.test.tsx` covers size + currentColor wiring; visual diff in Storybook; example apps swap their emoji placeholders for the new primitives without layout shift; `pnpm ready` green.
+
+**Defer rationale.** Phase 5 doesn't block on icons — story-workspace can demo with emoji as today. Promote this to a real phase after Phase 5d ships if the gap still feels load-bearing.
+
+### Candidate: Disclosure / Reveal Behavior Primitives
+
+**What's already in place.** `Shell` has region collapse built in: `useShell()` exposes `collapsed: ShellCollapsed`, `setCollapsed(region, value)`, and `toggle(region)` for the five region keys (`top`, `left`, `right`, `bottom`, `footer`). `onCollapsedChange` fires on every transition. This is the project's flagship show/hide primitive and is sufficient for the typical "side panel collapses" case. The Phase 2a `usePanelContextMenu` hook also internally manages its own open/close state. So basic Shell-level show/hide is NOT missing.
+
+**Where the gap is.** Three sub-gaps surface as soon as a consumer wants disclosure outside the Shell's five regions:
+
+1. **Declarative trigger binding.** Today: `<PanelAction icon={<Gear/>} onClick={() => toggle('right')} aria-pressed={!collapsed.right} aria-label="Toggle settings" />` — every consumer rebuilds the toggle + aria-pressed + label glue. Candidate primitive: `<ShellRegionToggle region="right" icon={<Gear/>} label="Toggle settings" />` (or a `useShellRegionToggle('right')` hook) that bundles the conventions and forwards into a `PanelAction`-shaped node.
+2. **Ad-hoc disclosure.** For UI outside Shell regions (settings drawers, command palettes, transient popovers anchored to a panel header, multi-step wizards), every consumer reinvents `const [open, setOpen] = useState(false)` + the trigger/anchor/keyboard wiring. Candidate primitive: a `useDisclosure({ id, initial, onChange })` hook that returns `{ open, show, hide, toggle, getTriggerProps, getContentProps }` and composes cleanly with `PanelAction` / `ContextMenuItem`. Possibly paired with a tiny `<Reveal>` component that handles mount/unmount + enter/leave timing.
+3. **Mount/visibility policy + transitions.** Show/hide today is instant `display: none` or unmount/remount. No primitive for "fade in over 150ms", "lazy-mount on first open", "keep mounted but visually hidden". This matters for tools with expensive subtrees (the Phase 5d mixed-substrate demo could pay this cost). Candidate: a `<Reveal mountPolicy="lazy" | "always" | "unmount">` wrapper that respects shell motion tokens (likely `--shell-duration-*` / `--shell-easing-*`, new tokens TBD).
+
+**Constraint.** Same as the icons candidate: no new UI-lib deps. Disclosure primitives stay headless (state + a11y conventions only); CSS lives in shell-system token vars; no Radix / Headless UI / Ariakit adoption.
+
+**Candidate scope** (NOT committed):
+
+- `useDisclosure({ id, initial, onChange })` hook with the controlled/uncontrolled pattern Shell uses today.
+- `<ShellRegionToggle region label icon>` or `useShellRegionToggle(region)` — declarative binding for the most common case.
+- `<Reveal mountPolicy>` component handling enter/leave + lazy mount.
+- New `--shell-duration-fast`, `--shell-easing-standard` tokens (extends existing token system; respects token discipline).
+- Tests: `tests/use-disclosure.test.tsx` (state machine), `tests/reveal.test.tsx` (mount policy + reduced-motion respect), and an e2e in `examples/ide-demo` that toggles the right panel via a gear PanelAction.
+
+**Defer rationale.** Phase 5 doesn't block on this either. Only one hand-rolled `useState(false)` exists across all three example apps today (`examples/ide-demo/src/App.tsx:202` — the file picker). The gap is forward-looking: it'll bite consumers building richer UIs on top of the shell. Promote after Phase 5d ships, and only if the icon primitives above are deferred or shipped — order should be Icons → Disclosure since `ShellRegionToggle` wants real icons to demo cleanly.
+
+### Candidate: IDE-Style Behavior Primitives (Command Registry, Keybindings, Focus, Toast, Dialog)
+
+**Industry reference points.** VS Code's workbench architecture, JetBrains IDE platform, and React Aria collectively define a small set of behaviors any IDE-shaped consumer expects:
+- **Command palette / command registry.** Composable directory of named commands keyed by id; consumers (tools) contribute; UI (Cmd+Shift+P style search) consumes. VS Code's `IWorkbenchLayoutService` + command framework.
+- **Keybinding registry.** Declarative `{ key, command, when }` bindings. Composes with commands.
+- **Focus management / active-view tracking.** Which panel/tool currently "owns" the keyboard; routes shortcuts; restores on layout change.
+- **Toast / notification.** Tool-emitted feedback; `aria-live` region; queueing.
+- **Dialog / modal.** Confirm-delete, error reports; focus trap + restore + escape key + `aria-modal`.
+- **Tooltip.** Hover/focus descriptors for icon buttons; `aria-describedby` wiring.
+
+**What shell-system has today.** None of the above. The library has layout (`Shell`/`Panel`/`Splitter`/`DockSurface`), tool catalog (`ToolDescriptor`/`ToolRegistry`/`AddToolMenu`), context menus (Phase 2a/2b), persistence (`useLocalStorageLayout`, Phase 4 `useVersionedStorage`), and panel mutation (Phase 3 `replaceDockPanel`). Every IDE-style behavior listed above is currently DIY in consumer code.
+
+**Where the gap will bite.** A real IDE-style consumer (cosmos-creator, or any tool that wants Cmd+Shift+P) currently:
+- Wires Cmd+Shift+P themselves via raw `keydown`.
+- Maintains a parallel command registry data structure.
+- Picks `document.activeElement` heuristically to decide focus context.
+- Writes a `Toaster` component from scratch.
+- Picks a Dialog approach (react-aria? radix? hand-roll?) — incompatible with `AGENTS.md:20` no-UI-lib rule, so usually hand-rolls.
+
+None of these block Phase 5 demos. They become load-bearing the moment a consumer ships beyond a static layout.
+
+**Candidate scope** (NOT committed; treated as a follow-up roadmap, not one big phase):
+
+| Primitive | Shape | ADR notes |
+|---|---|---|
+| `useCommandRegistry()` + `<CommandContributor>` | Type-erased registry like `ToolRegistry.tools` (ADR-0002 pattern). Commands keyed by id; metadata `{ title, when?, icon?, shortcut? }`; `run()` returns a Promise. | Mirrors `ToolCatalog` shape; type-erasure at registry boundary, typed reassertion at the consumer hook. |
+| `useKeybinding({ key, command, when? })` | Declarative; composes with command registry. Hook handles `addEventListener` + cleanup. | Headless. No CSS. |
+| `useActiveView()` / `<ActiveViewProvider>` | Track "which Panel id is keyboard-focused right now"; consumers gate commands on this. | Composes with existing `Panel` primitive. |
+| `useToast()` + `<Toaster region="footer">` | Headless hook + one outlet; `aria-live="polite"` (or `"assertive"` for errors); queueing. | New tokens: `--shell-toast-duration-*`. |
+| `useDialog()` + `<Dialog>` | Focus trap, focus restore, escape close, `aria-modal`. Inert outside content via `inert` attribute or `aria-hidden`. | Composes with Phase 2b's keyboard-nav patterns; no portal default (mirrors 2b's inline preference). |
+| `useTooltip()` + `<Tooltip>` | `aria-describedby` wiring; hover + focus triggers; reduced-motion respect. | Likely paired with the Icons candidate — `IconButton + Tooltip` is the canonical pattern. |
+
+**Constraints (would apply to any committed phase here):**
+
+- ADR-0002 type-erasure at every registry boundary (Commands, Keybindings).
+- No new UI-lib deps (`AGENTS.md:20`). No Radix / Headless UI / React Aria adoption; the BEHAVIORS those libraries provide get implemented from primitives here.
+- Tokens for any new visual surface (toast container, dialog backdrop, tooltip).
+- Focus management primitives respect existing dockview focus semantics (don't fight the underlying adapter).
+- All hooks return controlled/uncontrolled variants where state is exposed (matches `Shell`/`useLocalStorageLayout` precedent).
+
+**Sequencing if promoted:**
+
+1. `useCommandRegistry` first — it's the foundation that `useKeybinding`, command palette UI, context-menu items, and toolbar items all key off.
+2. `useKeybinding` second — small, composes with the registry.
+3. `useActiveView` third — needed before keybinding `when` clauses get sophisticated.
+4. Toast + Dialog + Tooltip can ship independently after (1)–(3), in any order.
+
+A command palette UI is intentionally NOT a primitive here — it's a TOOL (a search modal that reads the registry), built on the primitives above + the existing tool-catalog seam. Consumers ship their own; the library provides the wiring.
+
+**Defer rationale.** Three of these (command registry, keybindings, active-view) become high-leverage the moment a consumer wants keyboard-first UX. Toast/Dialog/Tooltip can wait longer — they're nice-to-have. None block Phase 5 e2e demos. Promote selectively after Phase 5d: pick a single primitive (likely `useCommandRegistry`) for its own roadmap before bundling.
+
+Sources informing this candidate:
+- [VS Code Workbench Layer](https://microsoft-vscode-15.mintlify.app/architecture/workbench-layer)
+- [VS Code Custom Layout](https://code.visualstudio.com/docs/configure/custom-layout)
+- [VS Code UX Guidelines](https://code.visualstudio.com/api/ux-guidelines/overview)
+- [React Aria Tooltip + focus management](https://react-aria.adobe.com/)
+- [React Aria building accessible UI](https://blog.logrocket.com/building-adaptive-accessible-ui-library-react-aria/)
+
+### Candidate: Authoring + Introspection Tooling (`shell-system-mcp` FastMCP 3 server)
+
+**Status.** Active decision pending. Three options (a/b/c) below; not yet committed.
+
+**Original framing (rejected).** The first version of this section recommended a skill first, deferring an MCP server until consumer pain was felt. User pushed back: "If creating a simple FastMCP 3 server for this skill/repo/build can make a huge difference for speed and build reliability and understanding the codebase and how to use it, [don't defer]." Reasoning the rejection holds:
+
+1. The `fastmcp-3-orchestration-server-developer` skill is loaded in this workspace — build cost is much lower than the original framing assumed.
+2. The shell-system public API is stable post-Phase 3 (ADR-0002, token system, `ToolDescriptor` shape are locked). Introspection tools won't churn.
+3. The orchestrator's sub-agents could use the MCP server RIGHT NOW for the remaining phases — Phase 5a–5d sub-agents currently solve cross-cutting introspection via Read + grep inside each Executor, which is slow and tokenful.
+
+So: defer-until-pain was the wrong default here. The right question is when to build, not whether.
+
+**Concrete v1 scope (8 tools).**
+
+**Introspection (benefits orchestrator sub-agents during build + consumer authors after ship):**
+
+- `list_public_api()` — reads `src/index.ts` + `docs/public-api.md`, returns structured `{kind: 'component'|'hook'|'factory'|'type', name, jsdoc, location}[]`. Sub-agents call this instead of grepping `src/index.ts`.
+- `find_token_usage(token: str)` — finds every `--shell-*` reference across `src/` + `examples/`. Lets Critic CHECK_4 (token discipline) run programmatically.
+- `architecture_invariants_check()` — re-implements `tests/architecture-invariants.test.ts` logic as a callable tool. Critic invokes it instead of dispatching a full `pnpm test`.
+- `list_context_menu_call_sites()` — parses `usePanelContextMenu()` callers across `src/` + `examples/`. High-value for Phase 5a (story-workspace right-click menus).
+
+**Authoring (benefits consumers post-ship; replaces the originally-planned `shell-system-tool-author` skill):**
+
+- `scaffold_tool_descriptor(id, params_schema, want_context_menu, want_versioned_storage)` — emits the `ToolDescriptor<TParams>` literal + factory call + minimal vitest file, with ADR-0002 type narrowing correct by construction.
+- `scaffold_versioned_storage_migrator(from_v, to_v, schema)` — emits the migrator stub with correct error paths (matches Phase 4's contract).
+- `validate_tool_descriptor(file_path | source)` — parses a `ToolDescriptor` literal, checks it satisfies the public type contract.
+- `validate_layout_json(json_path | json)` — schema-validates a stored layout JSON against the shell-system schema (region keys, sizes, collapsed flags, dock-surface tools record).
+
+**Why this beats the skill-only path:**
+
+- Tools 1–4 *immediately* speed Phase 5a–5d sub-agents. Today they grep + parse manually inside each Executor; with the MCP, one structured call replaces dozens of file reads.
+- Tools 5–6 cover the same ground a skill would, but as MCP tools they're invokable from sub-agents *during* the build too (an Executor can scaffold its own boilerplate instead of typing it).
+- Tools 7–8 are validators — they make Critic's job programmatic instead of regex-based.
+
+**Cost honest estimate.** A focused build session — your fastmcp-3 skill handles the server scaffold; the tool implementations are mostly TS file parsing (regex-grade, not full AST) plus JSON schema validation. No runtime side effects; all read-only or pure scaffold-emission. Failure modes are "tool returns wrong result," which a Critic-style review catches.
+
+**Constraints that would apply:**
+
+- All introspection tools read-only. No mutating tools in v1.
+- Tools return structured JSON, not free-form text (FastMCP 3 default behavior).
+- Auth not needed (local-dev only).
+- ADR-0002 invariants enforced by `architecture_invariants_check` AND `validate_tool_descriptor` — both must catch the same ADR violations.
+- No new runtime deps in the shell-system repo itself; the MCP server lives at `tools/shell-system-mcp/` (or a sibling repo) and reads shell-system as a consumer would.
+
+**Decision options:**
+
+| Option | Trade-off | Build window |
+|---|---|---|
+| **(a) Pause orchestrator and build MCP NOW.** After current Phase 4, build the MCP, then let Phase 5a–5d *use* it. | Cost: one focused session inside the overnight budget. Reward: Phase 5a–5d sub-agents are faster AND the MCP ships fresh by morning. | Tonight, between Phase 4 and Phase 5a. |
+| **(b) Build MCP RIGHT AFTER Phase 5d ships.** Orchestrator runs to completion overnight unchanged; MCP is the first morning task. | Cost: no overnight cost. Reward: tomorrow's first tool-authoring session is unblocked; Phase 5a–5d ship without MCP acceleration. | Tomorrow morning, post-Phase-5d. |
+| **(c) Commit to MCP as Phase 6.** No immediate build. Becomes a real roadmap phase after Phase 5d ships. | Cost: zero. Reward: zero acceleration; intent locked in. | Indefinite. |
+
+**Recommendation (mild lean toward (b)).** Minimal overnight risk; the MCP ships fresh in the morning when you're awake to validate it; Phase 5a–5d benefit marginally less but are already well-defined. (a) is a bigger swing if you want maximum acceleration on the remaining phases. (c) is the conservative move, but the original framing was rejected so committing to do it is the more honest position than "maybe someday."
+
+**What to explicitly skip regardless of option chosen:**
+
+- Playwright MCP / Chrome DevTools MCP — sub-agents already drive `pnpm playwright` cleanly; an MCP wrapper would be marginal here.
+- GitHub MCP — `gh` CLI via Bash is sufficient.
+- Generic React component-library MCPs — they don't fit shell-system's narrow-primitives + no-UI-lib-deps constraints.
+- A skill alongside the MCP — once the MCP exposes `scaffold_*` tools, a separate skill is redundant. The MCP is the single source of authoring truth.
+
+**Future v2 candidates (only if v1 patterns warrant):**
+
+- `inspect_running_shell(dev_server_url)` — connects to a dev server's `__SHELL_DEBUG__` hook (would require shipping a tiny debug provider in shell-system) and reads panel state at runtime. Useful but requires runtime cooperation from the library.
+- `migrate_layout(from_version, to_version, json)` — runs a versioned-storage migration against a JSON file without booting a browser. Useful for batch migrations across an org's saved layouts.
+- `dependency_graph(from_module)` — maps the import graph of the public surface. Useful when planning library breaking changes.
