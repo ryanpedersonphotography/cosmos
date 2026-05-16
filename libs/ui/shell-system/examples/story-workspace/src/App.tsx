@@ -169,6 +169,10 @@ export function App() {
     [storyId, refreshTick],
   );
 
+  // Stable params for the Characters panel's context-menu boundary so the
+  // <Panel.ContextMenu> listener effect doesn't detach/reattach each render.
+  const charactersParams = useMemo(() => ({ storyId }), [storyId]);
+
   const modes = useMemo<Record<string, ModeConfig>>(
     () => ({
       draft: { layout: staticShellLayouts.draft },
@@ -234,11 +238,23 @@ export function App() {
       </Shell.Top>
 
       <Shell.Left>
-        <Panel>
+        <Panel data-testid="story-list-panel">
           <Panel.Header title="Stories" icon={<span aria-hidden="true">📚</span>} />
           <Panel.Body flush>
             <ToolHost registry={registry} toolId="story-list" params={storyListParams} />
           </Panel.Body>
+          {/* Phase 5a — wire the right-click menu. Story-list's contextMenu
+              is an ASYNC resolver (Promise), exercising the
+              `'loading' → 'ready'` Suspense-driven path through ONE
+              <Panel.ContextMenu> boundary (Phase 2a pattern). */}
+          <Panel.ContextMenu
+            registry={registry}
+            toolId="story-list"
+            panelId="story-list-panel"
+            params={storyListParams}
+          >
+            {(state) => <Panel.ContextMenu.Default state={state} />}
+          </Panel.ContextMenu>
         </Panel>
       </Shell.Left>
 
@@ -251,20 +267,31 @@ export function App() {
       </Shell.Center>
 
       <Shell.Right>
-        <Panel>
+        <Panel data-testid="outline-panel">
           <Panel.Header title="Structure" icon={<span aria-hidden="true">≡</span>} />
           <Panel.Body flush>
             <ToolHost registry={registry} toolId="outline" />
           </Panel.Body>
+          <Panel.ContextMenu registry={registry} toolId="outline" panelId="outline-panel">
+            {(state) => <Panel.ContextMenu.Default state={state} />}
+          </Panel.ContextMenu>
         </Panel>
       </Shell.Right>
 
       <Shell.Bottom>
-        <Panel tone="muted">
+        <Panel tone="muted" data-testid="characters-panel">
           <Panel.Header title="Characters" icon={<span aria-hidden="true">⛬</span>} />
           <Panel.Body flush>
             <ToolHost registry={registry} toolId="characters" />
           </Panel.Body>
+          <Panel.ContextMenu
+            registry={registry}
+            toolId="characters"
+            panelId="characters-panel"
+            params={charactersParams}
+          >
+            {(state) => <Panel.ContextMenu.Default state={state} />}
+          </Panel.ContextMenu>
         </Panel>
       </Shell.Bottom>
 
