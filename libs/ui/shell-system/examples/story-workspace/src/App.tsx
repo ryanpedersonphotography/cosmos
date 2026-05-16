@@ -23,10 +23,13 @@ import {
   type DockPanelSpec,
   type DockviewApi,
   type ModeConfig,
+  type SerializedDockLayout,
   type ToolPick,
 } from 'shell-system';
 
 import { storyRegistry, writingCatalog, structureCatalog, brainstormCatalog } from './catalog';
+import { STORIES } from './stories';
+import { useStoryLayout } from './use-story-layout';
 
 const registry = storyRegistry;
 
@@ -168,6 +171,39 @@ function ModeSwitcher() {
   );
 }
 
+/**
+ * Phase 5c — story switcher. Toggles the active story id; each story id
+ * is the key prefix for its own persisted dock layout (see
+ * `use-story-layout.ts`). Implemented as a button row on the toolbar so
+ * the e2e can target each story by accessible name without needing a
+ * popup-menu interaction.
+ */
+interface StorySwitcherProps {
+  storyId: string;
+  onSelect: (id: string) => void;
+}
+function StorySwitcher({ storyId, onSelect }: StorySwitcherProps) {
+  return (
+    <div className="story-switcher" data-testid="story-switcher">
+      <Toolbar.Label>Story</Toolbar.Label>
+      {STORIES.map((story) => (
+        <Toolbar.Item
+          key={story.id}
+          active={storyId === story.id}
+          onClick={() => {
+            onSelect(story.id);
+          }}
+          aria-label={`Switch to ${story.title}`}
+          data-story-id={story.id}
+          data-testid={`story-switcher-${story.id}`}
+        >
+          {story.title}
+        </Toolbar.Item>
+      ))}
+    </div>
+  );
+}
+
 export function App() {
   const [storedLayout, setStoredLayout] = useLocalStorageLayout(PERSIST_KEY, {
     activeMode: 'draft',
@@ -214,6 +250,17 @@ export function App() {
   );
 
   const dockLayout = useMemo(() => makeDockLayout(activeMode, storyId), [activeMode, storyId]);
+
+  // Phase 5c — per-story dock-layout persistence. `useStoryLayout` is
+  // keyed by storyId (so flipping the StorySwitcher reads the matching
+  // story's saved layout) and is a thin wrapper over Phase 4's
+  // `useVersionedStorage`. The hook returns `null` until the user has
+  // moved or resized panels for that story — that `null` is the host's
+  // signal to fall back to the mode-derived `dockLayout` declarative
+  // initialization. Once a snapshot is stored, the controlled `layout`
+  // prop wins (see `<DockSurface>` JSDoc — controlled mode ignores
+  // `initialLayout`).
+  const [persistedLayout, writePersistedLayout] = useStoryLayout(storyId);
 
   // Phase 5b — capture the DockviewApi via `<DockSurface onReady>` so the
   // chooser dialog can call `replaceDockPanel(api, panelId, …)` to swap a
@@ -275,6 +322,25 @@ export function App() {
     [chooserState],
   );
 
+  // Phase 5c — wrap each dock-layout delta in a v2 envelope and persist
+  // under the active story's key. `metadata.createdAt` is stamped once,
+  // the first time a real snapshot is captured for this story (later
+  // writes preserve the existing timestamp). The callback identity
+  // changes when storyId/persistedLayout changes, but DockSurface
+  // captures it by ref internally so this does NOT cause a re-apply
+  // loop.
+  const handleDockLayoutChange = useCallback(
+    (layout: SerializedDockLayout) => {
+      writePersistedLayout({
+        layout,
+        metadata: {
+          createdAt: persistedLayout?.metadata.createdAt ?? new Date().toISOString(),
+        },
+      });
+    },
+    [persistedLayout, writePersistedLayout],
+  );
+
   const handleActiveModeChange = (next: string) => {
     setActiveMode(next);
     const preset = modes[next]?.layout ?? {};
@@ -314,6 +380,11 @@ export function App() {
           <Toolbar.Label>Story Workspace</Toolbar.Label>
           <Toolbar.Divider />
           <ModeSwitcher />
+          <Toolbar.Divider />
+          {/* Phase 5c — story switcher; each story id keys its own
+              persisted dock layout via `useStoryLayout` (Phase 4
+              `useVersionedStorage` under the hood). */}
+          <StorySwitcher storyId={storyId} onSelect={setStoryId} />
           <Toolbar.Spacer />
           <Toolbar.Item
             active={colorMode === 'light'}
@@ -350,9 +421,23 @@ export function App() {
 
       <Shell.Center>
         <DockSurface
+          // Re-mount on story OR mode change so the per-story persisted
+          // snapshot (or the mode-derived fresh layout) is applied
+          // cleanly. We do NOT key on whether a saved layout exists for
+          // the current story — that would force a remount the first
+          // time the user reorganized panels in a fresh story (the
+          // declarative→controlled transition), throwing away
+          // uncontrolled tool state like the editor's typed text.
+          //
+          // Both `initialLayout` and `layout` are passed: `initialLayout`
+          // wins when the story has no saved snapshot, `layout` wins
+          // when one is present (per DockSurface JSDoc — controlled
+          // mode supersedes the declarative path).
           key={`${activeMode}:${storyId}`}
           tools={registry.tools}
           initialLayout={dockLayout}
+          layout={persistedLayout?.layout}
+          onLayoutChange={handleDockLayoutChange}
           onReady={(api) => {
             dockApiRef.current = api;
           }}

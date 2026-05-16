@@ -26,8 +26,13 @@ test.describe('story-workspace smoke', () => {
 
   test('Selecting a different story updates the active id everywhere', async ({ page }) => {
     await page.goto('/');
-    // Click the second story in the sidebar.
-    await page.getByRole('button', { name: /Gilded Cage/ }).click();
+    // Click the second story in the sidebar. Scope to the story-list
+    // panel so the Phase 5c toolbar story switcher (which also exposes
+    // a Gilded Cage button) doesn't collide.
+    await page
+      .getByTestId('story-list-panel')
+      .getByRole('button', { name: /Gilded Cage/ })
+      .click();
     // Status bar reflects the new active story (scoped to the status bar
     // role so we don't collide with the editor footer's matching text).
     await expect(page.getByLabel('Status').getByText('story: gilded-cage')).toBeVisible();

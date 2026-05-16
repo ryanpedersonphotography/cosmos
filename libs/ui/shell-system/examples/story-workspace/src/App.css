@@ -6,6 +6,15 @@ html, body, #root {
   color: var(--shell-fg-color);
 }
 
+/* Phase 5c — story switcher grouping. Inline button group on the
+ * toolbar; consumes existing geometry tokens so it lines up with
+ * `<Toolbar.Item>` siblings without introducing custom spacing. */
+.story-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--shell-space-1);
+}
+
 .story-statusbar {
   display: flex;
   align-items: center;
