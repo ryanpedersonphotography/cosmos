@@ -10,9 +10,12 @@ import { cx } from '../internal/cx';
 import type { SerializedDockLayout } from '../types/layout';
 
 /**
- * Tool component shape. Tools receive ONLY a `params` prop — they never see
- * the Dockview API. The DockSurface internally adapts each registered tool
- * into a Dockview-compatible component.
+ * Substrate-agnostic tool component shape — usable in `<DockSurface>` or
+ * anywhere a `<ToolHost>` lives.
+ *
+ * Tools receive ONLY a `params` prop — they never see the Dockview API. The
+ * DockSurface internally adapts each registered tool into a Dockview-compatible
+ * component.
  *
  * `params` is optional because `DockPanelSpec.params` is also optional and
  * the registry is intentionally type-erased to `DockTool<any>`. Tools MUST

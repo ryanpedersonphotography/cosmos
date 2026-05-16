@@ -58,6 +58,7 @@ shell-system
 │   ├── DockviewApi / DockviewReadyEvent / IDockviewPanelProps (passthroughs)
 │   ├── ModeConfig / SerializedShellLayout / SerializedDockLayout
 │   ├── ToolCatalog / ToolDescriptor / ToolConfiguration / ToolRegistry
+│   ├── ContextMenuCtx / ContextMenuItem (Phase 1 type seam on ToolDescriptor.contextMenu — runtime in Phase 2a)
 │   ├── ToolHostProps / AddToolMenuProps / ToolPick
 │   ├── SavedConfigurationsStorage / UseSavedToolConfigurationsOptions / UseSavedToolConfigurationsResult
 └── CSS entry points (peer imports in the consumer; minimum = foundation + one theme×mode + one style + components)

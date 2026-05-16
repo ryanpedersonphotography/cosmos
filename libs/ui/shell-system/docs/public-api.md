@@ -101,3 +101,5 @@ Categorical listing of exports from `src/index.ts`. Source folder shown in itali
 - MakePanelSpecFromToolPickInput _(`./tool-catalog`)_
 - UseSavedToolConfigurationsOptions _(`./tool-catalog`)_
 - UseSavedToolConfigurationsResult _(`./tool-catalog`)_
+- ContextMenuCtx _(`./tool-catalog`)_
+- ContextMenuItem _(`./tool-catalog`)_

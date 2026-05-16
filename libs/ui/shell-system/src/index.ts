@@ -108,4 +108,6 @@ export type {
   MakePanelSpecFromToolPickInput,
   UseSavedToolConfigurationsOptions,
   UseSavedToolConfigurationsResult,
+  ContextMenuCtx,
+  ContextMenuItem,
 } from './tool-catalog';

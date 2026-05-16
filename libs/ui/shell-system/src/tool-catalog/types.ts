@@ -23,6 +23,56 @@ export interface ToolConfiguration<TParams = unknown> {
 }
 
 /**
+ * Context passed to a tool's right-click menu — resolvers receive it, and
+ * action `run` callbacks receive it. Deliberately product-agnostic: it
+ * carries `panelId` / `toolId` and the tool's own `params`, nothing else.
+ * Domain concerns (entity id, entity kind, cross-panel selection) live in
+ * consumer code, derived from `params` or read from consumer state. Keeps
+ * the registry boundary type-erased per ADR-0002.
+ */
+export interface ContextMenuCtx<TParams = unknown> {
+  /** Id of the panel the menu was raised from. */
+  panelId: string;
+  /** Id of the tool currently rendering in that panel. */
+  toolId: string;
+  /** The tool's `params` (same value handed to the tool component). */
+  params?: TParams;
+}
+
+/**
+ * Discriminated union of menu entry shapes. Locked to `action | separator |
+ * submenu` — variants like checkbox / radio / heading are out-of-scope until
+ * a concrete need surfaces, so the union stays narrow and the runtime that
+ * consumes it (Phase 2a `<Panel.ContextMenu>`) doesn't grow renderer branches
+ * speculatively.
+ */
+export type ContextMenuItem<TParams = unknown> =
+  | {
+      kind: 'action';
+      /** Stable id, unique within its sibling list. Used to track pending state. */
+      id: string;
+      /** Display label. */
+      label: string;
+      /** Optional icon. */
+      icon?: React.ReactNode;
+      /**
+       * Invoked when the action is chosen. Async-first: returning a Promise
+       * lets the runtime (Phase 2a) track pending state via `aria-busy`.
+       */
+      run: (ctx: ContextMenuCtx<TParams>) => void | Promise<void>;
+      /** Render the item as non-invocable when true. */
+      disabled?: boolean;
+    }
+  | { kind: 'separator' }
+  | {
+      kind: 'submenu';
+      /** Display label for the parent entry. */
+      label: string;
+      /** Nested items; recursive use of the same `TParams`. */
+      items: ContextMenuItem<TParams>[];
+    };
+
+/**
  * Tool entry in a catalog — describes a tool type plus the menu metadata
  * and configurations a host UI needs to offer it.
  */
@@ -45,6 +95,23 @@ export interface ToolDescriptor<TParams = unknown> {
   group?: string;
   /** Named configurations / presets. Built-in entries live here at catalog-init time. */
   configurations?: ToolConfiguration<TParams>[];
+  /**
+   * Tool-aware right-click menu. Type-only seam in Phase 1; the runtime
+   * `<Panel.ContextMenu>` slot that consumes this lands in Phase 2a.
+   *
+   * Three callable shapes (one resolver type covers all of them):
+   *  - `ContextMenuItem<TParams>[]` — static items known at descriptor time
+   *  - `(ctx) => ContextMenuItem<TParams>[]` — sync resolver, runs on open
+   *  - `(ctx) => Promise<ContextMenuItem<TParams>[]>` — async resolver
+   *
+   * Items are locked to `action | separator | submenu`. Variants like
+   * checkbox / radio / heading are intentionally out-of-scope.
+   */
+  contextMenu?:
+    | ContextMenuItem<TParams>[]
+    | ((
+        ctx: ContextMenuCtx<TParams>,
+      ) => ContextMenuItem<TParams>[] | Promise<ContextMenuItem<TParams>[]>);
 }
 
 /** Top-level catalog shape — consumer-authored. */

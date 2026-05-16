@@ -74,6 +74,6 @@ The "Referenced by" column comes from grep — it proves the symbol name appears
 
 - **Owns:** `src/tool-catalog/`
 - **Exports (values):** createToolRegistry, composeRegistries, defineTool, defineConfiguration, ToolHost, AddToolMenu, makePanelSpecFromToolPick, useSavedToolConfigurations
-- **Exports (types):** ToolConfiguration, ToolDescriptor, ToolCatalog, ToolRegistry, SavedConfigurationsStorage, ToolHostProps, AddToolMenuProps, ToolPick, MakePanelSpecFromToolPickInput, UseSavedToolConfigurationsOptions, UseSavedToolConfigurationsResult
+- **Exports (types):** ToolConfiguration, ToolDescriptor, ToolCatalog, ToolRegistry, SavedConfigurationsStorage, ToolHostProps, AddToolMenuProps, ToolPick, MakePanelSpecFromToolPickInput, UseSavedToolConfigurationsOptions, UseSavedToolConfigurationsResult, ContextMenuCtx, ContextMenuItem
 - **Files:** add-tool-menu.css, add-tool-menu.tsx, build-registry.ts, compose-registries.ts, create-tool-registry.ts, index.ts, make-panel-spec-from-tool-pick.ts, merge-descriptor.ts, tool-host.tsx, types.ts, use-saved-tool-configurations.ts
 - **Referenced by:** examples/db-explorer, examples/ide-demo, examples/story-workspace

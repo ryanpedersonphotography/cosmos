@@ -4,6 +4,8 @@ export type {
   ToolCatalog,
   ToolRegistry,
   SavedConfigurationsStorage,
+  ContextMenuCtx,
+  ContextMenuItem,
 } from './types';
 
 export { createToolRegistry } from './create-tool-registry';

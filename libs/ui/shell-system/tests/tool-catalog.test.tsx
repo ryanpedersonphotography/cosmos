@@ -1,5 +1,13 @@
 import { describe, it, expect, vi } from 'vitest';
-import { composeRegistries, createToolRegistry, type DockTool, type ToolCatalog } from '@/index';
+import {
+  composeRegistries,
+  createToolRegistry,
+  type ContextMenuCtx,
+  type ContextMenuItem,
+  type DockTool,
+  type ToolCatalog,
+  type ToolDescriptor,
+} from '@/index';
 
 const Editor: DockTool<{ filename: string }> = ({ params }) => (
   <div data-testid="editor">editor:{params?.filename}</div>
@@ -186,5 +194,149 @@ describe('createToolRegistry', () => {
     expect(single.listConfigurations('editor').map((c) => c.id)).toEqual(
       composed.listConfigurations('editor').map((c) => c.id),
     );
+  });
+});
+
+/**
+ * Type-only assertions for the Phase 1 `contextMenu` seam on `ToolDescriptor`.
+ *
+ * These tests have no runtime semantics — the load-bearing artifact is that
+ * the file typechecks. Each case declares a literal at a target type so the
+ * compiler proves the type's shape. `expect(...)` calls keep the values
+ * formally "used" so eslint stays quiet; they never fail at runtime.
+ *
+ * If you add a new variant to `ContextMenuItem` (don't, without a real use
+ * case — see ToolDescriptor.contextMenu JSDoc), extend the static-array
+ * case below to cover it.
+ */
+describe('contextMenu type seam (type-only)', () => {
+  it('accepts a static ContextMenuItem array with action / separator / submenu', () => {
+    const items: ContextMenuItem<{ filename: string }>[] = [
+      {
+        kind: 'action',
+        id: 'open',
+        label: 'Open',
+        run: (ctx) => {
+          void ctx.panelId;
+          void ctx.toolId;
+          void ctx.params?.filename;
+        },
+      },
+      {
+        kind: 'action',
+        id: 'open-with-icon',
+        label: 'Open with…',
+        icon: '📂',
+        disabled: false,
+        run: () => {},
+      },
+      { kind: 'separator' },
+      {
+        kind: 'submenu',
+        label: 'Recent',
+        items: [
+          {
+            kind: 'action',
+            id: 'recent-1',
+            label: 'main.tsx',
+            run: () => {},
+          },
+        ],
+      },
+    ];
+    expect(items).toHaveLength(4);
+  });
+
+  it('accepts a sync resolver returning ContextMenuItem[]', () => {
+    const resolver: NonNullable<ToolDescriptor<{ filename: string }>['contextMenu']> = (ctx) => [
+      {
+        kind: 'action',
+        id: 'reload',
+        label: `Reload ${ctx.params?.filename ?? '(unsaved)'}`,
+        run: () => {},
+      },
+    ];
+    expect(typeof resolver).toBe('function');
+  });
+
+  it('accepts an async resolver returning Promise<ContextMenuItem[]>', () => {
+    const resolver: NonNullable<ToolDescriptor<{ filename: string }>['contextMenu']> = async (
+      ctx,
+    ) => {
+      await Promise.resolve();
+      const filename: string | undefined = ctx.params?.filename;
+      return [
+        {
+          kind: 'action',
+          id: 'fetch-related',
+          label: `Find references to ${filename ?? '?'}`,
+          run: async () => {
+            await Promise.resolve();
+          },
+        },
+      ];
+    };
+    expect(typeof resolver).toBe('function');
+  });
+
+  it('threads TParams through submenu items recursively', () => {
+    interface Params {
+      rootPath: string;
+    }
+    const items: ContextMenuItem<Params>[] = [
+      {
+        kind: 'submenu',
+        label: 'Files',
+        items: [
+          {
+            kind: 'submenu',
+            label: 'In current root',
+            items: [
+              {
+                kind: 'action',
+                id: 'list',
+                label: 'List',
+                run: (ctx: ContextMenuCtx<Params>) => {
+                  const root: string | undefined = ctx.params?.rootPath;
+                  void root;
+                },
+              },
+            ],
+          },
+        ],
+      },
+    ];
+    expect(items).toHaveLength(1);
+  });
+
+  it('threads TParams through ToolDescriptor.contextMenu when set on a descriptor', () => {
+    const EditorTool: DockTool<{ filename: string }> = () => null;
+    const descriptor: ToolDescriptor<{ filename: string }> = {
+      id: 'editor',
+      label: 'Editor',
+      Component: EditorTool,
+      contextMenu: [
+        {
+          kind: 'action',
+          id: 'save',
+          label: 'Save',
+          run: (ctx) => {
+            const name: string | undefined = ctx.params?.filename;
+            void name;
+          },
+        },
+      ],
+    };
+    expect(descriptor.id).toBe('editor');
+  });
+
+  it('allows omitting contextMenu (the field is optional)', () => {
+    const Tool: DockTool<{ name: string }> = () => null;
+    const descriptor: ToolDescriptor<{ name: string }> = {
+      id: 'no-menu',
+      label: 'No Menu',
+      Component: Tool,
+    };
+    expect(descriptor.contextMenu).toBeUndefined();
   });
 });

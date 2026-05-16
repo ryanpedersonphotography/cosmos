@@ -51,6 +51,13 @@ describe('ARCHITECTURE.md is honest about the codebase', () => {
       'composeRegistries',
       'defineTool',
       'defineConfiguration',
+      // Types — only types whose presence is contractually load-bearing for
+      // a documented seam belong here. `ContextMenuCtx` / `ContextMenuItem`
+      // open the Phase 1 type seam on `ToolDescriptor.contextMenu`, so
+      // their existence in both `src/index.ts` and `ARCHITECTURE.md` is the
+      // contract this test enforces.
+      'ContextMenuCtx',
+      'ContextMenuItem',
     ];
     const missing = expectedExports.filter(
       (sym) =>
