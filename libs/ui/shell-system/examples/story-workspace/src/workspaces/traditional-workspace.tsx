@@ -4,6 +4,9 @@ import {
   Toolbar,
   ToolHost,
   SplitSurface,
+  Folder,
+  Gear,
+  Kebab,
   type ModeConfig,
   type ShellCollapsed,
   type ShellSizes,
@@ -110,7 +113,7 @@ export function TraditionalWorkspace({
 
       <Shell.Left>
         <Panel data-testid="story-list-panel">
-          <Panel.Header title="Stories" icon={<span aria-hidden="true">📚</span>} />
+          <Panel.Header title="Stories" icon={<Folder />} />
           <Panel.Body flush>
             <ToolHost registry={registry} toolId="story-list" params={storyListParams} />
           </Panel.Body>
@@ -168,7 +171,7 @@ export function TraditionalWorkspace({
 
       <Shell.Right>
         <Panel data-testid="outline-panel">
-          <Panel.Header title="Structure" icon={<span aria-hidden="true">≡</span>} />
+          <Panel.Header title="Structure" icon={<Kebab />} />
           <Panel.Body flush>
             <ToolHost registry={registry} toolId="outline" />
           </Panel.Body>
@@ -180,7 +183,7 @@ export function TraditionalWorkspace({
 
       <Shell.Bottom>
         <Panel tone="muted" data-testid="characters-panel">
-          <Panel.Header title="Characters" icon={<span aria-hidden="true">⛬</span>} />
+          <Panel.Header title="Characters" icon={<Gear />} />
           <Panel.Body flush>
             <ToolHost registry={registry} toolId="characters" />
           </Panel.Body>

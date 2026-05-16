@@ -16,6 +16,8 @@ import {
   ToolHost,
   useMode,
   useLocalStorageLayout,
+  Folder,
+  Kebab,
   type DockPanelSpec,
   type ModeConfig,
 } from 'shell-system';
@@ -218,7 +220,7 @@ function AppInner() {
 
       <Shell.Left>
         <Panel>
-          <Panel.Header title="Tables" icon={<span aria-hidden="true">⛁</span>} />
+          <Panel.Header title="Tables" icon={<Folder />} />
           <Panel.Body flush>
             <ToolHost registry={registry} toolId="table-list" params={tableListParams} />
           </Panel.Body>
@@ -239,7 +241,7 @@ function AppInner() {
 
       <Shell.Right>
         <Panel>
-          <Panel.Header title="Schema" icon={<span aria-hidden="true">≡</span>} />
+          <Panel.Header title="Schema" icon={<Kebab />} />
           <Panel.Body flush>
             <ToolHost registry={registry} toolId="schema-tree" params={schemaTreeParams} />
           </Panel.Body>
@@ -248,7 +250,7 @@ function AppInner() {
 
       <Shell.Bottom>
         <Panel tone="muted">
-          <Panel.Header title="Results" icon={<span aria-hidden="true">▤</span>} />
+          <Panel.Header title="Results" icon={<Kebab />} />
           <Panel.Body flush>
             {/* Live results — params update on every onResult callback;
                 no DockSurface remount, no editor state loss. */}

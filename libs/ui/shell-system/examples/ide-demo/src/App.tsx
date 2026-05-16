@@ -31,6 +31,13 @@ import {
   useMode,
   useLocalStorageLayout,
   useSavedToolConfigurations,
+  Close,
+  Folder,
+  Info,
+  Kebab,
+  Play,
+  Plus,
+  Refresh,
   type DockPanelSpec,
   type DockviewApi,
   type ModeConfig,
@@ -345,11 +352,11 @@ function AppInner() {
         <Panel>
           <Panel.Header
             title="Files"
-            icon={<span aria-hidden="true">📁</span>}
+            icon={<Folder />}
             actions={
               <>
-                <PanelAction aria-label="New file" icon="+" />
-                <PanelAction aria-label="Refresh" icon="⟳" />
+                <PanelAction aria-label="New file" icon={<Plus />} />
+                <PanelAction aria-label="Refresh" icon={<Refresh />} />
               </>
             }
           />
@@ -403,7 +410,7 @@ function AppInner() {
         <SplitSurface orientation="vertical">
           <SplitSurface.Pane id="inspector" defaultSize="50%" minSize="120px">
             <Panel>
-              <Panel.Header title="Inspector" icon={<span aria-hidden="true">ⓘ</span>} />
+              <Panel.Header title="Inspector" icon={<Info />} />
               <Panel.Body>
                 <Inspector />
               </Panel.Body>
@@ -411,7 +418,7 @@ function AppInner() {
           </SplitSurface.Pane>
           <SplitSurface.Pane id="outline" defaultSize="50%" minSize="120px">
             <Panel data-testid="outline-panel">
-              <Panel.Header title="Outline" icon={<span aria-hidden="true">≡</span>} />
+              <Panel.Header title="Outline" icon={<Kebab />} />
               <Panel.Body flush>
                 <Outline />
               </Panel.Body>
@@ -431,8 +438,8 @@ function AppInner() {
         <Panel tone="muted">
           <Panel.Header
             title="Console"
-            icon={<span aria-hidden="true">▶</span>}
-            actions={<PanelAction aria-label="Clear console" icon="⌫" />}
+            icon={<Play />}
+            actions={<PanelAction aria-label="Clear console" icon={<Close />} />}
           />
           <Panel.Body flush noScroll>
             <Console />

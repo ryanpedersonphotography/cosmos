@@ -84,4 +84,4 @@ The "Referenced by" column comes from grep — it proves the symbol name appears
 - **Exports (values):** Gear, Kebab, ChevronDown, ChevronRight, Close, Plus, Refresh, DragHandle, Folder, Info, Play
 - **Exports (types):** IconProps
 - **Files:** icons.css, icons.tsx, index.ts
-- **Referenced by:** examples/ide-demo, examples/story-workspace
+- **Referenced by:** examples/db-explorer, examples/ide-demo, examples/story-workspace

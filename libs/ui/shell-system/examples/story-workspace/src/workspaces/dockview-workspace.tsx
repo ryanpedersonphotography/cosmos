@@ -5,6 +5,9 @@ import {
   Toolbar,
   DockSurface,
   ToolHost,
+  Folder,
+  Gear,
+  Kebab,
   type DockPanelSpec,
   type DockviewApi,
   type ModeConfig,
@@ -170,7 +173,7 @@ export function DockviewWorkspace({
 
       <Shell.Left>
         <Panel data-testid="story-list-panel">
-          <Panel.Header title="Stories" icon={<span aria-hidden="true">📚</span>} />
+          <Panel.Header title="Stories" icon={<Folder />} />
           <Panel.Body flush>
             <ToolHost registry={registry} toolId="story-list" params={storyListParams} />
           </Panel.Body>
@@ -201,7 +204,7 @@ export function DockviewWorkspace({
 
       <Shell.Right>
         <Panel data-testid="outline-panel">
-          <Panel.Header title="Structure" icon={<span aria-hidden="true">≡</span>} />
+          <Panel.Header title="Structure" icon={<Kebab />} />
           <Panel.Body flush>
             <ToolHost registry={registry} toolId="outline" />
           </Panel.Body>
@@ -213,7 +216,7 @@ export function DockviewWorkspace({
 
       <Shell.Bottom>
         <Panel tone="muted" data-testid="characters-panel">
-          <Panel.Header title="Characters" icon={<span aria-hidden="true">⛬</span>} />
+          <Panel.Header title="Characters" icon={<Gear />} />
           <Panel.Body flush>
             <ToolHost registry={registry} toolId="characters" />
           </Panel.Body>
