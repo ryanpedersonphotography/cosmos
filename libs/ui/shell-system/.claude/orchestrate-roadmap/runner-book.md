@@ -54,8 +54,8 @@ Unblocked: 1.1 completed at 3e9f4aa.
 ## Final-report gate
 
 - [x] All sub-phases in `{completed, needs_attention, blocked}` — no `pending` left (1.1 + 1.3 both completed)
-- [ ] Drift audit dispatched + status captured (CLEAN or DRIFT-DETECTED)
-- [ ] Stall watchdog stopped (`TaskStop` on the background Monitor)
-- [ ] `RUN-COMPLETE.md` (all completed + CLEAN) OR `issues.md` (anything partial/blocked) written
-- [ ] Chat message emitted with `=== ORCHESTRATOR FINAL REPORT ===` prefix
-- [ ] No `git push` performed; no branches deleted
+- [x] Drift audit dispatched + status captured — CLEAN, 13/13 (see `.claude/orchestrate-roadmap/drift-audit.md`)
+- [x] Stall watchdog stopped (`TaskStop bc3ey50rs` on background Monitor)
+- [x] `RUN-COMPLETE.md` written (all completed + CLEAN path)
+- [x] Chat message emitted with `=== ORCHESTRATOR FINAL REPORT ===` prefix
+- [x] No `git push` performed; no branches deleted
