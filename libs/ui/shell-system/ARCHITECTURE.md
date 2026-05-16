@@ -34,6 +34,7 @@ shell-system
 │   ├── Splitter / Splitter.Handle
 │   ├── SplitSurface / SplitSurface.Pane
 │   ├── DockSurface
+│   ├── Icons — ChevronDown / ChevronRight / Close / DragHandle / Folder / Gear / Info / Kebab / Play / Plus / Refresh (inline-SVG primitives drawn against a 16-unit viewBox; sized via `--shell-icon-size` (fallback `--shell-space-16`); `currentColor`-driven fill/stroke; default `aria-hidden="true"`)
 │   ├── ToolHost
 │   └── AddToolMenu
 ├── Hooks
@@ -67,6 +68,7 @@ shell-system
 │   ├── ContextMenuCtx / ContextMenuItem (Phase 1 type seam on ToolDescriptor.contextMenu — runtime in Phase 2a)
 │   ├── ToolHostProps / AddToolMenuProps / ToolPick
 │   ├── SavedConfigurationsStorage / UseSavedToolConfigurationsOptions / UseSavedToolConfigurationsResult
+│   ├── IconProps (Icons Phase 1.1 — `Omit<SVGAttributes<SVGSVGElement>, 'children'>` shared by every icon primitive)
 └── CSS entry points (peer imports in the consumer; minimum = foundation + one theme×mode + one style + components)
     ├── shell-system/foundation.css                (raw design scales at :root — required)
     ├── shell-system/themes/default-dark.css       (.shell-theme-default.shell-mode-dark — color channels + *-color aliases)

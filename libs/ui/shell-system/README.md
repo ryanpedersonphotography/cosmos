@@ -217,6 +217,7 @@ Allowed: `'header' | 'aside' | 'main' | 'footer' | 'section' | 'div'`. The `data
 | `Splitter` | Single resizable divider | `position` / `onPositionChange` |
 | `SplitSurface` | N-pane resizable group | `layout` / `onLayoutChange` (settle-time); `id` on each `SplitSurface.Pane` |
 | `DockSurface` | Tabbed/dockable area | `layout` (full dockview JSON) / `onLayoutChange`; `dockviewTheme` + `dockviewTokenBridge` (theme-object escape hatch — set bridge `false` to actually paint colors) |
+| `Icons` | Inline-SVG primitives — `ChevronDown`, `ChevronRight`, `Close`, `DragHandle`, `Folder`, `Gear`, `Info`, `Kebab`, `Play`, `Plus`, `Refresh` | none — accept `IconProps` (`Omit<SVGAttributes<SVGSVGElement>, 'children'>`); size via `style={{ '--shell-icon-size': 'var(--shell-space-20)' }}`; color via `currentColor` |
 
 `DockSurface` dedup is **structural** (`JSON.stringify`-based) — the standard consumer pattern `onLayoutChange={(l) => setLayout(l)}` is safe; passing fresh equivalent objects does not loop.
 

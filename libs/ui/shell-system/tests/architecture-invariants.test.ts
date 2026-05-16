@@ -79,6 +79,24 @@ describe('ARCHITECTURE.md is honest about the codebase', () => {
       // the migrator/onMigrationFailure contract.
       'VersionedStorageOptions',
       'VersionedStorageUpdater',
+      // Icons Phase 1.1 — inline-SVG icon primitives. Eleven decorative
+      // affordances drawn against a 16-unit viewBox, sized via the
+      // `--shell-icon-size` CSS var (defaulting to `--shell-space-16`) and
+      // colored via `currentColor`. `IconProps` is the shared
+      // `Omit<SVGAttributes<SVGSVGElement>, 'children'>` shape consumers
+      // spread onto any icon component.
+      'IconProps',
+      'Gear',
+      'Kebab',
+      'ChevronDown',
+      'ChevronRight',
+      'Close',
+      'Plus',
+      'Refresh',
+      'DragHandle',
+      'Folder',
+      'Info',
+      'Play',
     ];
     const missing = expectedExports.filter(
       (sym) =>

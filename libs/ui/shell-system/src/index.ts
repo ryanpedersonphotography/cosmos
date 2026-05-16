@@ -121,3 +121,18 @@ export type {
   ContextMenuCtx,
   ContextMenuItem,
 } from './tool-catalog';
+
+export {
+  Gear,
+  Kebab,
+  ChevronDown,
+  ChevronRight,
+  Close,
+  Plus,
+  Refresh,
+  DragHandle,
+  Folder,
+  Info,
+  Play,
+} from './icons';
+export type { IconProps } from './icons';

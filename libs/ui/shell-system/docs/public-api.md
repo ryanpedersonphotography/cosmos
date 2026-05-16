@@ -16,6 +16,17 @@ Categorical listing of exports from `src/index.ts`. Source folder shown in itali
 - DockSurface _(`./dock-surface`)_
 - ToolHost _(`./tool-catalog`)_
 - AddToolMenu _(`./tool-catalog`)_
+- Gear _(`./icons`)_
+- Kebab _(`./icons`)_
+- ChevronDown _(`./icons`)_
+- ChevronRight _(`./icons`)_
+- Close _(`./icons`)_
+- Plus _(`./icons`)_
+- Refresh _(`./icons`)_
+- DragHandle _(`./icons`)_
+- Folder _(`./icons`)_
+- Info _(`./icons`)_
+- Play _(`./icons`)_
 
 ## Hooks
 
@@ -114,3 +125,4 @@ Categorical listing of exports from `src/index.ts`. Source folder shown in itali
 - UseSavedToolConfigurationsResult _(`./tool-catalog`)_
 - ContextMenuCtx _(`./tool-catalog`)_
 - ContextMenuItem _(`./tool-catalog`)_
+- IconProps _(`./icons`)_
