@@ -26,3 +26,69 @@ html, body, #root {
 .story-status-spacer {
   flex: 1 1 auto;
 }
+
+/* Phase 5b — chooser dialog. Inline (no createPortal) inside the Shell
+ * subtree; all colors and lengths consume shell-system tokens so the
+ * dialog visually inherits the active theme/style/mode cascade. */
+.story-chooser-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--shell-z-popup);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--shell-scrim-color, rgba(0, 0, 0, 0.4));
+}
+
+.story-chooser-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--shell-space-2);
+  padding: var(--shell-space-4);
+  background: var(--shell-bg-1-color);
+  color: var(--shell-fg-color);
+  border: 1px solid var(--shell-border-color);
+  border-radius: var(--shell-radius-input);
+  box-shadow: var(--shell-shadow-popup, 0 4px 16px rgba(0, 0, 0, 0.3));
+  min-width: calc(var(--shell-size-menu-min) * 2);
+  max-width: 90vw;
+  max-height: 80vh;
+  overflow: auto;
+}
+
+.story-chooser-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--shell-space-2);
+}
+
+.story-chooser-title {
+  margin: 0;
+  font-size: var(--shell-text-sm);
+  font-weight: var(--shell-weight-header);
+  color: var(--shell-fg-color);
+}
+
+.story-chooser-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--shell-fg-muted-color);
+  border: 1px solid transparent;
+  border-radius: var(--shell-radius-input);
+  padding: var(--shell-space-1) var(--shell-space-2);
+  font: inherit;
+  cursor: pointer;
+}
+
+.story-chooser-close:hover {
+  background: var(--shell-bg-3-color);
+  color: var(--shell-fg-color);
+}
+
+.story-chooser-close:focus-visible {
+  outline: none;
+  border-color: var(--shell-accent-line);
+}

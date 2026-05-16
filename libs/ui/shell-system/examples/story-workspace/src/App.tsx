@@ -7,22 +7,41 @@ import 'shell-system/dockview-theme.css';
 import 'dockview-react/dist/styles/dockview.css';
 import './App.css';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Shell,
   Panel,
   Toolbar,
   DockSurface,
   ToolHost,
+  AddToolMenu,
+  composeRegistries,
+  createToolRegistry,
+  replaceDockPanel,
   useMode,
   useLocalStorageLayout,
   type DockPanelSpec,
+  type DockviewApi,
   type ModeConfig,
+  type ToolPick,
 } from 'shell-system';
 
-import { storyRegistry } from './catalog';
+import { storyRegistry, writingCatalog, structureCatalog, brainstormCatalog } from './catalog';
 
 const registry = storyRegistry;
+
+/**
+ * Chooser registry — same tools as `storyRegistry` MINUS the `empty-panel`
+ * placeholder itself. Used by the Phase 5b right-click → "Choose tool…"
+ * flow so the user can't pick the placeholder to replace the placeholder.
+ * The full `storyRegistry` is still what DockSurface consumes (it needs to
+ * know how to render `empty-panel`).
+ */
+const chooserRegistry = composeRegistries(
+  createToolRegistry(writingCatalog),
+  createToolRegistry(structureCatalog),
+  createToolRegistry(brainstormCatalog),
+);
 
 const PERSIST_KEY = 'story-workspace.layout';
 
@@ -101,7 +120,11 @@ function makeDockLayout(mode: string, storyId: string): DockPanelSpec[] {
       }),
     ];
   }
-  // draft
+  // draft — pair the editor with a Phase 5b empty-panel placeholder so the
+  // right-click → "Choose tool…" → replaceDockPanel demo is visible from
+  // page load. The placeholder's `panelId` param threads its dockview id
+  // through to the tool component so its open-chooser dispatch can target
+  // the correct slot.
   return [
     registry.makePanelSpec({
       id: `editor-${storyId}`,
@@ -110,6 +133,13 @@ function makeDockLayout(mode: string, storyId: string): DockPanelSpec[] {
       params: { storyId },
       title: 'Draft',
     }),
+    {
+      id: 'placeholder-1',
+      toolId: 'empty-panel',
+      title: 'Empty',
+      params: { panelId: 'placeholder-1' },
+      position: { referencePanel: `editor-${storyId}`, direction: 'right' },
+    },
   ];
 }
 
@@ -184,6 +214,66 @@ export function App() {
   );
 
   const dockLayout = useMemo(() => makeDockLayout(activeMode, storyId), [activeMode, storyId]);
+
+  // Phase 5b — capture the DockviewApi via `<DockSurface onReady>` so the
+  // chooser dialog can call `replaceDockPanel(api, panelId, …)` to swap a
+  // placeholder for a picked tool while preserving tab position. The ref
+  // pattern mirrors ide-demo's "Swap Welcome" / "Update Editor" demos.
+  const dockApiRef = useRef<DockviewApi | null>(null);
+
+  // Chooser state. `panelId` is the dockview slot that opened the chooser
+  // (set by the `story-workspace:open-chooser` CustomEvent from the
+  // empty-panel tool's right-click flow).
+  const [chooserState, setChooserState] = useState<{ panelId: string } | null>(null);
+
+  useEffect(() => {
+    const handle = (event: Event) => {
+      const ev = event as CustomEvent<{ panelId?: string }>;
+      const panelId = ev.detail.panelId;
+      if (typeof panelId !== 'string' || panelId.length === 0) return;
+      setChooserState({ panelId });
+    };
+    window.addEventListener('story-workspace:open-chooser', handle);
+    return () => {
+      window.removeEventListener('story-workspace:open-chooser', handle);
+    };
+  }, []);
+
+  const dismissChooser = useCallback(() => {
+    setChooserState(null);
+  }, []);
+
+  const handleChooserPick = useCallback(
+    (pick: ToolPick) => {
+      const api = dockApiRef.current;
+      const target = chooserState?.panelId;
+      if (!api || !target) {
+        setChooserState(null);
+        return;
+      }
+      // Build the replacement spec via the chooser registry's
+      // makePanelSpec — it resolves configurations + descriptor defaults
+      // the same way the initial layout does, so the swapped-in tool
+      // matches what the user would see if it had been added fresh.
+      const spec = chooserRegistry.makePanelSpec({
+        id: target,
+        toolId: pick.toolId,
+        configId: pick.configId,
+      });
+      replaceDockPanel(
+        api,
+        target,
+        {
+          toolId: pick.toolId,
+          title: spec.title ?? pick.toolId,
+          params: spec.params,
+        },
+        { tools: registry.tools },
+      );
+      setChooserState(null);
+    },
+    [chooserState],
+  );
 
   const handleActiveModeChange = (next: string) => {
     setActiveMode(next);
@@ -263,6 +353,9 @@ export function App() {
           key={`${activeMode}:${storyId}`}
           tools={registry.tools}
           initialLayout={dockLayout}
+          onReady={(api) => {
+            dockApiRef.current = api;
+          }}
         />
       </Shell.Center>
 
@@ -303,6 +396,50 @@ export function App() {
           <span className="story-status-item">✦ shell-system POC: story-workspace</span>
         </div>
       </Shell.Footer>
+
+      {/* Phase 5b — chooser dialog. Rendered INLINE inside the Shell
+          subtree (no createPortal — matches the Phase 2b friction note)
+          so the Shell root's .shell-theme-* / .shell-mode-* /
+          .shell-style-* class cascade resolves the dialog's and
+          AddToolMenu's var(--shell-…-color) lookups. Gated by
+          chooserState — only mounts when a panel asked to be configured. */}
+      {chooserState && (
+        <div
+          className="story-chooser-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="story-chooser-title"
+          data-testid="empty-panel-chooser"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
+              dismissChooser();
+            }
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              event.preventDefault();
+              dismissChooser();
+            }
+          }}
+        >
+          <div className="story-chooser-dialog">
+            <div className="story-chooser-header">
+              <h2 id="story-chooser-title" className="story-chooser-title">
+                Choose a tool for this panel
+              </h2>
+              <button
+                type="button"
+                className="story-chooser-close"
+                aria-label="Close chooser"
+                onClick={dismissChooser}
+              >
+                Close
+              </button>
+            </div>
+            <AddToolMenu registry={chooserRegistry} onPick={handleChooserPick} />
+          </div>
+        </div>
+      )}
     </Shell>
   );
 }

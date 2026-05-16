@@ -13,6 +13,7 @@ import { CharacterCards } from './tools/CharacterCards';
 import { OutlineList } from './tools/OutlineList';
 import { MindMap } from './tools/MindMap';
 import { StoryList } from './tools/StoryList';
+import { EmptyPanel } from './tools/empty-panel';
 
 // ───────────────────────────── Test/demo bridge ───────────────────────────
 //
@@ -330,10 +331,67 @@ const brainstormCatalog: ToolCatalog = {
   ],
 };
 
-export { writingCatalog, structureCatalog, brainstormCatalog };
+// ───────────────────────────── Placeholder system ────────────────────────
+//
+// Phase 5b — `empty-panel` is a CONSUMER-defined placeholder tool. It
+// renders an inert "Right-click to configure" surface; its descriptor's
+// `contextMenu` exposes a single "Choose tool…" action that dispatches a
+// `story-workspace:open-chooser` CustomEvent. App.tsx listens for that
+// event, opens an `<AddToolMenu>` dialog, and on pick calls Phase 3's
+// `replaceDockPanel(api, panelId, …)` to swap the placeholder for the
+// picked tool — tab position preserved.
+//
+// This proves the placeholder pattern works entirely through existing
+// seams (Phase 1 descriptor.contextMenu type seam + Phase 3
+// replaceDockPanel + the built-in AddToolMenu primitive). NO shell-system
+// changes are required.
+
+interface EmptyPanelParams {
+  /** Dockview panel id this placeholder occupies. */
+  panelId?: string;
+}
+
+const emptyPanelContextMenu: ContextMenuItem<EmptyPanelParams>[] = [
+  {
+    kind: 'action',
+    id: 'choose-tool',
+    label: 'Choose tool…',
+    run: (ctx: ContextMenuCtx<EmptyPanelParams>) => {
+      // The tool's own onContextMenu handler is what fires in the
+      // DockSurface render-path (see empty-panel.tsx). This descriptor
+      // entry is the canonical Phase 1 seam — it documents the tool's
+      // affordance so a Panel-wrapped consumer of the same tool would
+      // pick it up automatically via <Panel.ContextMenu>.
+      dispatchToolAction('empty-panel', 'choose-tool', ctx.params);
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(
+          new CustomEvent('story-workspace:open-chooser', {
+            detail: { panelId: ctx.params?.panelId ?? ctx.panelId },
+          }),
+        );
+      }
+    },
+  },
+];
+
+const placeholderCatalog: ToolCatalog = {
+  tools: [
+    defineTool<EmptyPanelParams>({
+      id: 'empty-panel',
+      label: 'Empty panel',
+      description: 'Right-click to pick a tool',
+      group: 'placeholder',
+      Component: EmptyPanel,
+      contextMenu: emptyPanelContextMenu,
+    }),
+  ],
+};
+
+export { writingCatalog, structureCatalog, brainstormCatalog, placeholderCatalog };
 
 export const storyRegistry = composeRegistries(
   createToolRegistry(writingCatalog),
   createToolRegistry(structureCatalog),
   createToolRegistry(brainstormCatalog),
+  createToolRegistry(placeholderCatalog),
 );
