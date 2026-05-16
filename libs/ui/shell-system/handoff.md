@@ -1,114 +1,164 @@
-**Status:** Phase 1 of the interaction-primitives roadmap is shipped on master (`27a9285`). An autonomous overnight orchestrator skill (`/orchestrate-phases`) is built, committed (`fdd442e`), smoke-tested, and ready to execute the remaining 8 phases serially with full 2026 agentic guardrails (Probe / Executor / Critic / Troubleshooter / Integrator / Reflection + Template-Amender). One invocation away from full execution.
-**Last updated:** 2026-05-16
+**Status:** Interaction-primitives roadmap COMPLETE (9-for-9 shipped overnight, master HEAD `5e363e8`, drift audit 13/13 CLEAN). New generic orchestrator skill built at `~/.claude/skills/orchestrate-roadmap/` (v3). Next target: **Icons** future-work candidate via Phase 0 scaffold + beta-mode run + runner book. NOT YET EXECUTING — awaiting user go-ahead.
+**Last updated:** 2026-05-16 (morning, post-overnight)
 
 ## Goal
 
-`shell-system` is a UI-lib-free React component library at `baseline-v0.1.0`. The **interaction-primitives roadmap** stages 9 deliverables (Phases 1, 2a, 2b, 3, 4, 5a–5d) that add tool-aware right-click menus, in-place panel reconfiguration, versioned persistence, and end-to-end demonstrations. Phase 1 (a type-only seam on `ToolDescriptor`) is merged. The remaining 8 phases run autonomously tonight via the orchestrator skill — no human in the loop until morning.
+`shell-system` is a UI-lib-free React component library. The original interaction-primitives roadmap (Phases 1, 2a, 2b, 3, 4, 5a–5d) shipped 9-for-9 overnight via the `/orchestrate-phases` skill — context menus + replaceDockPanel + useVersionedStorage + four story-workspace demonstrations all on master. Four future-work candidates are documented in the roadmap appendix.
+
+**Next session's work:** kick off the **Icons** candidate as the first execution of the newly-generalized `/orchestrate-roadmap` skill, in a deliberately-beta posture so the skill gets refined for Items 2 (Disclosure) and 3 (IDE-Style) afterward.
 
 ## Where things stand
 
-### Commits landed this session (atop `1c373c2` baseline)
+### Commits landed across sessions (atop `1c373c2` baseline)
 
 ```
+5e363e8  Phase 5d: mixed-substrate workspace shapes (dockview + traditional)
+476b015  Phase 5c: story switcher + per-story useVersionedStorage layouts
+a7d076f  story-workspace empty-panel + replace-in-place
+9f8a2f9  Phase 5b — story-workspace empty-panel + replaceDockPanel demo
+c2240f9  story-workspace right-click menus
+3590c97  Document future-work candidates in interaction-primitives roadmap
+1ae63d3  useVersionedStorage primitive + useLocalStorageLayout refactor
+d4c088a  replaceDockPanel helper
+82a04b6  Default context-menu renderer
+8810ccc  Panel.ContextMenu trigger seam + usePanelContextMenu hook
 fdd442e  Extend orchestrate-phases skill to v2 with full 2026 agentic surface
 3fcafd5  Add orchestrate-phases skill for autonomous overnight roadmap execution
-27a9285  contextMenu type seam on ToolDescriptor                                   ← Phase 1
-1c373c2  Update handoff for Phase 1 readiness                                      ← session entry point
+27a9285  contextMenu type seam on ToolDescriptor                                   ← Phase 1 (prior session)
+1c373c2  Update handoff for Phase 1 readiness                                      ← baseline
 ```
 
-Master pushed: NOT yet. User's call; no urgency.
+Master pushed: NOT yet (10 unpushed commits). User's call.
 
-### Orchestrator harness (v2) — on disk now
+### Overnight run outcome
 
-**Tracked (committed):**
-- `/Users/ryanpederson/Cosmos/shell-system/.claude/skills/orchestrate-phases/SKILL.md` — full orchestrator procedure + 7 sub-agent dispatch templates (Executor, Critic, Troubleshooter, Integrator, Reflection, Probe, Template-Amender) + version markers per template. v2 schema.
-- `/Users/ryanpederson/Cosmos/shell-system/.claude/.gitignore` — keeps `worktrees/` and `phase-orchestrator/` (excluding the skill dir) untracked.
+- 9 phases shipped to master in ~3.5 hours unattended.
+- 2 Troubleshooter cycles (Phase 4 spec self-contradiction, Phase 5b token discipline) — both resolved cleanly via the harness.
+- 0 Gemini consults invoked (UNFIXABLE threshold never reached).
+- 0 template auto-amendments triggered.
+- Drift audit 13/13 PASS.
+- Full report at `.claude/phase-orchestrator/RUN-COMPLETE.md`.
 
-**Gitignored runtime state (lives at `.claude/phase-orchestrator/`):**
-- `state.json` — schema v2; tracks per-phase status, template versions, failure patterns, optional probes. Phase 1 = `completed`, others = `pending`. Phase 3 ships with a `dockview-api-check` probe.
-- `friction-notes.md` — cross-phase observations sub-agents append while running. Seeded with the "pnpm build before pnpm ready" gotcha.
-- `lessons.md` — one-liner per phase from the Reflection agent. Seeded with Phase 1's non-issue entry.
-- `template-history.md` — every template version + auto-amendment with diff. Seeded with the v1 baseline record.
-- `morning-report.md` — written at the end of orchestration (sections: shipped / needs_attention / blocked / friction patterns / harness-v3 suggestions).
-- `memory-suggestions.md` — written at the end of orchestration (proposed memory entries to curate).
+### New skill built this morning at `~/.claude/skills/orchestrate-roadmap/`
 
-### Roadmap + Phase 1 deliverable on disk
+Generic, project-config-driven v3 orchestrator. Folder structure:
 
-- `/Users/ryanpederson/Cosmos/shell-system/docs/roadmap-interaction-primitives.md` — canonical 9-phase spec. Each phase has files-to-edit / files-NOT-to-touch / design constraints / verification. Orchestrator agents read the relevant §Phase N section as their contract.
-- Phase 1 shipped (commit `27a9285`): `ContextMenuCtx` + `ContextMenuItem` types + `contextMenu?` field on `ToolDescriptor` + `DockTool` JSDoc clarification + 6 type-tests + ARCHITECTURE.md + expectedExports extension + auto-regen docs.
-- Phase 1 worktree (`.claude/worktrees/phase-1-context-menu-types/`) and branch (`phase/1-context-menu-types`) preserved for traceability.
+```
+~/.claude/skills/orchestrate-roadmap/
+├── SKILL.md                     ← 285 lines, entry + procedure
+├── templates/
+│   ├── executor.md              ← Step 0 = read friction-notes (baked-in v3 lesson)
+│   ├── critic.md                ← +CHECK_7 PROBE_HONORED, +CHECK_8 SPEC_CONSISTENCY, CHECK_4 var-fallback grep
+│   ├── troubleshooter.md        ← Path A + Path B both first-class
+│   ├── integrator.md            ← ff-only + rebase fallback
+│   ├── reflection.md            ← always appends to lessons.md
+│   ├── probe.md
+│   ├── amender.md
+│   └── drift-auditor.md
+├── references/
+│   ├── config-schema.md         ← project config.json schema + minimal example
+│   ├── state-schema.md          ← state.json schema + resumability
+│   ├── roadmap-conventions.md   ← how to author a roadmap-doc the skill can consume
+│   ├── bootstrap-checklist.md   ← what user does before invoking
+│   └── watchdog.md              ← stall-watchdog script
+└── examples/
+    ├── gemini-consult.sh        ← bundled helper for Gemini fallback
+    └── shell-system/
+        ├── config.json          ← actual config that ran 9-for-9
+        ├── state.example.json   ← sample bootstrapped state
+        └── README.md
+```
 
-### Worktrees + branches state
+**1,519 lines total. Skill registered, visible in the available-skills system reminder as `orchestrate-roadmap` (distinct from the legacy project-bound `orchestrate-phases`).**
 
-- `master` is at `fdd442e` (clean working tree).
-- `phase/1-context-menu-types` branch + worktree preserved (already merged via fast-forward).
-- No other phase worktrees exist yet — the orchestrator creates them on demand.
+All eight friction-note lessons from the overnight run are baked into v3 templates as defaults:
+
+1. Friction-notes propagation = Step 0 of Executor
+2. Probe-then-Critic-verify = first-class (CHECK_7)
+3. Spec self-contradiction = Critic CHECK_8 + Troubleshooter Path B documented
+4. Var-fallback masks undefined token = Critic CHECK_4 with namespace-parameterized grep
+5. Soft spec limits = CHECK_6 escalates only at >5× without functional justification
+6. Reflection always appends to lessons.md, even non-issues
+7. Pre-flight commit-doc-edits-before-next-worktree = Sub-step 1.0
+8. ff-only merge → rebase fallback = Integrator template
+
+Plus four post-overnight integrations now in the main skill body: Gemini fallback, stall watchdog, drift audit, unmissable final reporting.
+
+### Plan for next session at `/Users/ryanpederson/.claude/plans/silly-beaming-riddle.md`
+
+Approved (via ExitPlanMode) but NOT executed. Three deliberate constraints for the next run:
+
+1. **Phase 0 assessment** — a one-shot sub-agent scaffolds the Icons sub-phase decomposition + dedicated roadmap doc + state.json + runner book BEFORE the main loop. User reviews scaffolded artifacts.
+2. **Beta mode** — sub-agents capture skill-friction (meta-feedback about the skill itself) in `.claude/orchestrate-roadmap/skill-friction.md` in addition to project friction-notes.
+3. **Runner book** — `.claude/orchestrate-roadmap/runner-book.md` with checkboxes per sub-phase × sub-agent stage, plus top-level checklist of 2026 best-practice instruments (watchdog, drift audit, Gemini fallback, etc.). Updated live.
+
+Plan file has full detail; this handoff summarizes for cold-context resume.
 
 ## Resume instructions
 
-A fresh agent picking this up tonight should:
+A fresh agent (after `/clear` or next session) should:
 
-1. **Verify the orchestrator is loaded.** The skill is registered via `.claude/skills/orchestrate-phases/SKILL.md`; the slash command `/orchestrate-phases` should appear in the available-skills list. If not, the file is at the path above — re-launch Claude Code to refresh the skill registry.
-2. **Confirm session CWD is master** (`/Users/ryanpederson/Cosmos/shell-system/`). If you're inside a phase worktree, `ExitWorktree(keep)` first.
-3. **Sanity-check state**: `cat .claude/phase-orchestrator/state.json | jq '.phases | to_entries | map({phase: .key, status: .value.status})'` should show Phase 1 = `completed`, others = `pending`. If anything else, the orchestrator will refuse to start.
-4. **Invoke**: `/orchestrate-phases`. The orchestrator reads state.json, picks Phase 2a (first pending with all deps completed), dispatches sub-agents in order (Probe? → Executor → Critic → Troubleshooter? → Integrator → Reflection), updates state after each, repeats. The session stays alive while sub-agents run.
-5. **Walk away.** Don't intervene. The orchestrator handles failures via Troubleshooter (3-attempt budget); unfixable failures mark the phase `needs_attention` and continue with non-dependent phases.
-
-### Morning verification
-
-Read in this order:
-
-1. `git -C /Users/ryanpederson/Cosmos/shell-system log master --oneline -15` — what shipped (each completed phase = 1 merge commit).
-2. `.claude/phase-orchestrator/morning-report.md` — orchestrator's consolidated summary.
-3. `.claude/phase-orchestrator/template-history.md` — any auto-amendments the orchestrator made to its own templates overnight (each entry has a full unified diff for audit).
-4. `.claude/phase-orchestrator/lessons.md` — chronological one-liner per phase.
-5. `.claude/phase-orchestrator/friction-notes.md` — what surprised agents along the way.
-6. `.claude/phase-orchestrator/memory-suggestions.md` — proposed user-memory entries to curate.
-7. `cat .claude/phase-orchestrator/state.json | jq '.phases'` — phase-by-phase status detail.
+1. **Read this file** (you're here) for full context.
+2. **Read `/Users/ryanpederson/.claude/plans/silly-beaming-riddle.md`** for the approved Icons plan (Phase 0 + beta mode + runner book design).
+3. **Confirm session CWD is `/Users/ryanpederson/Cosmos/shell-system`** and master is clean at `5e363e8`.
+4. **Verify the new skill is loaded:** `ls ~/.claude/skills/orchestrate-roadmap/SKILL.md && ls ~/.claude/skills/orchestrate-roadmap/templates/ ~/.claude/skills/orchestrate-roadmap/references/ ~/.claude/skills/orchestrate-roadmap/examples/`. The system-reminder skill list should include `orchestrate-roadmap`.
+5. **Confirm with user before kicking off Phase 0.** This is the shakedown cruise for the new skill; user wants to be in the loop, not auto-execute.
+6. **Dispatch the Phase 0 scaffolder** (one sub-agent, prompt is detailed in the plan file's Resume Instructions section step 5). Outputs: `docs/roadmap-icons-primitives.md` + `.claude/orchestrate-roadmap/{state.json, config.json, runner-book.md, skill-friction.md, friction-notes.md, lessons.md, template-history.md, gemini-consult.sh}`.
+7. **Show Phase 0 outputs** to user for eyeball review.
+8. **On approval, invoke `/orchestrate-roadmap`** for main loop. Beta mode active; runner book updates live; standard pipeline.
+9. **After main loop exits**: drift audit, RUN-COMPLETE.md/issues.md, push notification.
+10. **Post-run beta loop**: produce `skill-amendments.md` proposing concrete changes to the skill based on observed skill-friction. User approves; apply; bump skill version + template-history entries.
 
 ## Decisions awaiting user
 
-None active for tonight's run. The harness is built, smoke-tested, and the policy decisions (auto-merge on green, troubleshoot-then-skip, Tier-3 features enabled, auto-amend after 3 template-issue failures) are locked into `state.json`'s `policy` field.
-
-Tomorrow (post-overnight) you'll have these decision points:
-
-1. **Push to remote**: master accumulated up to 8 more commits overnight. `git push origin master` at your convenience.
-2. **Promote selected friction-notes / lessons** into tracked documentation (e.g., `docs/` or `AGENTS.md` or auto-memory). The orchestrator writes `memory-suggestions.md` to help with this.
-3. **Review any auto-amendments** in `template-history.md`. Revert via `git show <pre-amend-sha>:.claude/skills/orchestrate-phases/SKILL.md > .claude/skills/orchestrate-phases/SKILL.md` if any are unwanted.
-4. **Review `needs_attention` phases** (if any) — their branches are preserved; the troubleshooter's last attempt is the latest commit on the branch. Either finish manually or instruct a fresh `/plan` session.
+1. **Push the 10 unpushed master commits to remote.** `git push origin master` at user's convenience. No urgency.
+2. **Kick off Phase 0 for Icons, or defer?** The plan is approved; the trigger is the next invocation of either `/orchestrate-roadmap` or a "go ahead and start Phase 0" message.
+3. **Choose which candidate after Icons.** Most likely **Disclosure** (it wants Icons shipped first so `<ShellRegionToggle>` can demo with real glyphs). Could also be **IDE-Style Behaviors** (largest scope; foundation for everything else). Or **MCP Server** (would accelerate authoring future primitives; pending decision a/b/c noted in the roadmap appendix).
+4. **Master `dist/` is stale** — overnight run rebuilt in worktrees but never on master. Run `pnpm build` at the master CWD before next session if you want lint/typecheck to be quick.
+5. **`pnpm lint` needs 8GB Node heap on this machine** (`NODE_OPTIONS=--max-old-space-size=8192`). Pre-existing on baseline; the `examples/shell-system/config.json` includes this prefix on `commands.lint_master` for the drift-audit step. Worth investigating root cause when time permits (probably a type-aware lint scope question).
 
 ## Friction / lessons
 
-- **`pnpm build` is required BEFORE `pnpm ready` in fresh worktrees.** Worktrees don't share `node_modules` / `dist/`. The `pnpm ready` chain runs lint before build; without prior `dist/*.d.ts`, example apps' type-aware lint reports "unresolved" warnings on `examples/**`. The Executor template's Step 6 has this inline; the orchestrator template version starts at v1 with this guard already in place.
-- **The `expectedExports` array in `tests/architecture-invariants.test.ts` was value-only by precedent before Phase 1.** Phase 1's roadmap directive explicitly extended it with types, paired with an `ARCHITECTURE.md` §2 mention so the cross-check passes mechanically. Future phases that add new types may follow the same pattern; future phases that add new components/hooks/factories MUST extend this array.
-- **`useTransition` is the wrong tool for awaiting Promises** (Phase 2a). Use plain `useState` pending state + `aria-busy`. ONE Suspense boundary around the async menu-item resolver, nothing else.
-- **Portals lose the Shell root's class cascade** (Phase 2b). Default to inline rendering inside the `<Panel>` subtree. Only consider portaling if z-index/clipping issues actually appear, and if so add a `<Shell.PortalRoot>` primitive rather than copying classes by hand.
-- **Token discipline is the easiest thing to slip on.** `-color` aliases for color, direct vars for geometry, never hand-edit `src/tokens/**`. New tokens go in `tokens/<axis>/<file>.json` and regenerate via `pnpm tokens`. The Critic checks this on every phase.
-- **ADR-0002 type-erasure boundary**: `<any>` at `ToolCatalog.tools` / `ToolRegistry.tools` / `DockSurface.tools` is load-bearing; the `eslint-disable` comments are deliberate. The Critic's CHECK_5 enforces baseline disable counts.
+Most lessons from the overnight run live in two places:
 
-For the running log: `.claude/phase-orchestrator/friction-notes.md` (the Critic + Troubleshooter + Reflection agents append there).
+- `/Users/ryanpederson/Cosmos/shell-system/.claude/phase-orchestrator/friction-notes.md` — 10 sections, cross-phase gotchas (jsdom-vitest `use()` avoidance, Style Dictionary alpha collapse, var-fallback grep enhancement, spec self-contradiction handling, etc.). All 8 actionable items are baked into the v3 skill templates as defaults.
+- `/Users/ryanpederson/Cosmos/shell-system/.claude/phase-orchestrator/lessons.md` — 9 one-line phase lessons, chronological narrative.
+
+Two non-drift caveats surfaced by the overnight drift audit that affect tooling, not code:
+
+- `pnpm lint` 8GB heap requirement (above).
+- Master `dist/` staleness (above).
+
+For the upcoming Icons run, the two most likely gotchas:
+
+- **Style Dictionary alpha collapse** — if Icons need new alpha-color tokens, register with `"type": "shadow"` in the JSON to bypass the color/css transform, OR use existing `--shell-shadow-float` precedent.
+- **Var-fallback masks undefined token** — Critic CHECK_4 now catches this; if Icons want to use a new token, add it via `pnpm tokens` rather than via fallback.
+
+Beta-mode skill-friction items being watched for during Icons (will surface in `.claude/orchestrate-roadmap/skill-friction.md`):
+
+- Whether config schema feels awkward when project has no ADR-style invariants or tokens.
+- Whether runner-book update cadence (after every stage) is right or too chatty.
+- Whether Phase 0 needs its own dedicated template (currently hand-prompted in the plan).
+- Whether deferred-EnterWorktree workaround is gracefully handled by the new generic templates.
 
 ## Status snapshot
 
 ```
-master:                  fdd442e
-prior-session HEAD:      1c373c2
-shipped this session:    Phase 1 (commit 27a9285) + orchestrator v1 (3fcafd5) + orchestrator v2 (fdd442e)
-working tree:            clean (tracked files); gitignored artifacts exist under .claude/phase-orchestrator/
-gate:                    pnpm ready (~30s + e2e; 291 tests, 32 e2e, zero lint warnings) — confirmed green for Phase 1
-master pushed:           no (local-clean; user's call)
-worktrees active:        phase-1-context-menu-types/ (kept; already merged)
-worktrees pending:       8 (one per remaining phase; orchestrator creates on demand)
-tag:                     baseline-v0.1.0 (still valid as the library-API rollback point)
-ports reserved:          ide-demo 5183, story-workspace 5184, db-explorer 5185, starter-workspace 5186
-canonical docs:          AGENTS.md, ARCHITECTURE.md, README.md, ROADMAP.md, docs/{TESTING,README,ADR/*,feature-map,public-api,roadmap-interaction-primitives}.md
-orchestrator skill:      .claude/skills/orchestrate-phases/SKILL.md (v2 schema)
-orchestrator state:      .claude/phase-orchestrator/state.json (schema v2)
-phases completed:        1
-phases remaining:        2a, 2b, 3, 4, 5a, 5b, 5c, 5d (8 total)
-serial order tonight:    2a → 2b → 3 → 4 → 5a → 5b → 5c → 5d
-auto-merge policy:       on (pnpm ready green → Integrator commits + ff-merges to master)
-auto-amend policy:       on (after 3 same-pattern template-issue failures, validated additive-only)
-recursive decomposition: opt-in by Executor for large phases (max 1 level)
-invocation:              /orchestrate-phases (from a fresh session at master CWD)
+master:                       5e363e8 (overnight run shipped 9 phases + 1 doc commit)
+prior session HEAD:           1c373c2 (pre-overnight baseline)
+overnight run outcome:        9-for-9 phases shipped; drift audit 13/13 CLEAN
+new skill location:           ~/.claude/skills/orchestrate-roadmap/ (v3, 1519 lines across 18 files)
+new skill registered:         yes — visible in available-skills as `orchestrate-roadmap`
+legacy skill still on disk:   ~/Cosmos/shell-system/.claude/skills/orchestrate-phases/ (v2; keep for traceability of overnight run)
+gate:                         pnpm ready (~30s; 336 tests, all green) — confirmed on master
+overnight artifacts:          /Users/ryanpederson/Cosmos/shell-system/.claude/phase-orchestrator/{RUN-COMPLETE.md, drift-audit.md, friction-notes.md, lessons.md, state.json}
+plan file for next session:   /Users/ryanpederson/.claude/plans/silly-beaming-riddle.md (Icons run, approved, awaiting kickoff)
+ports reserved:               ide-demo 5183, story-workspace 5184, db-explorer 5185, starter-workspace 5186
+canonical docs:               AGENTS.md, ARCHITECTURE.md, README.md, ROADMAP.md, docs/{TESTING,README,ADR/*,feature-map,public-api,roadmap-interaction-primitives}.md
+future-work candidates:       Icons (NEXT), Disclosure, IDE-Style Behaviors, MCP Server (a/b/c pending)
+next target:                  Icons via Phase 0 + beta mode + runner book
+next-run shape:               ~45–90 min, user-monitored, NOT overnight
+post-icons:                   review skill-amendments.md; bump skill to v3.1; pick Item 2
+master pushed:                no (10 commits ahead of origin)
+master dist/ fresh:           no (stale from before overnight run; rebuild before next run)
 ```
