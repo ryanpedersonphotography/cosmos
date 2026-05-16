@@ -12,12 +12,12 @@
 
 ## Top-level checklist — 2026 best-practice instruments
 
-- [ ] Stall watchdog armed (`policy.stall_watchdog_enabled: true`, threshold 25 min, poll 5 min)
-- [ ] Drift audit configured (Step 2.1 runs `templates/drift-auditor.md` as final sub-agent)
-- [ ] Gemini fallback wired (`policy.gemini_consult_before_unfixable: true`; helper at `.claude/orchestrate-roadmap/gemini-consult.sh`; `which gemini` must resolve before run start)
-- [ ] Bypass-permissions confirm in place (sub-agents dispatched with `mode: "bypassPermissions"` per skill convention)
-- [ ] Unmissable final report enabled (`RUN-COMPLETE.md` or `issues.md` + chat banner prefixed `=== ORCHESTRATOR FINAL REPORT ===`)
-- [ ] Beta-mode skill-friction capture active (`.claude/orchestrate-roadmap/skill-friction.md` initialized; sub-agents instructed to append friction observations)
+- [x] Stall watchdog armed (`policy.stall_watchdog_enabled: true`, threshold 25 min, poll 5 min) — Monitor task bc3ey50rs
+- [x] Drift audit configured (Step 2.1 runs `templates/drift-auditor.md` as final sub-agent)
+- [x] Gemini fallback wired (`policy.gemini_consult_before_unfixable: true`; helper at `.claude/orchestrate-roadmap/gemini-consult.sh`; `which gemini` resolves at /opt/homebrew/bin/gemini)
+- [x] Bypass-permissions confirm in place (sub-agents dispatched with `mode: "bypassPermissions"` per skill convention)
+- [x] Unmissable final report enabled (`RUN-COMPLETE.md` or `issues.md` + chat banner prefixed `=== ORCHESTRATOR FINAL REPORT ===`)
+- [x] Beta-mode skill-friction capture active (`.claude/orchestrate-roadmap/skill-friction.md` initialized; sub-agents instructed to append friction observations)
 
 ---
 
@@ -30,11 +30,11 @@ DAG order: **1.1 → 1.3**. (Phase 1.2 `IconButton` was decomposed and dropped a
 | Stage | Status | Notes |
 |-------|--------|-------|
 | Probe (n/a — no probes declared) | n/a | |
-| Executor | [ ] | |
-| Critic | [ ] | |
-| Troubleshooter (conditional) | [ ] | Only if Critic FAIL or Executor FAILED |
-| Integrator | [ ] | ff-only merge with rebase fallback |
-| Reflection | [ ] | Appends to `lessons.md`; classification logged |
+| Executor | [x] GREEN | 12 files / +584/-14; 8 spec + 2 auto-regen + 2 out-of-spec justified (tsup.config.ts CSS-bundle wiring; .claude/orchestrate-roadmap/config.json Phase 0 biome whitespace); 1 justified biome-ignore on IconShell |
+| Critic | [x] PASS 8/8 | tsup + config.json whitespace flagged as SOFT-OBSERVATIONS not CONCERNs; all token vars resolve; baselines unchanged |
+| Troubleshooter (conditional) | n/a | Not invoked — Critic passed |
+| Integrator | [x] MERGED | commit 3e9f4aa; ff-only merge; no rebase needed |
+| Reflection | [x] LOGGED | template-issue / `new-primitive-css-not-in-bundle-manifest`; friction-note + skill-friction added |
 
 ### Phase 1.3 — Example-app migration + e2e smoke
 
