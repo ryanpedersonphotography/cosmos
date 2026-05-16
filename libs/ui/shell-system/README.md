@@ -365,7 +365,7 @@ Configurations are tagged `source: 'builtin' | 'saved'`. The library has no opin
 
 Use `makePanelSpecFromToolPick` when picks can include saved configurations. `registry.makePanelSpec` resolves built-in catalog configs only; the helper checks `savedConfigurations` too and bakes the selected params into the panel spec.
 
-`composeRegistries` merges multiple registries; later entries override earlier ones with a dev-warn on collisions. This is how a host app assembles a catalog from per-system contributions.
+`composeRegistries` merges multiple registries; on duplicate `toolId` the later registry's top-level fields win (label, Component, icon, etc.) and `configurations` union by id (later wins per config), with dev-warns on every collision. `createToolRegistry` uses the same policy for duplicate ids within a single catalog, so a one-catalog and a two-registry composition produce equivalent results. This is how a host app assembles a catalog from per-system contributions.
 
 For the full integration map (NX / Turbo / Next.js / Nest.js scenarios, multi-tool composition, extension cheat-sheet), see [ARCHITECTURE.md](./ARCHITECTURE.md).
 
