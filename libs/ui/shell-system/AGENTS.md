@@ -18,6 +18,7 @@ shell-system avoids:
 - Hidden runtime coordination (event buses, global stores, side-effect imports beyond the documented `*.css`)
 - Global mutable orchestration (state lives in consumer apps)
 - UI-lib dependencies (no Radix, MUI, Chakra, Mantine, Emotion, styled-components — the closed dep set is `dockview-react`, `react-resizable-layout`, `react-resizable-panels`)
+- Story/component-workshop hosts (no Storybook, no Ladle, no React Cosmos — visual verification is the three example apps (`examples/ide-demo`, `examples/story-workspace`, `examples/db-explorer`) + their e2e tests. Sibling Cosmos projects host stories; this one doesn't, and adding one is a real scope decision — never assume one exists when authoring docs, plans, or sub-roadmaps)
 
 ## Canonical workflows
 

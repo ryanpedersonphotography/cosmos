@@ -659,7 +659,6 @@ Unicode/emoji rendering is brittle across platforms and fonts; it also doesn't t
 
 - A small suite of hand-rolled inline-SVG icon primitives matching shell-system's token aesthetic (stroke width, sizing via `--shell-size-*` vars, color via `--shell-text-*-color` vars). Probable starting set: `Gear`, `Kebab`, `ChevronDown`, `ChevronRight`, `Close`, `Plus`, `Refresh`, `DragHandle`, `Folder`, `Info`, `Play`. ~10–12 icons.
 - Optional `IconButton` interaction primitive — thin wrapper that composes a button affordance + size/color tokens + the icon slot (sub-case of `PanelAction` if it already covers this; revisit).
-- Storybook/Ladle entries demonstrating per-token theming.
 - `tests/icon-primitives.test.tsx` for size/color token wiring; e2e smoke that confirms icons render in all three example apps without layout shift.
 
 **Design constraints that would apply:**
@@ -669,7 +668,7 @@ Unicode/emoji rendering is brittle across platforms and fonts; it also doesn't t
 - Color via `currentColor` so consumers theme via parent text color, not by passing prop overrides.
 - ADR-0002 type-erasure unaffected (icons are inert React nodes; no registry boundary impact).
 
-**Verification (hypothetical):** `tests/icon-primitives.test.tsx` covers size + currentColor wiring; visual diff in Storybook; example apps swap their emoji placeholders for the new primitives without layout shift; `pnpm ready` green.
+**Verification (hypothetical):** `tests/icon-primitives.test.tsx` covers size + currentColor wiring; example apps swap their emoji placeholders for the new primitives without layout shift; `pnpm ready` green.
 
 **Defer rationale.** Phase 5 doesn't block on icons — story-workspace can demo with emoji as today. Promote this to a real phase after Phase 5d ships if the gap still feels load-bearing.
 
