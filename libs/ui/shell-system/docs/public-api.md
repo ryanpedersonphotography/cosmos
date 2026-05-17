@@ -28,6 +28,7 @@ Categorical listing of exports from `src/index.ts`. Source folder shown in itali
 - Info _(`./icons`)_
 - Play _(`./icons`)_
 - Reveal _(`./disclosure`)_
+- ShellRegionToggle _(`./disclosure`)_
 
 ## Hooks
 
@@ -134,3 +135,4 @@ Categorical listing of exports from `src/index.ts`. Source folder shown in itali
 - UseDisclosureContentProps _(`./disclosure`)_
 - RevealProps _(`./disclosure`)_
 - RevealMountPolicy _(`./disclosure`)_
+- ShellRegionToggleProps _(`./disclosure`)_

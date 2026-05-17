@@ -4,6 +4,7 @@ import {
   Panel,
   Toolbar,
   DockSurface,
+  ShellRegionToggle,
   addDockPanel,
   useLocalStorageLayout,
   type DockviewApi,
@@ -89,7 +90,16 @@ export function App() {
 
       <Shell.Left>
         <Panel>
-          <Panel.Header>Project</Panel.Header>
+          <Panel.Header
+            title="Project"
+            actions={
+              <ShellRegionToggle
+                region="left"
+                label="Toggle project rail"
+                data-testid="toggle-left-region"
+              />
+            }
+          />
           <Panel.Body>
             <p>Left rail. Replace with your own navigation.</p>
           </Panel.Body>

@@ -137,7 +137,7 @@ export {
 } from './icons';
 export type { IconProps } from './icons';
 
-export { useDisclosure, Reveal } from './disclosure';
+export { useDisclosure, Reveal, ShellRegionToggle } from './disclosure';
 export type {
   UseDisclosureOptions,
   UseDisclosureResult,
@@ -145,4 +145,5 @@ export type {
   UseDisclosureContentProps,
   RevealProps,
   RevealMountPolicy,
+  ShellRegionToggleProps,
 } from './disclosure';

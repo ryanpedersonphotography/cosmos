@@ -12,6 +12,7 @@ import { EmptyPanelRoute } from './routes/empty-panel';
 import { WorkspaceShapesRoute } from './routes/workspace-shapes';
 import { DisclosureHookRoute } from './routes/disclosure-hook';
 import { RevealMountPolicyRoute } from './routes/reveal-mount-policy';
+import { RegionToggleRoute } from './routes/region-toggle';
 
 /**
  * File-system-style in-app routing. A plain map from `location.pathname` to
@@ -32,6 +33,7 @@ const routes: Record<string, React.ComponentType> = {
   '/workspace-shapes': WorkspaceShapesRoute,
   '/disclosure-hook': DisclosureHookRoute,
   '/reveal-mount-policy': RevealMountPolicyRoute,
+  '/region-toggle': RegionToggleRoute,
 };
 
 export function App() {

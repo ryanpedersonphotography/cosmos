@@ -8,3 +8,6 @@ export type {
 
 export { Reveal } from './reveal';
 export type { RevealProps, RevealMountPolicy } from './reveal';
+
+export { ShellRegionToggle } from './shell-region-toggle';
+export type { ShellRegionToggleProps } from './shell-region-toggle';
