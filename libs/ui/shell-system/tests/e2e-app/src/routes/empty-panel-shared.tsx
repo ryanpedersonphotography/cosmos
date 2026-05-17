@@ -72,7 +72,7 @@ export function EmptyPanel({ params }: { params?: EmptyPanelParams }) {
               top: menu.y,
               left: menu.x,
               background: 'var(--shell-bg-2-color)',
-              border: '1px solid var(--shell-fg-3-color)',
+              border: '1px solid var(--shell-border-color)',
             }}
           >
             <button
