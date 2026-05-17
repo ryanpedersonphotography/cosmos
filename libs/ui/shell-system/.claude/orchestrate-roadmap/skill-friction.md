@@ -112,6 +112,26 @@ Root `package.json` `ready` invokes `pnpm --filter ide-demo e2e && pnpm --filter
 
 **Proposed amendment direction:** Low priority. Could add an explicit "skip if N/A" prefix to each rule in the PRE-PUBLISH AUTHORING RULES list.
 
+### #BIOME-WT-1 [post-run:drift-audit] biome scans into preserved worktrees from master cwd; root biome.json should auto-ignore `.claude/worktrees/**`
+
+**Observed:** Post-run drift audit (CHECK_K lint) failed on master HEAD because biome from master's cwd recursively discovers nested `biome.json` files inside `.claude/worktrees/phase-*/` and rejects them with a "nested config" error. This is a real failure in `NODE_OPTIONS=--max-old-space-size=8192 pnpm lint` but ONLY when worktrees are preserved on disk. The root biome.json was previously amended (R1, commit 20ea637) to ignore `.claude/orchestrate-roadmap/**` but `.claude/worktrees/**` was not similarly added. The orchestrator's run convention (preserve worktrees + branches at end-of-run for traceability) puts these checked-out trees on disk, where master-cwd biome finds them.
+
+**Template / skill contract issue:** Two-part. (a) The orchestrator preserves worktrees by policy ("Worktree stays preserved for traceability — do NOT delete the branch or worktree." — integrator.md Step 6), but the skill never amends biome to handle this side-effect. (b) The drift-auditor's CHECK_K runs `pnpm lint` on master without accounting for the orchestrator's own artifacts. Either the skill should bundle a one-time biome.json amendment (like R1 was for orchestrate-roadmap/) OR the scaffolder should add `.claude/worktrees/**` to biome ignores at Phase 0.
+
+**Workaround applied:** Surfaced in RUN-COMPLETE.md caveats with the user-facing fix (`pnpm biome ...` to amend, or `git worktree remove .claude/worktrees/phase-*` to clean up). Drift audit was not re-run after the lockfile remediation because the biome issue is meta-orchestrator, not shipped-code.
+
+**Proposed amendment direction (R2 for v3.2):** Add `.claude/worktrees/**` to root biome.json `files.includes` exclusion as a one-time R-class amendment (mirrors R1's pattern for orchestrate-roadmap/). Apply via the phase-0-scaffolder when worktree_root is created OR via a one-shot pre-flight check in Step 0 that inspects biome.json and emits a SOFT-OBSERVATION if `.claude/worktrees/**` is not already ignored.
+
+### #LOCK-WT-1 [phase:1.3] deletion phases should refresh the lockfile
+
+**Observed:** Phase 1.3 deleted three example workspaces but the spec's Files-to-edit list did not enumerate `pnpm-lock.yaml`. The drift audit caught 102 stale entries in `pnpm-lock.yaml` after merge. Remediated post-run at commit 0b00bcd with a one-shot `pnpm install` + commit. This is the SAME class of friction as #1.3's tests/ Reflection lesson ("pre-grep tests/ for hard-coded paths to deleted workspaces") — both reflect a gap in deletion-phase spec authoring.
+
+**Template / skill contract issue:** The roadmap-conventions.md "Pre-publish authoring rules" doesn't include "for deletion phases, enumerate generated artifacts (lockfiles, generated docs, snapshots) that reference the deleted workspaces." This is generalizable across any future deletion-phase work in any project.
+
+**Workaround applied:** Post-run one-shot remediation (0b00bcd). Documented in RUN-COMPLETE.md.
+
+**Proposed amendment direction (A13-or-later for v3.2):** Add to `references/roadmap-conventions.md` PRE-PUBLISH AUTHORING RULES: "For deletion phases (any phase that removes a workspace, package, or module directory), explicitly enumerate generated artifacts (lockfiles, generated docs, snapshots, manifests) in Files-to-edit. Grep the repo for paths to the deletion target FIRST; anything not in src/** that contains the path should be in the spec's Files-to-edit list or explicitly out-of-scope."
+
 ### #TPA12-5 [phase:0-scaffolder] Final-emission report format is precise but the "5-bullet summary" wrapper around it is dispatch-prompt-specific, not template-specific
 
 **Observed:** Template Step 10 demands one final line: `PHASE-0-COMPLETE — sub-phases: <N>, dropped: <M>, drift-findings: <K>, state-path: ..., sub-roadmap-path: ...`. The dispatch prompt additionally asks for a "5-bullet summary" preceding that line. Both are reasonable, but the 5-bullet summary is not in the template — so a future Phase 0 Scaffolder relying only on the template won't produce it. If the orchestrator (or a user reviewing scaffold output) wants that summary, it should be in the template.

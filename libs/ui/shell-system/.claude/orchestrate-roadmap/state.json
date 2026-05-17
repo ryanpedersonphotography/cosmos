@@ -238,6 +238,36 @@
       "phase": "1.3",
       "event": "phase_completed",
       "result": "1.3 status → completed; ALL PHASES COMPLETE; main loop exit; proceeding to Step 2 (drift audit + final report)"
+    },
+    {
+      "ts": "2026-05-17T03:25:00-05:00",
+      "phase": "*",
+      "event": "drift_audit_complete",
+      "result": "DRIFT-AUDIT — status DRIFT-DETECTED; 12/13 passed; CHECK_K (lint) failed: (a) pnpm-lock.yaml has 102 stale entries for deleted demo workspaces, (b) biome rejects nested biome.json in preserved worktrees. Remediation of (a) dispatched; (b) surfaced as non-blocking meta-orchestrator caveat for v3.2 beta loop"
+    },
+    {
+      "ts": "2026-05-17T03:27:00-05:00",
+      "phase": "*",
+      "event": "remediation_lockfile_complete",
+      "result": "REMEDIATION-COMPLETE — new master HEAD 0b00bcd; pnpm-lock.yaml regenerated (102 stale lines removed); 0 stale entries verified post-fix"
+    },
+    {
+      "ts": "2026-05-17T03:28:00-05:00",
+      "phase": "*",
+      "event": "skill_friction_updated",
+      "result": "Appended 2 v3.2 amendment proposals to skill-friction.md: #BIOME-WT-1 (R2 — biome should ignore .claude/worktrees/**) and #LOCK-WT-1 (A13-or-later — deletion phases must enumerate generated artifacts). Total 8 candidate v3.2 amendments queued."
+    },
+    {
+      "ts": "2026-05-17T03:28:30-05:00",
+      "phase": "*",
+      "event": "watchdog_stopped",
+      "result": "TaskStop bo2je9qmr — stall watchdog terminated for final report"
+    },
+    {
+      "ts": "2026-05-17T03:29:00-05:00",
+      "phase": "*",
+      "event": "run_complete",
+      "result": "RUN-COMPLETE.md written; all 3 phases shipped + verified; 1 drift remediated post-run; 1 non-blocking caveat surfaced; v3.1 amendments A3/A10/A12/A7 all validated in first real use"
     }
   ]
 }
