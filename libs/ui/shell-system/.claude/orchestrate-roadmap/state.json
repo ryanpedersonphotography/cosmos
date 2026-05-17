@@ -1,0 +1,113 @@
+{
+  "schema_version": 3,
+  "started_at": null,
+  "last_updated": "2026-05-17T09:14:54Z",
+  "template_versions": {
+    "executor": "v2",
+    "critic": "v2",
+    "integrator": "v2",
+    "reflection": "v2",
+    "drift-auditor": "v2",
+    "phase-0-scaffolder": "v2",
+    "troubleshooter": "v1",
+    "probe": "v1",
+    "amender": "v1"
+  },
+  "failure_patterns": [],
+  "phases": [
+    {
+      "id": "1.1",
+      "title": "useDisclosure headless hook",
+      "section_heading": "Phase 1.1 — `useDisclosure` headless hook",
+      "branch": "phase/1.1-use-disclosure",
+      "worktree": ".claude/worktrees/phase-1.1-use-disclosure",
+      "deps": [],
+      "probes": [
+        {
+          "id": "useshell-controlled-uncontrolled-shape",
+          "prompt": "Read src/shell/shell.tsx and identify the controlled/uncontrolled pattern Shell uses for `collapsed` / `onCollapsedChange`. Report: which prop names indicate controlled vs uncontrolled, where the source of truth flips between internal state and the prop, and whether Shell fires onCollapsedChange in controlled mode. Output one line: 'PROBE-FINDING: useshell-controlled-uncontrolled-shape — controlled-flag=<prop-name> uncontrolled-default=<prop-name> callback-fires-when-controlled=<yes|no>'."
+        },
+        {
+          "id": "versioned-storage-options-shape",
+          "prompt": "Read src/persistence/use-versioned-storage.ts and report the option-object shape (key names + optional/required). Output one line: 'PROBE-FINDING: versioned-storage-options-shape — options=<{key:type,...}>'."
+        }
+      ],
+      "status": "pending",
+      "summary": null,
+      "notes": null,
+      "commit": null,
+      "started_at": null,
+      "merged_at": null,
+      "final_commit_stats": null,
+      "troubleshooter_cycles": 0,
+      "critic_invocations": 0,
+      "probe_finding": null,
+      "reflection": null
+    },
+    {
+      "id": "1.2",
+      "title": "Reveal component + mount policy",
+      "section_heading": "Phase 1.2 — `Reveal` component + mount policy (REUSES existing motion tokens)",
+      "branch": "phase/1.2-reveal-mount-policy",
+      "worktree": ".claude/worktrees/phase-1.2-reveal-mount-policy",
+      "deps": ["1.1"],
+      "probes": [
+        {
+          "id": "shell-motion-tokens",
+          "prompt": "Read src/tokens/foundation.css and confirm the exact names + values of motion tokens. Output one line: 'PROBE-FINDING: shell-motion-tokens — fast=<name>:<value> med=<name>:<value> ease=<name>:<value>'."
+        },
+        {
+          "id": "jsdom-var-resolution",
+          "prompt": "Search the repo for prior precedent on testing CSS custom-property usage in jsdom. Read tests/ for any vitest that asserts against `var(--shell-...)`. Output one line: 'PROBE-FINDING: jsdom-var-resolution — precedent=<file>:<line> approach=<css-text|computed-style|other>'. Default if no precedent: report 'PROBE-FINDING: jsdom-var-resolution — precedent=none approach=css-text-invariant per global memory feedback_jsdom_css_variables.md'."
+        }
+      ],
+      "status": "pending",
+      "summary": null,
+      "notes": null,
+      "commit": null,
+      "started_at": null,
+      "merged_at": null,
+      "final_commit_stats": null,
+      "troubleshooter_cycles": 0,
+      "critic_invocations": 0,
+      "probe_finding": null,
+      "reflection": null
+    },
+    {
+      "id": "1.3",
+      "title": "ShellRegionToggle + starter-workspace wiring",
+      "section_heading": "Phase 1.3 — `ShellRegionToggle` + `examples/starter-workspace` wiring",
+      "branch": "phase/1.3-shell-region-toggle",
+      "worktree": ".claude/worktrees/phase-1.3-shell-region-toggle",
+      "deps": ["1.1", "1.2"],
+      "probes": [
+        {
+          "id": "panel-action-prop-shape",
+          "prompt": "Read src/panel/panel-action.tsx and report the public prop shape (props, defaults, required vs optional, what aria-label discipline is enforced). Output one line: 'PROBE-FINDING: panel-action-prop-shape — props=<list> required=<list> aria-label-required=<yes|no>'."
+        },
+        {
+          "id": "icons-import-convention",
+          "prompt": "Read src/icons/index.ts and src/icons/icons.tsx and report (a) the exact named exports for ChevronDown and ChevronRight, (b) whether they accept a size or color prop or default to currentColor. Output one line: 'PROBE-FINDING: icons-import-convention — exports=<list> color=<currentColor|prop> size=<token|prop|fixed>'."
+        }
+      ],
+      "status": "pending",
+      "summary": null,
+      "notes": null,
+      "commit": null,
+      "started_at": null,
+      "merged_at": null,
+      "final_commit_stats": null,
+      "troubleshooter_cycles": 0,
+      "critic_invocations": 0,
+      "probe_finding": null,
+      "reflection": null
+    }
+  ],
+  "log": [
+    {
+      "ts": "2026-05-17T09:14:54Z",
+      "event": "phase_0_scaffold_complete",
+      "detail": "Disclosure / Reveal Behavior Primitives sub-roadmap scaffolded; 3 phases pending; v3.2 first-real-run validation"
+    }
+  ]
+}
