@@ -192,3 +192,14 @@ export type {
   UseDialogBackdropProps,
   DialogProps,
 } from './dialog';
+
+export { useTooltip, Tooltip } from './tooltip';
+export type {
+  UseTooltipOptions,
+  UseTooltipResult,
+  UseTooltipTriggerProps,
+  UseTooltipProps,
+  TooltipProps,
+  TooltipPlacement,
+  ResolvedTooltipPlacement,
+} from './tooltip';

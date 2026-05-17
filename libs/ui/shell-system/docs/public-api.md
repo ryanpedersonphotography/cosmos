@@ -34,6 +34,7 @@ Categorical listing of exports from `src/index.ts`. Source folder shown in itali
 - ActiveViewProvider _(`./focus`)_
 - Toaster _(`./toast`)_
 - Dialog _(`./dialog`)_
+- Tooltip _(`./tooltip`)_
 
 ## Hooks
 
@@ -55,6 +56,7 @@ Categorical listing of exports from `src/index.ts`. Source folder shown in itali
 - useActiveView _(`./focus`)_
 - useToast _(`./toast`)_
 - useDialog _(`./dialog`)_
+- useTooltip _(`./tooltip`)_
 
 ## Factories
 
@@ -170,3 +172,10 @@ Categorical listing of exports from `src/index.ts`. Source folder shown in itali
 - UseDialogProps _(`./dialog`)_
 - UseDialogBackdropProps _(`./dialog`)_
 - DialogProps _(`./dialog`)_
+- UseTooltipOptions _(`./tooltip`)_
+- UseTooltipResult _(`./tooltip`)_
+- UseTooltipTriggerProps _(`./tooltip`)_
+- UseTooltipProps _(`./tooltip`)_
+- TooltipProps _(`./tooltip`)_
+- TooltipPlacement _(`./tooltip`)_
+- ResolvedTooltipPlacement _(`./tooltip`)_

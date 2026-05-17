@@ -52,4 +52,19 @@ test.describe('starter-workspace smoke', () => {
     await expect(outlet.locator('[data-toast-id]')).toHaveCount(1);
     await expect(outlet).toContainText('Saved');
   });
+
+  test('Inspector refresh action surfaces a tooltip on focus (Phase 1.6)', async ({ page }) => {
+    await page.goto('/');
+    const refresh = page.getByTestId('inspector-refresh');
+    await expect(refresh).toBeVisible();
+    await refresh.focus();
+    // Focus is immediate — no waiting on the show-delay.
+    const tooltip = page.getByTestId('shell-tooltip');
+    await expect(tooltip).toBeVisible();
+    await expect(tooltip).toHaveText('Refresh inspector');
+    // aria-describedby wiring.
+    const describedBy = await refresh.getAttribute('aria-describedby');
+    const tipId = await tooltip.getAttribute('id');
+    expect(describedBy).toBe(tipId);
+  });
 });

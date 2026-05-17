@@ -84,7 +84,7 @@ The "Referenced by" column comes from grep — it proves the symbol name appears
 - **Exports (values):** Gear, Kebab, ChevronDown, ChevronRight, Close, Plus, Refresh, DragHandle, Folder, Info, Play
 - **Exports (types):** IconProps
 - **Files:** icons.css, icons.tsx, index.ts
-- **Referenced by:** _no examples_
+- **Referenced by:** examples/starter-workspace
 
 ## disclosure
 
@@ -132,4 +132,12 @@ The "Referenced by" column comes from grep — it proves the symbol name appears
 - **Exports (values):** useDialog, Dialog
 - **Exports (types):** UseDialogOptions, UseDialogResult, UseDialogTriggerProps, UseDialogProps, UseDialogBackdropProps, DialogProps
 - **Files:** dialog.css, dialog.tsx, focus-trap.ts, index.ts, inert-outside-content.ts, types.ts, use-dialog.ts
+- **Referenced by:** examples/starter-workspace
+
+## tooltip
+
+- **Owns:** `src/tooltip/`
+- **Exports (values):** useTooltip, Tooltip
+- **Exports (types):** UseTooltipOptions, UseTooltipResult, UseTooltipTriggerProps, UseTooltipProps, TooltipProps, TooltipPlacement, ResolvedTooltipPlacement
+- **Files:** compute-position.ts, index.ts, tooltip.css, tooltip.tsx, types.ts, use-tooltip.ts
 - **Referenced by:** examples/starter-workspace

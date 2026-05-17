@@ -16,6 +16,7 @@ import { RegionToggleRoute } from './routes/region-toggle';
 import { ActiveViewRoute } from './routes/active-view';
 import { ToastRoute } from './routes/toast';
 import { DialogRoute } from './routes/dialog';
+import { TooltipRoute } from './routes/tooltip';
 
 /**
  * File-system-style in-app routing. A plain map from `location.pathname` to
@@ -40,6 +41,7 @@ const routes: Record<string, React.ComponentType> = {
   '/active-view': ActiveViewRoute,
   '/toast': ToastRoute,
   '/dialog': DialogRoute,
+  '/tooltip': TooltipRoute,
 };
 
 export function App() {

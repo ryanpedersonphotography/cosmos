@@ -48,4 +48,10 @@
   --shell-dialog-max-width: 480px; /** Phase 1.5 — Dialog container max-width. Sized for typical confirm/alert content; consumers override via the style prop for wide-content dialogs. */
   --shell-dialog-padding: 24px; /** Phase 1.5 — Dialog container inner padding (matches space-24). */
   --shell-dialog-elevation: 0 16px 48px rgba(0, 0, 0, 0.32); /** Phase 1.5 — Dialog drop-shadow. Stronger than toast (0 4px 12px) since the dialog floats further above its backdrop. */
+  --shell-tooltip-offset: 8px; /** Phase 1.6 — gap between the trigger and the tooltip along the placement axis. Matches space-8 — the same gap used elsewhere for adjacent-but-separated UI. */
+  --shell-tooltip-max-width: 240px; /** Phase 1.6 — tooltip container max-width. Sized for short helper text (≈ 30 characters per line). Consumers override via the style prop for long-form content. */
+  --shell-tooltip-padding: 6px 8px; /** Phase 1.6 — tooltip container inner padding (vertical 6 / horizontal 8). Tighter than dialog/toast since tooltip content is single-line by convention. */
+  --shell-tooltip-elevation: 0 2px 8px rgba(0, 0, 0, 0.24); /** Phase 1.6 — tooltip drop-shadow. Lighter than dialog (0 16px 48px) and toast (0 4px 12px) — tooltip floats just above its trigger, not over a backdrop. */
+  --shell-tooltip-show-delay: 400ms; /** Phase 1.6 — hover show-delay default. 400ms dampens accidental-hover flicker without feeling sluggish. Focus is always immediate. */
+  --shell-tooltip-hide-delay: 100ms; /** Phase 1.6 — hover hide-delay default. 100ms gives the user a small window to slide the cursor across a sub-gap (e.g. trigger → tooltip-anchored chevron) without re-triggering hover. */
 }

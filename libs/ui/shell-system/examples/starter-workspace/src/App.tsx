@@ -2,7 +2,9 @@ import * as React from 'react';
 import {
   Shell,
   Panel,
+  PanelAction,
   Toolbar,
+  Tooltip,
   DockSurface,
   Dialog,
   ShellRegionToggle,
@@ -11,6 +13,7 @@ import {
   useDialog,
   useLocalStorageLayout,
   useToast,
+  useTooltip,
   type DockviewApi,
   type SerializedShellLayout,
 } from 'shell-system';
@@ -49,6 +52,25 @@ function NotifyButton() {
     >
       Notify
     </Toolbar.Item>
+  );
+}
+
+function InspectorRefreshAction() {
+  // Phase 1.6 — minimal tooltip demo. Wraps ONE PanelAction with a
+  // tooltip via `getTriggerProps` spread onto the action button.
+  // Hover-or-focus shows the tooltip; Escape dismisses (A18 chosen).
+  const tip = useTooltip({ placement: 'bottom' });
+  return (
+    <>
+      <PanelAction
+        aria-label="Refresh inspector"
+        data-testid="inspector-refresh"
+        {...tip.getTriggerProps()}
+      >
+        ↻
+      </PanelAction>
+      <Tooltip {...tip.getTooltipProps()}>Refresh inspector</Tooltip>
+    </>
   );
 }
 
@@ -190,7 +212,7 @@ export function App() {
 
         <Shell.Right>
           <Panel>
-            <Panel.Header>Inspector</Panel.Header>
+            <Panel.Header title="Inspector" actions={<InspectorRefreshAction />} />
             <Panel.Body>
               <p>Right rail. Replace with your own context surface.</p>
             </Panel.Body>

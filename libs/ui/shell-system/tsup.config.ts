@@ -39,6 +39,7 @@ const PRIMITIVE_CSS: string[] = [
   'src/icons/icons.css',
   'src/toast/toaster.css',
   'src/dialog/dialog.css',
+  'src/tooltip/tooltip.css',
 ];
 
 function assertFilesExist(paths: string[], label: string): void {

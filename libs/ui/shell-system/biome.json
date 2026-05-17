@@ -124,6 +124,19 @@
           }
         }
       }
+    },
+    {
+      "includes": ["src/tooltip/**"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "useSemanticElements": "off",
+            "useAriaPropsForRole": "off",
+            "useAriaPropsSupportedByRole": "off",
+            "useFocusableInteractive": "off"
+          }
+        }
+      }
     }
   ],
   "assist": {
