@@ -41,5 +41,11 @@
   "z-tab":    { "value": "10",   "type": "number" },
   "z-handle": { "value": "20",   "type": "number" },
   "z-popup":  { "value": "100",  "type": "number" },
-  "z-modal":  { "value": "1000", "type": "number" }
+  "z-modal":  { "value": "1000", "type": "number" },
+
+  "toast-width":          { "value": "320px", "type": "dimension", "comment": "Phase 1.4 — Toaster container width. Layout token (geometry), not a style-axis choice." },
+  "toast-gap":            { "value": "8px",   "type": "dimension", "comment": "Phase 1.4 — vertical gap between stacked toasts." },
+  "toast-slide-distance": { "value": "16px",  "type": "dimension", "comment": "Phase 1.4 — slide-in offset for enter/exit transform (Y axis)." },
+  "toast-stack-max":      { "value": "3",     "type": "number",    "comment": "Phase 1.4 — A18 default queue cap (chose 3 over 5: keeps stack within a typical viewport's screen-reader announcement window and visually unobtrusive in IDE shells)." },
+  "toast-duration":       { "value": "5000ms","type": "duration",  "comment": "Phase 1.4 — A18 default auto-dismiss timeout (chose 5000ms: WCAG 2.1 timing-adjustable threshold and the midpoint of the 4000–6000ms range suggested in the roadmap)." }
 }

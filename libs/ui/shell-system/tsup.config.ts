@@ -37,6 +37,7 @@ const PRIMITIVE_CSS: string[] = [
   'src/dock-surface/dock-surface.css',
   'src/tool-catalog/add-tool-menu.css',
   'src/icons/icons.css',
+  'src/toast/toaster.css',
 ];
 
 function assertFilesExist(paths: string[], label: string): void {

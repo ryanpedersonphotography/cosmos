@@ -39,4 +39,9 @@
   --shell-z-handle: 20;
   --shell-z-popup: 100;
   --shell-z-modal: 1000;
+  --shell-toast-width: 320px; /** Phase 1.4 — Toaster container width. Layout token (geometry), not a style-axis choice. */
+  --shell-toast-gap: 8px; /** Phase 1.4 — vertical gap between stacked toasts. */
+  --shell-toast-slide-distance: 16px; /** Phase 1.4 — slide-in offset for enter/exit transform (Y axis). */
+  --shell-toast-stack-max: 3; /** Phase 1.4 — A18 default queue cap (chose 3 over 5: keeps stack within a typical viewport's screen-reader announcement window and visually unobtrusive in IDE shells). */
+  --shell-toast-duration: 5000ms; /** Phase 1.4 — A18 default auto-dismiss timeout (chose 5000ms: WCAG 2.1 timing-adjustable threshold and the midpoint of the 4000–6000ms range suggested in the roadmap). */
 }

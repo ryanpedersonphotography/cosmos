@@ -5,8 +5,10 @@ import {
   Toolbar,
   DockSurface,
   ShellRegionToggle,
+  Toaster,
   addDockPanel,
   useLocalStorageLayout,
+  useToast,
   type DockviewApi,
   type SerializedShellLayout,
 } from 'shell-system';
@@ -30,6 +32,23 @@ const DEFAULT_LAYOUT: SerializedShellLayout = {
     },
   },
 };
+
+function NotifyButton() {
+  // Phase 1.4 — minimal toast demo. Pushes a single info toast with
+  // the default auto-dismiss timing so consumers see the primitive
+  // working without wiring up severity / sticky semantics first.
+  const { push } = useToast();
+  return (
+    <Toolbar.Item
+      onClick={() => {
+        push({ title: 'Saved', description: 'Workspace state was persisted.' });
+      }}
+      data-testid="notify-button"
+    >
+      Notify
+    </Toolbar.Item>
+  );
+}
 
 export function App() {
   // Lesson 6 — layout persistence. useLocalStorageLayout returns the
@@ -59,94 +78,102 @@ export function App() {
   return (
     // Lesson 2 — appearance class composition. Three independent classes
     // applied to ONE element. See ADR-0001 for why they're not combined.
-    <Shell
-      className={`shell-theme-default shell-mode-${mode} shell-style-voyager`}
-      sizes={layout?.shell?.sizes}
-      collapsed={layout?.shell?.collapsed}
-      onSizesChange={(sizes) => {
-        setLayout((prev) => ({ ...prev, shell: { ...prev?.shell, sizes } }));
-      }}
-      onCollapsedChange={(collapsed) => {
-        setLayout((prev) => ({ ...prev, shell: { ...prev?.shell, collapsed } }));
-      }}
-    >
-      <Shell.Top>
-        <Toolbar>
-          <Toolbar.Label>starter-workspace</Toolbar.Label>
-          <Toolbar.Spacer />
-          <Toolbar.Item onClick={handleOpenNotes} disabled={!api}>
-            + Open Notes
-          </Toolbar.Item>
-          <Toolbar.Item
-            onClick={() => {
-              setMode((m) => (m === 'dark' ? 'light' : 'dark'));
-            }}
-            data-testid="mode-toggle"
-          >
-            {mode === 'dark' ? 'Light' : 'Dark'} mode
-          </Toolbar.Item>
-        </Toolbar>
-      </Shell.Top>
+    <>
+      <Shell
+        className={`shell-theme-default shell-mode-${mode} shell-style-voyager`}
+        sizes={layout?.shell?.sizes}
+        collapsed={layout?.shell?.collapsed}
+        onSizesChange={(sizes) => {
+          setLayout((prev) => ({ ...prev, shell: { ...prev?.shell, sizes } }));
+        }}
+        onCollapsedChange={(collapsed) => {
+          setLayout((prev) => ({ ...prev, shell: { ...prev?.shell, collapsed } }));
+        }}
+      >
+        <Shell.Top>
+          <Toolbar>
+            <Toolbar.Label>starter-workspace</Toolbar.Label>
+            <Toolbar.Spacer />
+            <Toolbar.Item onClick={handleOpenNotes} disabled={!api}>
+              + Open Notes
+            </Toolbar.Item>
+            <NotifyButton />
+            <Toolbar.Item
+              onClick={() => {
+                setMode((m) => (m === 'dark' ? 'light' : 'dark'));
+              }}
+              data-testid="mode-toggle"
+            >
+              {mode === 'dark' ? 'Light' : 'Dark'} mode
+            </Toolbar.Item>
+          </Toolbar>
+        </Shell.Top>
 
-      <Shell.Left>
-        <Panel>
-          <Panel.Header
-            title="Project"
-            actions={
-              <ShellRegionToggle
-                region="left"
-                label="Toggle project rail"
-                data-testid="toggle-left-region"
-              />
-            }
-          />
-          <Panel.Body>
-            <p>Left rail. Replace with your own navigation.</p>
-          </Panel.Body>
-        </Panel>
-      </Shell.Left>
+        <Shell.Left>
+          <Panel>
+            <Panel.Header
+              title="Project"
+              actions={
+                <ShellRegionToggle
+                  region="left"
+                  label="Toggle project rail"
+                  data-testid="toggle-left-region"
+                />
+              }
+            />
+            <Panel.Body>
+              <p>Left rail. Replace with your own navigation.</p>
+            </Panel.Body>
+          </Panel>
+        </Shell.Left>
 
-      {/* Lesson 4 — DockSurface usage. Tools come from the catalog;
+        {/* Lesson 4 — DockSurface usage. Tools come from the catalog;
           initialLayout seeds one panel; layout/onLayoutChange wire
           dock state into the same persistence hook above. */}
-      <Shell.Center>
-        <DockSurface
-          tools={catalog}
-          initialLayout={[{ id: 'welcome', toolId: 'welcome', title: 'Welcome' }]}
-          layout={layout?.docks?.main}
-          onLayoutChange={(docksMain) => {
-            setLayout((prev) => ({
-              ...prev,
-              docks: { ...prev?.docks, main: docksMain },
-            }));
-          }}
-          onReady={setApi}
-        />
-      </Shell.Center>
+        <Shell.Center>
+          <DockSurface
+            tools={catalog}
+            initialLayout={[{ id: 'welcome', toolId: 'welcome', title: 'Welcome' }]}
+            layout={layout?.docks?.main}
+            onLayoutChange={(docksMain) => {
+              setLayout((prev) => ({
+                ...prev,
+                docks: { ...prev?.docks, main: docksMain },
+              }));
+            }}
+            onReady={setApi}
+          />
+        </Shell.Center>
 
-      <Shell.Right>
-        <Panel>
-          <Panel.Header>Inspector</Panel.Header>
-          <Panel.Body>
-            <p>Right rail. Replace with your own context surface.</p>
-          </Panel.Body>
-        </Panel>
-      </Shell.Right>
+        <Shell.Right>
+          <Panel>
+            <Panel.Header>Inspector</Panel.Header>
+            <Panel.Body>
+              <p>Right rail. Replace with your own context surface.</p>
+            </Panel.Body>
+          </Panel>
+        </Shell.Right>
 
-      <Shell.Bottom>
-        <Panel>
-          <Panel.Header>Output</Panel.Header>
-          <Panel.Body>
-            <p>Bottom rail. Replace with logs / terminal / status.</p>
-          </Panel.Body>
-        </Panel>
-      </Shell.Bottom>
+        <Shell.Bottom>
+          <Panel>
+            <Panel.Header>Output</Panel.Header>
+            <Panel.Body>
+              <p>Bottom rail. Replace with logs / terminal / status.</p>
+            </Panel.Body>
+          </Panel>
+        </Shell.Bottom>
 
-      <Shell.Footer>
-        <Toolbar>
-          <Toolbar.Label>Ready · {mode}</Toolbar.Label>
-        </Toolbar>
-      </Shell.Footer>
-    </Shell>
+        <Shell.Footer>
+          <Toolbar>
+            <Toolbar.Label>Ready · {mode}</Toolbar.Label>
+          </Toolbar>
+        </Shell.Footer>
+      </Shell>
+      {/* Phase 1.4 — Toaster outlet. Mounted as a sibling of Shell so it
+        renders on top of the workspace without being clipped by any
+        region. The starter does not portal; consumers needing portal
+        semantics wrap the Toaster themselves. */}
+      <Toaster />
+    </>
   );
 }

@@ -32,6 +32,7 @@ Categorical listing of exports from `src/index.ts`. Source folder shown in itali
 - CommandContributor _(`./commands`)_
 - CommandRegistryProvider _(`./commands`)_
 - ActiveViewProvider _(`./focus`)_
+- Toaster _(`./toast`)_
 
 ## Hooks
 
@@ -51,6 +52,7 @@ Categorical listing of exports from `src/index.ts`. Source folder shown in itali
 - useCommandRegistry _(`./commands`)_
 - useKeybinding _(`./keybindings`)_
 - useActiveView _(`./focus`)_
+- useToast _(`./toast`)_
 
 ## Factories
 
@@ -155,3 +157,8 @@ Categorical listing of exports from `src/index.ts`. Source folder shown in itali
 - ActiveViewContextValue _(`./focus`)_
 - ActiveViewProviderProps _(`./focus`)_
 - UseActiveViewResult _(`./focus`)_
+- ToastDescriptor _(`./toast`)_
+- ToastLevel _(`./toast`)_
+- ToasterProps _(`./toast`)_
+- PushToastInput _(`./toast`)_
+- UseToastResult _(`./toast`)_

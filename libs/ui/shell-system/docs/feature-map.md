@@ -117,3 +117,11 @@ The "Referenced by" column comes from grep — it proves the symbol name appears
 - **Exports (types):** ActiveViewContextValue, ActiveViewProviderProps, UseActiveViewResult
 - **Files:** active-view-context.tsx, index.ts, types.ts, use-active-view.ts
 - **Referenced by:** _no examples_
+
+## toast
+
+- **Owns:** `src/toast/`
+- **Exports (values):** useToast, Toaster
+- **Exports (types):** ToastDescriptor, ToastLevel, ToasterProps, PushToastInput, UseToastResult
+- **Files:** index.ts, toast-context.tsx, toaster.css, toaster.tsx, types.ts, use-toast.ts
+- **Referenced by:** examples/starter-workspace

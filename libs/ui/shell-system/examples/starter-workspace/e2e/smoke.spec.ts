@@ -39,4 +39,17 @@ test.describe('starter-workspace smoke', () => {
     await page.getByTestId('mode-toggle').click();
     await expect(shell).toHaveClass(/shell-mode-light/);
   });
+
+  test('Notify button pushes a toast through the Toaster outlet (Phase 1.4)', async ({ page }) => {
+    await page.goto('/');
+    const outlet = page.getByTestId('shell-toaster');
+    // Outlet present from first paint; Playwright considers an empty
+    // flex container "hidden" so assert by count not visibility.
+    await expect(outlet).toHaveCount(1);
+    await expect(outlet.locator('[data-toast-id]')).toHaveCount(0);
+
+    await page.getByTestId('notify-button').click();
+    await expect(outlet.locator('[data-toast-id]')).toHaveCount(1);
+    await expect(outlet).toContainText('Saved');
+  });
 });
