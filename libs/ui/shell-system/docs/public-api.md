@@ -31,6 +31,7 @@ Categorical listing of exports from `src/index.ts`. Source folder shown in itali
 - ShellRegionToggle _(`./disclosure`)_
 - CommandContributor _(`./commands`)_
 - CommandRegistryProvider _(`./commands`)_
+- ActiveViewProvider _(`./focus`)_
 
 ## Hooks
 
@@ -49,6 +50,7 @@ Categorical listing of exports from `src/index.ts`. Source folder shown in itali
 - useDisclosure _(`./disclosure`)_
 - useCommandRegistry _(`./commands`)_
 - useKeybinding _(`./keybindings`)_
+- useActiveView _(`./focus`)_
 
 ## Factories
 
@@ -150,3 +152,6 @@ Categorical listing of exports from `src/index.ts`. Source folder shown in itali
 - CommandRegistryProviderProps _(`./commands`)_
 - KeyMatch _(`./keybindings`)_
 - UseKeybindingOptions _(`./keybindings`)_
+- ActiveViewContextValue _(`./focus`)_
+- ActiveViewProviderProps _(`./focus`)_
+- UseActiveViewResult _(`./focus`)_

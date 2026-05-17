@@ -13,6 +13,7 @@ import { WorkspaceShapesRoute } from './routes/workspace-shapes';
 import { DisclosureHookRoute } from './routes/disclosure-hook';
 import { RevealMountPolicyRoute } from './routes/reveal-mount-policy';
 import { RegionToggleRoute } from './routes/region-toggle';
+import { ActiveViewRoute } from './routes/active-view';
 
 /**
  * File-system-style in-app routing. A plain map from `location.pathname` to
@@ -34,6 +35,7 @@ const routes: Record<string, React.ComponentType> = {
   '/disclosure-hook': DisclosureHookRoute,
   '/reveal-mount-policy': RevealMountPolicyRoute,
   '/region-toggle': RegionToggleRoute,
+  '/active-view': ActiveViewRoute,
 };
 
 export function App() {

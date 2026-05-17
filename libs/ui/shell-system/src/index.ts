@@ -166,3 +166,10 @@ export type {
 
 export { useKeybinding } from './keybindings';
 export type { KeyMatch, UseKeybindingOptions } from './keybindings';
+
+export { ActiveViewProvider, useActiveView } from './focus';
+export type {
+  ActiveViewContextValue,
+  ActiveViewProviderProps,
+  UseActiveViewResult,
+} from './focus';

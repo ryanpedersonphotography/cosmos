@@ -109,3 +109,11 @@ The "Referenced by" column comes from grep — it proves the symbol name appears
 - **Exports (types):** KeyMatch, UseKeybindingOptions
 - **Files:** index.ts, match-event.ts, parse-key.ts, types.ts, use-keybinding.ts
 - **Referenced by:** _no examples_
+
+## focus
+
+- **Owns:** `src/focus/`
+- **Exports (values):** ActiveViewProvider, useActiveView
+- **Exports (types):** ActiveViewContextValue, ActiveViewProviderProps, UseActiveViewResult
+- **Files:** active-view-context.tsx, index.ts, types.ts, use-active-view.ts
+- **Referenced by:** _no examples_
