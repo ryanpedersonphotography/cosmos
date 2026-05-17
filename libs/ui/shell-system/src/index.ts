@@ -136,3 +136,11 @@ export {
   Play,
 } from './icons';
 export type { IconProps } from './icons';
+
+export { useDisclosure } from './disclosure';
+export type {
+  UseDisclosureOptions,
+  UseDisclosureResult,
+  UseDisclosureTriggerProps,
+  UseDisclosureContentProps,
+} from './disclosure';

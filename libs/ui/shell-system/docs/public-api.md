@@ -42,6 +42,7 @@ Categorical listing of exports from `src/index.ts`. Source folder shown in itali
 - usePanelRef _(`./split-surface`)_
 - usePanelCallbackRef _(`./split-surface`)_
 - useSavedToolConfigurations _(`./tool-catalog`)_
+- useDisclosure _(`./disclosure`)_
 
 ## Factories
 
@@ -126,3 +127,7 @@ Categorical listing of exports from `src/index.ts`. Source folder shown in itali
 - ContextMenuCtx _(`./tool-catalog`)_
 - ContextMenuItem _(`./tool-catalog`)_
 - IconProps _(`./icons`)_
+- UseDisclosureOptions _(`./disclosure`)_
+- UseDisclosureResult _(`./disclosure`)_
+- UseDisclosureTriggerProps _(`./disclosure`)_
+- UseDisclosureContentProps _(`./disclosure`)_
