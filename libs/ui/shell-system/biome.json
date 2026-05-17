@@ -28,8 +28,8 @@
       "!examples/**/playwright-report",
       "!examples/**/test-results",
       "!tokens/**/*.json",
-      "!.claude/orchestrate-roadmap/**",
-      "!.claude/worktrees/**"
+      "!.claude/orchestrate-roadmap",
+      "!.claude/worktrees"
     ]
   },
   "formatter": {
@@ -106,6 +106,21 @@
             "useAriaPropsForRole": "off",
             "useAriaPropsSupportedByRole": "off",
             "useFocusableInteractive": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/dialog/**"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "useSemanticElements": "off",
+            "useAriaPropsForRole": "off",
+            "useAriaPropsSupportedByRole": "off",
+            "useFocusableInteractive": "off",
+            "noStaticElementInteractions": "off",
+            "useKeyWithClickEvents": "off"
           }
         }
       }

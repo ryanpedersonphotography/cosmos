@@ -125,3 +125,11 @@ The "Referenced by" column comes from grep — it proves the symbol name appears
 - **Exports (types):** ToastDescriptor, ToastLevel, ToasterProps, PushToastInput, UseToastResult
 - **Files:** index.ts, toast-context.tsx, toaster.css, toaster.tsx, types.ts, use-toast.ts
 - **Referenced by:** examples/starter-workspace
+
+## dialog
+
+- **Owns:** `src/dialog/`
+- **Exports (values):** useDialog, Dialog
+- **Exports (types):** UseDialogOptions, UseDialogResult, UseDialogTriggerProps, UseDialogProps, UseDialogBackdropProps, DialogProps
+- **Files:** dialog.css, dialog.tsx, focus-trap.ts, index.ts, inert-outside-content.ts, types.ts, use-dialog.ts
+- **Referenced by:** examples/starter-workspace

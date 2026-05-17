@@ -15,6 +15,7 @@ import { RevealMountPolicyRoute } from './routes/reveal-mount-policy';
 import { RegionToggleRoute } from './routes/region-toggle';
 import { ActiveViewRoute } from './routes/active-view';
 import { ToastRoute } from './routes/toast';
+import { DialogRoute } from './routes/dialog';
 
 /**
  * File-system-style in-app routing. A plain map from `location.pathname` to
@@ -38,6 +39,7 @@ const routes: Record<string, React.ComponentType> = {
   '/region-toggle': RegionToggleRoute,
   '/active-view': ActiveViewRoute,
   '/toast': ToastRoute,
+  '/dialog': DialogRoute,
 };
 
 export function App() {

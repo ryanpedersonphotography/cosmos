@@ -182,3 +182,13 @@ export type {
   PushToastInput,
   UseToastResult,
 } from './toast';
+
+export { useDialog, Dialog } from './dialog';
+export type {
+  UseDialogOptions,
+  UseDialogResult,
+  UseDialogTriggerProps,
+  UseDialogProps,
+  UseDialogBackdropProps,
+  DialogProps,
+} from './dialog';

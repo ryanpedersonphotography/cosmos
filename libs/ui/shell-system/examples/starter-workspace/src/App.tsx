@@ -4,9 +4,11 @@ import {
   Panel,
   Toolbar,
   DockSurface,
+  Dialog,
   ShellRegionToggle,
   Toaster,
   addDockPanel,
+  useDialog,
   useLocalStorageLayout,
   useToast,
   type DockviewApi,
@@ -47,6 +49,46 @@ function NotifyButton() {
     >
       Notify
     </Toolbar.Item>
+  );
+}
+
+function ConfirmDeleteButton() {
+  // Phase 1.5 — minimal dialog demo. Opens a confirm-delete dialog with
+  // Cancel / Delete buttons. Wiring shows: trigger props on the Toolbar
+  // item, dialog/backdrop prop bundles on `<Dialog>`, and `hide()` from
+  // the button click handlers. closeOnBackdropClick stays at its default
+  // (true) — backdrop click cancels just like Cancel.
+  const dialog = useDialog();
+  return (
+    <>
+      <Toolbar.Item {...dialog.getTriggerProps()} data-testid="confirm-delete-trigger">
+        Delete…
+      </Toolbar.Item>
+      {dialog.open ? (
+        <Dialog
+          {...dialog.getDialogProps()}
+          backdropProps={dialog.getBackdropProps()}
+          aria-label="Confirm delete"
+        >
+          <h2 style={{ marginTop: 0 }}>Delete this thing?</h2>
+          <p>Are you sure you want to delete this item?</p>
+          <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+            <button type="button" data-testid="confirm-delete-cancel" onClick={dialog.hide}>
+              Cancel
+            </button>
+            <button
+              type="button"
+              data-testid="confirm-delete-confirm"
+              onClick={() => {
+                dialog.hide();
+              }}
+            >
+              Delete
+            </button>
+          </div>
+        </Dialog>
+      ) : null}
+    </>
   );
 }
 
@@ -98,6 +140,7 @@ export function App() {
               + Open Notes
             </Toolbar.Item>
             <NotifyButton />
+            <ConfirmDeleteButton />
             <Toolbar.Item
               onClick={() => {
                 setMode((m) => (m === 'dark' ? 'light' : 'dark'));
