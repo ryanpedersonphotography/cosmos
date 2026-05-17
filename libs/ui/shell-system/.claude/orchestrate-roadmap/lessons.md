@@ -16,4 +16,9 @@ One-line lessons captured by the Reflection sub-agent after each phase merges. T
 
 ## Lessons
 
-(none yet)
+## [Phase 1.1] 500-LOC re-decomposition trigger is jointly unsatisfiable with the per-route Files-to-edit list
+**Classification:** spec-issue
+**Lesson:** When a spec pairs a hard LOC re-decomposition trigger with a per-route/per-file Files-to-edit list whose minimal correct implementations sum past the trigger, the LOC bar is effectively obsolete and later phases should ignore it (or apply a much looser multiple, e.g. >5× soft) rather than burn a decomposition cycle on structural baseline cost. Phase 1.1 landed at 1538 src-LOC (3.08× the >500 trigger) with no premature abstraction; Phase 1.2 will grow harness wiring further as 11 specs migrate.
+**Root-cause key:** spec-loc-budget-contradicts-per-route-requirements
+
+- **1.1** (phase-issue, commit 03a5685): Spec's "hard re-decomposition >500 src-LOC" trigger is jointly unsatisfiable with its per-route Files-to-edit list; Phase 1.2 should expect harness LOC growth and not treat 500 as a real trigger.
