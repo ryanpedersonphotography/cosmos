@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "started_at": "2026-05-17T09:20:00Z",
-  "last_updated": "2026-05-17T09:55:00Z",
+  "last_updated": "2026-05-17T10:15:00Z",
   "template_versions": {
     "executor": "v2",
     "critic": "v2",
@@ -117,17 +117,28 @@
           "prompt": "Read src/icons/index.ts and src/icons/icons.tsx and report (a) the exact named exports for ChevronDown and ChevronRight, (b) whether they accept a size or color prop or default to currentColor. Output one line: 'PROBE-FINDING: icons-import-convention \u2014 exports=<list> color=<currentColor|prop> size=<token|prop|fixed>'."
         }
       ],
-      "status": "pending",
-      "summary": null,
+      "status": "completed",
+      "summary": "<ShellRegionToggle region label icon? collapsedIcon? onClick?> composing PanelAction + ambient useShell + state-dependent default chevron; minimal starter-workspace wiring (12-line); 16-test vitest covers all 5 regions + aria-pressed + label/icons/out-of-Shell error.",
       "notes": null,
-      "commit": null,
-      "started_at": null,
-      "merged_at": null,
-      "final_commit_stats": null,
+      "commit": "0bfe39b",
+      "started_at": "2026-05-17T09:56:00Z",
+      "merged_at": "2026-05-17T10:15:00Z",
+      "final_commit_stats": {
+        "files": 10,
+        "insertions": 565,
+        "deletions": 6
+      },
       "troubleshooter_cycles": 0,
-      "critic_invocations": 0,
-      "probe_finding": null,
-      "reflection": null
+      "critic_invocations": 1,
+      "probe_finding": {
+        "panel-action-prop-shape": "aria-label required (panel-action.tsx:7), aria-pressed pass-through via ...props spread (panel-action.tsx:41), default type=button (panel-action.tsx:32)",
+        "icons-import-convention": "ChevronDown/ChevronRight named exports (icons.tsx:85,107), currentColor + --shell-icon-size token, IconProps=Omit<SVGAttributes,children> (icons.tsx:18)"
+      },
+      "reflection": {
+        "classification": "non-issue",
+        "root_cause_key": "spec-ambiguity resolved in JSDoc",
+        "friction_note_written": true
+      }
     }
   ],
   "log": [
@@ -155,6 +166,21 @@
       "ts": "2026-05-17T09:55:00Z",
       "event": "phase_1.2_completed",
       "detail": "Reveal + mount-policy shipped via e020a2d; CRITIC-PASS 8/8; 3 soft observations (useSyncExternalStore, matchMedia shim, style prop) all positive/info; non-issue classification"
+    },
+    {
+      "ts": "2026-05-17T09:56:00Z",
+      "event": "phase_1.3_started",
+      "detail": "deps 1.1 + 1.2 satisfied; final phase"
+    },
+    {
+      "ts": "2026-05-17T10:15:00Z",
+      "event": "phase_1.3_completed",
+      "detail": "ShellRegionToggle shipped via 0bfe39b; CRITIC-PASS 11/11; spec-ambiguity-via-JSDoc lesson captured for cross-run value (next candidates: IDE-Style Behaviors, MCP Server)"
+    },
+    {
+      "ts": "2026-05-17T10:15:00Z",
+      "event": "main_loop_exit",
+      "detail": "all 3 phases completed; no needs_attention or blocked; transitioning to drift audit + final report"
     }
   ]
 }
