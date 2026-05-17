@@ -1,45 +1,123 @@
-# Skill-friction log — orchestrate-roadmap Icons run, 2026-05-16, beta mode
+# Skill friction log — orchestrate-roadmap e2e-harness-extraction run
 
-Sub-agents (Probe / Executor / Critic / Troubleshooter / Integrator / Reflection / Drift-Auditor / Template-Amender) append observations here when they hit awkward edges in the skill itself — missing template guidance, ambiguous procedure, schema gaps, surprising default behavior — anything that's a friction with the **skill** rather than with the **roadmap content**.
+**Run:** e2e-harness-extraction (`docs/roadmap-e2e-harness.md`)
+**Skill version:** v3.1 (templates: executor v2, critic v2, integrator v2, reflection v2, drift-auditor v2, phase-0-scaffolder v1; troubleshooter v1, probe v1, amender v1)
+**Beta mode:** ON (per `config.json` `policy.beta_mode: true`)
 
-The orchestrator reads this at run end and surfaces highlights in the final report.
+Captures observations about the SKILL / TEMPLATES / ORCHESTRATOR itself — not in-run execution friction (that goes in `friction-notes.md`). Sub-agents append observations here when something about their own template's contract felt unclear, ambiguous, missing, or pushed them toward a workaround. Feeds the post-run beta loop (v3.1 → v3.2 amendments).
+
+## Sections
+
+1. **Source-doc drift caught at Phase 0** — drift findings from the Phase 0 Scaffolder's claim-verification sweep. Each entry: contaminated reference, source location (audit / handoff line), repo-side verification command, whether it was stripped from the emitted sub-roadmap.
+2. **Template A12 first-use observations** — this run is the FIRST real use of `templates/phase-0-scaffolder.md`. Observations about the template's contract feeding A12-amendment proposals for v3.2.
+3. **Per-stage observations** — Executor / Critic / Troubleshooter / Integrator / Reflection / Drift-Auditor friction logged inline as the run progresses.
+
+## Format
+
+```
+## #<N> [stage:phase] <title>
+**Observed:** <one-paragraph description>
+**Template contract issue (if any):** <which line of which template's contract was unclear/missing>
+**Workaround applied:** <what the sub-agent did instead>
+**Proposed amendment direction:** <what v3.2 should change, if anything>
+```
 
 ---
 
 ## Source-doc drift caught at Phase 0
 
-The Phase 0 scaffolder is required by its task contract to grep-verify every tool/host/framework reference in the candidate scope before emitting a sub-roadmap that references them. Findings from the 2026-05-16 Icons run scaffolding session:
+**Sweep date:** 2026-05-17 at master `eac635c`
+**Sources verified:** `e2e-extraction-audit.md` (parent / candidate scope) + `handoff.md` (operating handoff) + `config.json` (already updated for run)
 
-- **`config.policy.beta_mode` is not documented in `references/config-schema.md`.** The Icons run config.json sets `policy.beta_mode: true` per the scaffolder's instructions, but the config schema reference does not list `beta_mode` as a recognized policy flag. The orchestrator likely ignores unknown keys silently, but the schema should grow this flag formally and document its semantics (e.g., "when true, sub-agents are instructed to append observations to `skill-friction.md`"). No code change required for this run; capture for the skill maintainer.
+### Findings
 
-- **No source-doc drift found in the candidate scope.** The candidate scope text in `docs/roadmap-interaction-primitives.md:646–673` references only:
-  - Inline SVG (no external dep — verified `package.json` lacks `lucide-react`, `@radix-ui/icons`, `phosphor-react`).
-  - Shell tokens (`--shell-size-*` / `--shell-text-*-color` per the candidate text; the scaffolder adapted to the actually-shipping `--shell-space-*` foundation tokens and a new `--shell-icon-size` CSS var with a `--shell-space-16` default).
-  - The three example apps and Playwright e2e (verified all three example-app `package.json` files declare `@playwright/test` and a `pnpm e2e` script).
-  - Vitest unit tests in `tests/` (verified `vitest` in root `package.json`).
-  - No Storybook, no Ladle, no React Cosmos, no Tailwind, no shadcn, no Radix, no Emotion, no styled-components are referenced in the candidate (the source-doc was already cleaned of Storybook/Ladle drift before this run started, per the prior handoff). Verified by grep — none of these are present in any `package.json`, no `.storybook/` or `.ladle/` directory exists at the repo root, and no `*.stories.*` files exist in the repo.
+#### #SDD-1 [phase:0] starter-workspace LOC bar discrepancy
 
-No items dropped from the emitted sub-roadmap on drift grounds. The `IconButton` sub-phase was dropped on **design** grounds (premature abstraction — `src/panel/panel-action.tsx` is already a button-plus-icon-slot composition with the only call-sites in the repo), not tool-existence grounds. Rationale recorded in `docs/roadmap-icons-primitives.md` under "Decomposition rationale".
+**Observed:** Handoff `handoff.md:96` claims `examples/starter-workspace` is "247 LOC". Audit `e2e-extraction-audit.md:73` repeats "247 LOC". Measured at master `eac635c`:
+- `find examples/starter-workspace -type f \( -name "*.ts" -o -name "*.tsx" -o -name "*.css" -o -name "*.html" \) -not -path "*/node_modules/*" -not -path "*/dist/*" -not -path "*/test-results/*" | xargs wc -l` reports `344 total` (incl. `index.html`, `vite.config.ts`, `playwright.config.ts`, `e2e/smoke.spec.ts`)
+- Source files only (`src/**.{ts,tsx,css}`): **252 LOC**
+- Strictest "App + tools + main" subset: **220 LOC**
+
+**Source location:** `handoff.md:96`, `e2e-extraction-audit.md:73`
+**Verification command:** `find examples/starter-workspace -type f \( -name "*.ts" -o -name "*.tsx" -o -name "*.css" -o -name "*.html" \) -not -path "*/node_modules/*" -not -path "*/dist/*" -not -path "*/test-results/*" | xargs wc -l`
+**Disposition:** Not a contamination — the LOC bar is approximate. Sub-roadmap references "~250–400 src-LOC bar" with the **hard re-decomposition trigger at > 500 src-LOC** preserved. No stripping; soft observation only.
+
+### Verified-present (no drift)
+
+All library-feature claims in the audit verified at master `eac635c`:
+- `src/dock-surface/dock-surface.tsx` exports `replaceDockPanel` — VERIFIED
+- `src/panel/panel-context-menu.tsx`, `src/panel/panel-context-menu-default.tsx` — VERIFIED
+- `src/persistence/use-versioned-storage.ts`, `src/persistence/use-local-storage-layout.ts` — VERIFIED (note: hook file is `use-local-storage-layout.ts` not `use-story-layout.ts`; `use-story-layout.ts` lives in `examples/story-workspace/src/` as a consumer-side wrapper — audit's "useStoryLayout" reference is to the demo wrapper, which is correct context for the migrator port)
+- `src/tool-catalog/create-tool-registry.ts`, `compose-registries.ts`, `tool-host.tsx` — VERIFIED
+- `src/icons/icons.tsx`, `src/icons/icons.css` — VERIFIED
+- 5 style CSS files at `src/tokens/styles/{voyager,nautilus,meadow,observatory,lantern}.css` — VERIFIED
+- 4 theme CSS files at `src/tokens/themes/{default,ocean}-{dark,light}.css` — VERIFIED
+- Six Shell regions in `src/shell/shell.{tsx,css}` — VERIFIED
+- Root `package.json` exports all 5 style CSS bundles + 4 theme CSS bundles — VERIFIED
+
+All demo-side wiring claims verified:
+- ide-demo toolbar buttons (`Update editor params`, `Replace welcome with outline`, `Set style`, `Set theme`, `Set mode`, `Add tool`, `✦ Brainstorm`) — VERIFIED in `examples/ide-demo/src/App.tsx`
+- story-workspace testids (`story-switcher`, `story-list-panel`, etc.) + custom event `story-workspace:tool-action` — VERIFIED in `examples/story-workspace/src/`
+- v1→v2 migrator at `examples/story-workspace/src/use-story-layout.ts` — VERIFIED
+
+All 14 spec files exist; LOC counts in the audit match within ±1 byte.
+
+`pnpm-workspace.yaml` currently has `packages: [".", "examples/*"]` — VERIFIED. Phase 1.1 will extend with `tests/*`.
+
+Root `package.json` `ready` invokes `pnpm --filter ide-demo e2e && pnpm --filter starter-workspace e2e` — VERIFIED. Phase 1.1 inserts `pnpm --filter e2e-app e2e`; Phase 1.3 removes the ide-demo invocation.
 
 ---
 
-## Observations during the main run
+## Template A12 first-use observations
 
-_(Sub-agents append below as they run. Format suggestion: one bullet per observation, prefix with phase id and sub-agent name.)_
+`templates/phase-0-scaffolder.md` v1 was authored as A12 in the Icons-run beta loop but was NEVER exercised against a real candidate. This run is its first real use. Observations from the Phase 0 Scaffolder pass below; each observation considers whether the template's contract held generically or whether it leaked details specific to the icons-run mental model.
 
-- [executor 1.1] Phase 0's committed `.claude/orchestrate-roadmap/config.json` fails `pnpm check` (biome) on master with the same content the orchestrator just emitted — `pnpm ready` cannot pass without first running `pnpm biome format --write` on that file. Pre-existing bug since b457558 (Phase 0 commit). — Suggested fix: have the Phase 0 scaffolder run `pnpm biome format --write` on its own output before committing, OR add `!.claude/**` to the biome `files.includes` list in this repo's biome.json so orchestrator scratch files aren't gated by the production-code formatter.
-- [executor 1.1] Spec's Files-to-edit list omits `tsup.config.ts` even though shipping a new component CSS file (here `src/icons/icons.css`) requires adding it to `PRIMITIVE_CSS` so it lands in the consumer-facing `dist/components.css` bundle. Without the wiring, `.shell-icon` is unreachable from any consumer that imports `shell-system/preset.css` or `shell-system/components.css`. — Suggested fix: the roadmap spec authoring template should call out `tsup.config.ts` (or the build's CSS-bundle manifest, whatever that is per project) as a mandatory Files-to-edit row whenever the phase introduces a new primitive directory with a co-located CSS file.
-- [executor 1.1] `noSvgWithoutTitle` (biome a11y rule) fires on every decorative `<svg>` even when `aria-hidden="true"` is set — the rule is satisfied by `aria-label` / `<title>` / `aria-labelledby` but NOT by `aria-hidden`. For an icon library whose primary contract is "decorative by default", the only paths are (a) per-icon biome-ignore, (b) per-icon `aria-label` (defeats the contract), or (c) one biome.json override scoping the rule off `src/icons/**`. Executor chose (a) with a justified single-line ignore on the shared IconShell. — Suggested fix: the project non-negotiables in config.json could declare "decorative-by-default SVG libraries may justifiably suppress lint/a11y/noSvgWithoutTitle with an inline biome-ignore" so future Executors/Critics don't burn time relitigating it.
-- [integrator 1.1] Integrator template's master-dirty-allowlist enumerates only `.claude/orchestrate-roadmap/state.json` and `runner-book.md`, but `skill-friction.md` is also an actively-mutated orchestrator-state file (the integrator template itself instructs sub-agents to append to it). A strict reading would HALT the merge on a clean ff-eligible branch. — Suggested fix: extend the allowlist to include `.claude/orchestrate-roadmap/skill-friction.md` (and ideally any file under `.claude/orchestrate-roadmap/**`), since the orchestrator owns the entire directory.
-- [reflection 1.1] Orchestrator's reflection prompt pre-framed SOFT-OBSERVATIONS as a "biome auto-formats out-of-scope files" pattern, but the actual Critic findings were about CSS-bundle wiring, pre-existing committed-file formatting, and an a11y rule conflict — Reflection had to ignore the suggested framing to extract the real cross-phase lesson. — Suggested fix: orchestrator should pass the raw Critic SOFT-OBSERVATION text verbatim and let Reflection classify, rather than pre-summarizing observations into a candidate pattern the Reflection then has to evaluate-or-override.
-- [executor 1.3] `pnpm docs` is silently hijacked by `npm docs` (a built-in command that opens documentation in a browser) and exits 0 without running `node scripts/build-docs.mjs` — Executor lost time discovering docs weren't being regenerated, traced through a vitest freshness-invariant failure, then realized `pnpm run docs` (explicit) is the working invocation. Executor template Step 8 currently says "Run inside the worktree: pnpm docs" — under pnpm's command-resolution rules this is ambiguous between the package.json script and a passthrough to `npm docs`. — Suggested fix: change Executor template Step 8 (and any other template that runs project-defined scripts) to use `pnpm run <script>` explicitly, which never collides with built-in npm/pnpm commands.
-- [executor 1.3] Phase 1.3 spec's Files-to-edit list says `examples/story-workspace/src/App.tsx` but the emoji placeholders (📚 / ≡ / ⛬) for that example actually live in `examples/story-workspace/src/workspaces/{dockview-workspace,traditional-workspace}.tsx` — App.tsx itself contains zero placeholders from the spec's mapping table. Executor edited the workspace sub-files (where the actual placeholders are) since the spec's intent (replace 📚/≡/⛬ across story-workspace) is unambiguous. — Suggested fix: spec authors writing Files-to-edit lists for example-app migrations should run the placeholder grep against the actual example-app tree (`grep -rn '<placeholder>' examples/<name>/src`) before listing files, not assume one file per example. Phase 5d refactored story-workspace into sub-components after the initial single-file shape; the 1.3 spec was authored against the older shape.
-- [executor 1.3] `pnpm ready` fails at the `pnpm check` step on master HEAD 4cf7bc1 (and therefore on every fresh worktree branched from it) because biome's check fires on `.claude/orchestrate-roadmap/{config.json,state.json}` — orchestrator-owned state files the orchestrator itself committed but never auto-formats. Phase 1.1's Critic also noted this as SOFT-OBSERVATIONS. Cumulative effect: every future-phase Executor in this run hits a "pnpm ready FAILED at check" that is environmental, not phase-introduced; they must manually verify each remaining step of the chain to confirm Phase work is green. — Suggested fix: either (a) add `!.claude/**` to biome.json's `files.includes` exclude list, OR (b) have the orchestrator run `pnpm exec biome format --write .claude/orchestrate-roadmap/` after every state.json mutation, OR (c) document this as a known-broken-master gate in the Executor template Step 9 so future Executors don't burn time investigating.
-- [critic 1.3] Executor reported "6 files changed, +153/-17" but the worktree HEAD is at 4cf7bc1 (same as master) and all Phase 1.3 work is uncommitted in the working tree (5 modified + 1 untracked). `git diff master..` returned empty and the standard Critic git-inspection commands ("diff --name-only master..") silently produced no output. Critic had to switch to `git diff HEAD` + `git status` to see the actual diff. — Suggested fix: Executor template should either (a) commit Phase work on the phase branch before reporting GREEN (so `git diff master..` works as the Critic template assumes), OR (b) the Critic template Step 3 should explicitly call out "use `git diff HEAD` and inspect untracked files via `git status` if the worktree has uncommitted changes" and not assume a committed-branch comparison.
-- [critic 1.3] Confirmed the Executor's biome-pre-existing claim by running `pnpm biome check .claude/orchestrate-roadmap/` on master: 2 errors on `config.json` and `state.json` (formatter "would have printed" diffs collapsing JSON arrays inline). Phase 1.3 did not touch either file. The scope-out judgment is correct. This is the third Critic-cycle observation of the same root cause (Phase 1.1 critic, Phase 1.3 executor, Phase 1.3 critic) — strong signal that the orchestrator-state biome friction is now a template-pattern blocker. — Suggested fix: promote to highest-priority template amendment — add `!.claude/orchestrate-roadmap/**` to biome.json's includes, OR have the orchestrator template auto-run `pnpm exec biome format --write` on its own state files after every mutation. Repeated rediscovery costs each downstream Executor ~one investigation cycle.
-- [critic 1.3] Spec mapping table omits `+` (used as the "New file" PanelAction's icon string `"+"`) even though the spec implicitly requires migrating "every panel-action icon" per its e2e Verification section. Executor reasonably mapped `+` → `<Plus />` (Plus is in Phase 1.1's shipped icon set). — Suggested fix: spec authoring template should require the migration mapping table to enumerate every non-text affordance currently consumed by `PanelAction.icon` / `Panel.Header.icon` slots, including ASCII glyphs like `"+"` and `"x"`, not just Unicode/emoji. A pre-spec `grep -rE 'icon=("[^"]+"|<span aria-hidden)' examples/` would surface them deterministically.
-- [integrator 1.3] Phase 1.3 was reported as "green and critic-passed" by the orchestrator but the worktree HEAD was still at master (4cf7bc1) with all 6 phase deliverables uncommitted in the working tree — Integrator had to stage + commit the work itself before the ff-merge could run. This is the same Executor-doesn't-commit pattern the Phase 1.3 Critic already flagged (see above). When it reaches the Integrator, the consequence shifts from "Critic git inspection silently breaks" to "Integrator has to author the phase commit message from scratch by reading the diff and the roadmap spec" — a step that should already be done by the time Integrator runs. — Suggested fix: Executor template Step N (post-`pnpm ready` green) must `git add` the phase's specific paths and `git commit` on the phase branch before reporting GREEN. The Integrator template can then assume "commits exist on phase branch, ff-merge is purely a fast-forward" instead of branching on "if uncommitted changes, stage + commit" — which currently means every Integrator re-derives the commit message and re-decides what's in scope.
-- [reflection 1.3] Orchestrator's Reflection prompt for Phase 1.3 surfaced TWO candidate cross-phase patterns (biome-on-orchestrator-state, spec-staleness-from-prior-phase-refactor) and explicitly asked Reflection to pick the dominant one. The biome pattern has now been independently observed by three sub-agents (Phase 1.1 critic, Phase 1.3 executor, Phase 1.3 critic) and is fully captured in skill-friction.md, but lessons.md only got the spec-staleness lesson appended because the biome pattern was judged "already extensively documented" and not "new lesson material". This is a real procedural ambiguity: when two template-issue patterns surface in one phase, does Reflection log both lessons (one per pattern), log only the one not already captured elsewhere, or log the dominant one? — Suggested fix: Reflection step in the skill should clarify "one lesson per phase, picked as the most cross-phase-actionable new lesson; if a pattern is already extensively captured in friction-notes.md or skill-friction.md, prefer logging a complementary pattern over re-stating the dominant one". Alternatively, allow multi-lesson appends for phases with multiple independent cross-phase patterns. — Suggested fix #2: the biome-orchestrator-state pattern has now triggered template-amendment criteria (3+ confirmed independent observations across phases) — the Template-Amender should fire on the next eligible cycle to either (a) add `!.claude/orchestrate-roadmap/**` to `biome.json` includes, OR (b) add a post-state-mutation `pnpm exec biome format --write .claude/orchestrate-roadmap/` step to the orchestrator's state-write helpers.
-- [drift-auditor] CHECK_C tolerance (±20% on file count + insertion count) is bounded against the state.json `executor_green` log snapshot, not against the final commit stats — but those two numbers can legitimately diverge during the Critic→Integrator window (Phase 1.1 shifted from "12 files / +584/-14" at executor-green to "11 files / +581/-0" at commit). The tolerance was wide enough to absorb the drift here, but the audit template would be more precise if it asked the orchestrator to also write a `final_commit_stats` field into state.json post-merge (e.g. `phases.<id>.final_commit_stats: {files, insertions, deletions}`) and have CHECK_C compare against THAT, with `executor_green.detail` as the secondary cross-check. — Suggested fix: extend orchestrator template to record `final_commit_stats` after the integrator merges (single `git show --shortstat <sha>` call), and tighten CHECK_C tolerance to ±5% against that field while keeping the ±20% loose tolerance against the executor-green snapshot as a sanity backstop.
-- [drift-auditor] CHECK_E lists `template-history.md` as a required artifact but doesn't carry a note that a header-only file is the correct state for a run with zero troubleshooter cycles (and therefore zero amendment-eligible events). The audit had to reason this out from `troubleshooter_cycles: 0` in both phases of state.json. Without that reasoning, a strict reading of "first 50 lines have meaningful content (not just headers)" would have failed CHECK_E. — Suggested fix: change CHECK_E's per-file row for `template-history.md` to "exists; header-only is correct when state.json shows zero troubleshooter cycles across all phases; non-empty body required only when an amendment fired (visible via state.json log `event: template_amended`)".
-- [drift-auditor] CHECK_K's instruction text correctly anticipates the orchestrator-state biome pre-existing failure and asks the auditor to verify the fix took — good template foresight. But the equivalent check for `pnpm typecheck` and `pnpm test` (CHECK_J, CHECK_L) doesn't carry the same "known pre-existing issue → verify remediation" pattern, even though future runs may have analogous remediations between final-phase merge and audit dispatch. — Suggested fix: generalize the "verify remediation took" pattern in the drift-auditor template — for each health check, the orchestrator should be able to pass a `remediation_to_verify` field (free-text) into the audit prompt, and the auditor confirms the issue is no longer reproducible after the orchestrator's between-merge-and-audit remediation actions.
+### #TPA12-1 [phase:0-scaffolder] CLAIM-VERIFICATION CLAUSE scope is well-defined but expensive when "candidate scope" is a multi-source aggregation
+
+**Observed:** The template says to verify "every tool / host / framework / file path / package / convention referenced in the candidate scope of {parent-roadmap-path}." For this run, the candidate scope is an aggregation: the audit doc + the operating handoff + the user's locked decisions in the dispatch prompt + the project config. Each source had its own claims to verify; the template implicitly assumed a single document. The sweep was tractable (~10 grep calls) but the template wording "of {parent-roadmap-path}" understates the work when the parent stand-in is composite.
+
+**Template contract issue:** Step 1 says "Read {parent-roadmap-path}'s candidate scope section." When the candidate scope is intentionally distributed across multiple docs (here: audit + handoff + dispatch prompt), the verification target is multi-source. The template offers no language for that case.
+
+**Workaround applied:** Verified claims from all three sources, logged source location per finding above.
+
+**Proposed amendment direction:** In v3.2, the template could acknowledge composite candidate scope (e.g., "If the candidate scope is distributed across multiple docs — audit + handoff + dispatch prompt — verify against ALL of them and log source per drift finding."). Soft amendment; low priority.
+
+### #TPA12-2 [phase:0-scaffolder] Step 6 state.json shape — `final_commit_stats: null` and `reflection: <object>` field added in v3.1 are not in the template's shape sketch
+
+**Observed:** `templates/phase-0-scaffolder.md` Step 6 lists the per-phase state.json fields: `status, title, section_heading, branch, worktree, deps, probes, summary, notes, commit, started_at, merged_at, final_commit_stats, troubleshooter_cycles, critic_invocations, probe_finding`. This matches `references/state-schema.md` (v3) and the Icons run's archived state.json. Good. BUT the icons-archive state.json has additional fields populated post-merge — `reflection: { classification, root_cause_key, friction_note_added, skill_friction_added }` — which are NOT listed in Step 6 of the template OR in the schema doc's per-phase example.
+
+**Template contract issue:** Step 6 enumerates initialization fields; if Reflection later adds `phases.<id>.reflection`, the scaffolder doesn't know to declare it as a nullable field at init time. Not blocking — leaving it absent and letting Reflection populate it works — but the state schema reference is under-specified.
+
+**Workaround applied:** Omitted `reflection` from pre-init shape; matches Step 6's enumeration exactly.
+
+**Proposed amendment direction:** Either (a) update `references/state-schema.md` to enumerate post-phase fields with explicit "populated by Reflection" notes, or (b) instruct Phase 0 Scaffolder to pre-init `reflection: null` so downstream agents have a stable key to update. Either is fine; consistency matters more than the choice.
+
+### #TPA12-3 [phase:0-scaffolder] Steps 8 + 9 (gemini-consult.sh copy + gemini-consults/ dir) — the dispatch prompt overrode these as "already in place"
+
+**Observed:** The dispatch prompt explicitly told this Phase 0 Scaffolder to skip Steps 8 + 9 because `gemini-consult.sh` and `gemini-consults/` already exist from the prior run. That worked — the artifacts ARE in place — but it's a manual override of the template's contract. A future Phase 0 Scaffolder dispatched against a candidate in a repo that already has these artifacts from a prior run would NEED to be told this, or it would attempt to re-copy and either no-op or clobber an executable bit (unlikely but possible).
+
+**Template contract issue:** Steps 8 + 9 are unconditionally prescriptive. They should be idempotent: "if {artifacts-dir}/gemini-consult.sh exists and is executable, skip; else copy from {gemini-consult-script-source}." Same for the dir.
+
+**Workaround applied:** Skipped per dispatch instruction; verified both artifacts exist (`ls -la` confirmed executable bit).
+
+**Proposed amendment direction:** Amend Steps 8 + 9 to be idempotent. Minor but correct.
+
+### #TPA12-4 [phase:0-scaffolder] PRE-PUBLISH AUTHORING RULES list is generic but the "new primitive" rule didn't apply to this run
+
+**Observed:** Step 4 / PRE-PUBLISH AUTHORING RULES lists "Implied build-system edits — new-primitive phases must list the build's CSS-bundle manifest as a Files-to-edit row." That rule was load-bearing for the Icons run (A11) but irrelevant here — extraction ships NO new primitives. The template wording is "new-primitive phases" so the conditional is clear, but a Phase 0 Scaffolder less attentive might still apply it. The template could explicitly say "skip if no new primitive is shipped this run."
+
+**Template contract issue:** Minor wording. The conditional in the rule already filters correctly; the rule isn't actively harmful when skipped. Soft.
+
+**Workaround applied:** Skipped the rule because no new primitive ships in this run; documented in the sub-roadmap's "Decomposition rationale" that the file `tsup.config.ts` is intentionally on the "NOT to touch" list for that reason.
+
+**Proposed amendment direction:** Low priority. Could add an explicit "skip if N/A" prefix to each rule in the PRE-PUBLISH AUTHORING RULES list.
+
+### #TPA12-5 [phase:0-scaffolder] Final-emission report format is precise but the "5-bullet summary" wrapper around it is dispatch-prompt-specific, not template-specific
+
+**Observed:** Template Step 10 demands one final line: `PHASE-0-COMPLETE — sub-phases: <N>, dropped: <M>, drift-findings: <K>, state-path: ..., sub-roadmap-path: ...`. The dispatch prompt additionally asks for a "5-bullet summary" preceding that line. Both are reasonable, but the 5-bullet summary is not in the template — so a future Phase 0 Scaffolder relying only on the template won't produce it. If the orchestrator (or a user reviewing scaffold output) wants that summary, it should be in the template.
+
+**Template contract issue:** Step 10 specifies only the machine-parseable line. Human-readable context is added by dispatch-prompt convention.
+
+**Workaround applied:** Producing both per the dispatch prompt.
+
+**Proposed amendment direction:** Add to Step 10: "Plus a brief (3–5 bullet) human-readable summary preceding the machine-parseable final line, covering: sub-phase titles, design-grounds drops with rationale, drift findings, any template-friction observations logged this run, any unresolved claim-verification concerns." Useful default; the dispatch prompt can override.

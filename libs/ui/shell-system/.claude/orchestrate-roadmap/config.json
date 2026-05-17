@@ -1,8 +1,8 @@
 {
-  "project_name": "shell-system icons-primitives",
+  "project_name": "shell-system e2e-harness-extraction",
   "repo_path": "/Users/ryanpederson/Cosmos/shell-system",
   "base_branch": "master",
-  "roadmap_doc_path": "/Users/ryanpederson/Cosmos/shell-system/docs/roadmap-icons-primitives.md",
+  "roadmap_doc_path": "/Users/ryanpederson/Cosmos/shell-system/docs/roadmap-e2e-harness.md",
   "state_path": ".claude/orchestrate-roadmap/state.json",
   "artifacts_dir": ".claude/orchestrate-roadmap",
   "worktree_root": ".claude/worktrees",
@@ -77,26 +77,29 @@
           "allow_increase": true
         }
       ],
-      "description": "ADR-0002 type-erasure boundary. Counts may increase if the phase adds a new registry-shaped boundary that mirrors the established pattern (and is justified in the phase spec). Icons phases do NOT add registry boundaries; expect counts unchanged."
+      "description": "ADR-0002 type-erasure boundary. Counts may increase if the phase adds a new registry-shaped boundary that mirrors the established pattern (and is justified in the phase spec). e2e-harness extraction phases do NOT add registry boundaries or modify library source; expect counts unchanged."
     }
   ],
 
   "non_negotiables_for_executor": [
     "Preserve ADR-0002 type-erasure (`<any>` at registry boundary stays — never remove an eslint-disable on `ToolRegistry.tools` / `ToolCatalog.tools` / DockSurface tools record).",
-    "Token discipline: -color aliases for color, direct vars for geometry, never hand-edit src/tokens/**, run `pnpm tokens` if a new token is needed. Icons reuse `--shell-space-*` for sizing; no new tokens are anticipated.",
+    "Token discipline: -color aliases for color, direct vars for geometry, never hand-edit src/tokens/**, run `pnpm tokens` if a new token is needed. Extraction is NOT expected to touch tokens or src/.",
     "React 19 patterns: one Suspense per async boundary, plain useState for pending state, no manual useMemo without an external-state boundary. Do NOT use `use(promise)` — jsdom-vitest hostile; use `useEffect`-driven settle inside ONE Suspense boundary instead.",
     "No new UI-lib deps (AGENTS.md:20).",
-    "No Storybook / Ladle / React Cosmos workshop hosts (AGENTS.md:21) — visual verification is the three example apps + their Playwright e2e tests, never a story-host.",
-    "Icons are inline-SVG only — no `<img>`, no font-icon hack, no external icon dependency.",
-    "Icons use `currentColor` for fill/stroke and `var(--shell-icon-size, var(--shell-space-16))` for size — never hardcoded pixel `width`/`height` attributes."
+    "No Storybook / Ladle / React Cosmos workshop hosts (AGENTS.md:21) — visual verification is the e2e harness + Playwright, never a story-host. The harness app (tests/e2e-app/) is test infrastructure, NOT a story-host: its routes mount real library primitives so Playwright drives the same surface a real consumer would.",
+    "Library source is consumer-stable in this run: e2e spec ASSERTIONS are NOT to be modified during migration. Copy the spec, swap the navigation target (e.g., `page.goto('/')` → `page.goto('/dock-replace')`), keep every `expect()` byte-identical. If a spec assertion looks wrong, file a follow-up — do NOT 'improve' it inside extraction.",
+    "Harness LOC bar: `examples/starter-workspace` is the minimal-consumer reference. Each harness route should mount the MINIMUM library surface needed to host its scenario — no demo polish, no fake tools, no welcome graphics. Harness total > 500 LOC means complexity was invented; re-decompose.",
+    "No new shell-system primitives ship in this run. If a primitive is missing for a spec to migrate cleanly, capture as friction-note and either inline a one-shot helper in the harness route or defer the spec — do NOT author a new library primitive inside extraction.",
+    "Demo deletion (Phase 1.3) requires docs/demo-issues-for-rebuild.md to be authored FIRST capturing known-broken demo gestures ('swap window does nothing', 'update editor does nothing', etc.) — user explicitly requested this as the price of deletion."
   ],
 
   "command_recovery_hints": [
     "pnpm typecheck",
     "pnpm lint",
     "pnpm test",
-    "pnpm --filter ide-demo e2e",
+    "pnpm --filter e2e-app e2e",
     "pnpm --filter starter-workspace e2e",
+    "pnpm --filter ide-demo e2e",
     "pnpm --filter story-workspace e2e",
     "pnpm --filter db-explorer e2e"
   ],

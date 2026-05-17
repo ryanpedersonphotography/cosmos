@@ -1,19 +1,23 @@
-# Friction notes — Icons run, 2026-05-16
+# Friction notes — orchestrate-roadmap e2e-harness-extraction run
 
-Project-level friction notes accumulated by sub-agents during the run. Read by the Executor as Step 0 of every phase (v3 skill convention — "Friction-notes as Step 0 of Executor"). Cross-phase lessons that compound forward.
+**Run:** e2e-harness-extraction (`docs/roadmap-e2e-harness.md`)
+**Started from:** master @ `eac635c` (Phase 0 scaffold pending pre-flight commit)
+**Skill version:** v3.1 (templates: executor v2, critic v2, integrator v2, reflection v2, drift-auditor v2, phase-0-scaffolder v1; troubleshooter v1, probe v1, amender v1)
 
-## 2026-05-16 1.1 — New primitive CSS must be wired into tsup PRIMITIVE_CSS or it is unreachable from consumers
+This file accumulates execution friction observed during the run. Every Executor / Critic / Troubleshooter / Integrator / Reflection / Drift-Auditor sub-agent reads this as Step 0 before doing its own work — friction observed in earlier phases becomes context that prevents the same friction in later phases.
 
-If your phase introduces a new primitive directory with a co-located CSS file (e.g. `src/<primitive>/<primitive>.css`), you MUST add that file to `PRIMITIVE_CSS` in `tsup.config.ts` so it lands in the consumer-facing `dist/components.css` bundle. The roadmap's Files-to-edit list will probably omit this — treat `tsup.config.ts` as an implied edit for any new-primitive phase. Without it, the primitive's classnames (`.shell-<primitive>`) are unreachable from any consumer that imports `shell-system/preset.css` or `shell-system/components.css`, and unit tests pass while real apps render unstyled.
+Distinct from `skill-friction.md` (which captures observations about the skill / template / orchestrator itself, feeding the post-run beta loop). This file is run-level execution context. Both files persist across phases of this run; both get archived to `<run-name>-run-archive/` at run end.
 
-## 2026-05-16 1.1 — Decorative-by-default SVG primitives need a justified biome-ignore for noSvgWithoutTitle
+## Format
 
-Biome's `lint/a11y/noSvgWithoutTitle` is satisfied by `aria-label` / `<title>` / `aria-labelledby` but NOT by `aria-hidden="true"`. For icon/SVG primitives whose contract is "decorative by default, labelled by exception", the correct resolution is a single inline `biome-ignore` on the shared SVG-rendering component (e.g. `IconShell`) with a one-line justification — not per-icon ignores, not forcing `aria-label` (defeats the contract), not a biome.json override (hides the rule everywhere under that path). The Critic is expected to flag this disable and clear it once it sees the justification; the Executor should include the justification text inline. Future phases that ship affordance/icon-style primitives will hit the same conflict.
+```
+## [Phase <id>] <short title>
+**Stage:** Executor | Critic | Troubleshooter | Integrator | Reflection | Drift-Auditor
+**Observed:** <one-line description>
+**Impact:** <what it broke or slowed>
+**Mitigation:** <what to do differently>
+```
 
-## 2026-05-16 1.3 — Orchestrator-state biome failures are pre-existing on master and must be scoped out
+## Notes
 
-`pnpm ready` fails at the `pnpm check` step on master HEAD (4cf7bc1 and likely subsequent commits) because biome formats `.claude/orchestrate-roadmap/{config.json,state.json}` — orchestrator-owned files the orchestrator committed but never auto-formats. Every fresh phase worktree branches from master and inherits the failure. The pattern was observed in Phase 1.1 critic, Phase 1.3 executor, and Phase 1.3 critic — three independent rediscoveries. When `pnpm ready` red-lights at `check`, Executors should: (a) re-run `pnpm exec biome check <phase-touched-paths>` to confirm errors are confined to `.claude/orchestrate-roadmap/**`, (b) re-run the remaining `pnpm ready` chain steps individually (`build`, `typecheck`, `test`, `e2e`) to confirm the phase work is green, (c) scope the biome failure out in the GREEN report. Do NOT attempt to format the orchestrator-state files as part of phase work — that's a separate concern owned by the orchestrator/skill maintainer.
-
-## 2026-05-16 1.3 — Derivative phase specs must grep example-app trees against current shape, not assume prior shape
-
-When a sub-roadmap (here `docs/roadmap-icons-primitives.md`) is authored as a derivative of a multi-phase roadmap (here `docs/roadmap-interaction-primitives.md`), the Files-to-edit lists for example-app migrations must be grep-verified against the **current** example-app tree, not the shape they had when the parent roadmap was authored. Phase 5d refactored `examples/story-workspace/src/App.tsx` into `workspaces/{dockview-workspace,traditional-workspace}.tsx`, but the 1.3 spec (authored without re-grepping) still listed App.tsx. Executor correctly edited the workspace sub-files based on the spec's unambiguous intent ("replace 📚 / ≡ / ⛬ across story-workspace"). Future candidates (Disclosure, IDE-Style, MCP Server) will likely build on more recent example-app structure — Phase 0 scaffolders for those candidates must run `grep -rn '<each placeholder>' examples/<name>/src` per example before emitting the spec's Files-to-edit table. Also: mapping tables must enumerate ASCII glyphs (`"+"`, `"x"`) used as icon strings, not just Unicode/emoji — a deterministic pre-spec query is `grep -rE 'icon=("[^"]+"|<span aria-hidden)' examples/`.
+(none yet — first phase begins after pre-flight commit)

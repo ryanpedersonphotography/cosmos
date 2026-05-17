@@ -1,6 +1,19 @@
-# Lessons — Icons run, 2026-05-16
+# Lessons — orchestrate-roadmap e2e-harness-extraction run
 
-One-line entries appended by the Reflection sub-agent after every phase, classified by root-cause (template-issue / phase-issue / flake / non-issue). Chronological narrative of what was learned.
+**Run:** e2e-harness-extraction (`docs/roadmap-e2e-harness.md`)
+**Skill version:** v3.1
 
-- **1.1** (template-issue, commit 3e9f4aa): Phases that introduce a new primitive with a co-located CSS file must edit the build's CSS-bundle manifest (here `tsup.config.ts` `PRIMITIVE_CSS`) even when the roadmap's Files-to-edit list omits it — without that edit the primitive's classnames are unreachable from consumers despite passing unit tests.
-- **1.3** (template-issue, commit 61302d5): Sub-roadmaps derivative of prior shipped phases must re-grep their Files-to-edit lists against the current example-app tree before emitting — Phase 5d refactored `examples/story-workspace/src/App.tsx` into `workspaces/*.tsx` sub-files, but the 1.3 spec (authored against the pre-5d shape) still listed App.tsx; Executor caught it and edited the right files, but the mismatch costs investigation time on every derivative phase. Pre-spec `grep -rn '<placeholder>' examples/<name>/src` is the deterministic fix.
+One-line lessons captured by the Reflection sub-agent after each phase merges. These are the durable takeaways — what we now know that we didn't going in. Distinct from `friction-notes.md` (in-run execution context) and `skill-friction.md` (orchestrator/template observations).
+
+## Format
+
+```
+## [Phase <id>] <lesson title>
+**Classification:** template-issue | spec-issue | repo-state | external-tooling | other
+**Lesson:** <one or two sentences>
+**Root-cause key:** <short slug used as failure_patterns[].pattern key in state.json>
+```
+
+## Lessons
+
+(none yet)
