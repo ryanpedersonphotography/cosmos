@@ -21,3 +21,9 @@ Keep entries terse. The point is propagation, not narrative.
 **What happened:** `useDisclosure` returned `UseDisclosureTriggerProps` with `onClick: (event: React.MouseEvent<HTMLElement>) => void` but bound the zero-arg `toggle` function. TS widens fine, but the typed signature implies the handler consumes the event when it does not. Critic flagged as cosmetic (not a gate).
 
 **Apply to next phase:** When a headless hook bundles a DOM handler that wraps a zero-arg internal action, type the prop as `() => void` (or a narrowed signature that matches what the handler actually uses). Phase 1.3 (`ShellRegionToggle` → PanelAction prop wiring) and any future prop-bundler should mirror the implementation's arity in the public type to keep consumer call-site IntelliSense honest.
+
+### 2026-05-17 — Phase 1.2 — Consumer `style` prop must win over component-managed inline styles
+
+**What happened:** `Reveal` manages its own transition-related inline styles (transform, opacity, transition keys) but also accepts a `style` prop from consumers. Implementation merges so consumer keys win on collision; covered by unit tests at lines 304-325 of the Reveal spec. The spec's "Shape" section didn't call this out explicitly — it emerged as a HEADLESS-LEANING design decision and Critic flagged it as a SOFT-OBSERVATION worth surfacing.
+
+**Apply to next phase:** When a shell-system component forwards a `style` prop (or any style-mergeable surface) AND also manages its own inline styles, merge consumer-last so caller intent wins. Phase 1.3 (`ShellRegionToggle` → PanelAction): if the wrapper accepts `style`/`className`/other style-shaped props and PanelAction also sets inline styles, document and test the precedence explicitly — don't leave it implicit in the spec.
