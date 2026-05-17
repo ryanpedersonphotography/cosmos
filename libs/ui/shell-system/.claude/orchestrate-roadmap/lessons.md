@@ -4,4 +4,4 @@ Reflection captures one-line lessons here at the close of each phase. Format: `P
 
 ---
 
-(No entries yet — Phase 0 scaffold only.)
+- **1.1** (non-issue, commit fbb97d5): Prop-bundler handler types should match the bound handler's arity — typing `onClick` as `(event) => void` when the bundle wires a zero-arg `toggle` is a cosmetic-but-misleading signature; future hooks (esp. ShellRegionToggle's PanelAction wiring) should narrow the prop type to what the handler actually uses.

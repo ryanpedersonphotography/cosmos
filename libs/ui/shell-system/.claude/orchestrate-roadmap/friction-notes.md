@@ -16,4 +16,8 @@ Keep entries terse. The point is propagation, not narrative.
 
 ---
 
-(No entries yet — Phase 0 scaffold only. Friction observations begin in Phase 1.1.)
+### 2026-05-17 — Phase 1.1 — Prop-bundler handler types should match the bound handler's arity
+
+**What happened:** `useDisclosure` returned `UseDisclosureTriggerProps` with `onClick: (event: React.MouseEvent<HTMLElement>) => void` but bound the zero-arg `toggle` function. TS widens fine, but the typed signature implies the handler consumes the event when it does not. Critic flagged as cosmetic (not a gate).
+
+**Apply to next phase:** When a headless hook bundles a DOM handler that wraps a zero-arg internal action, type the prop as `() => void` (or a narrowed signature that matches what the handler actually uses). Phase 1.3 (`ShellRegionToggle` → PanelAction prop wiring) and any future prop-bundler should mirror the implementation's arity in the public type to keep consumer call-site IntelliSense honest.

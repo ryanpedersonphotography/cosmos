@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
-  "started_at": null,
-  "last_updated": "2026-05-17T09:14:54Z",
+  "started_at": "2026-05-17T09:20:00Z",
+  "last_updated": "2026-05-17T09:35:00Z",
   "template_versions": {
     "executor": "v2",
     "critic": "v2",
@@ -18,47 +18,60 @@
     {
       "id": "1.1",
       "title": "useDisclosure headless hook",
-      "section_heading": "Phase 1.1 — `useDisclosure` headless hook",
+      "section_heading": "Phase 1.1 \u2014 `useDisclosure` headless hook",
       "branch": "phase/1.1-use-disclosure",
       "worktree": ".claude/worktrees/phase-1.1-use-disclosure",
       "deps": [],
       "probes": [
         {
           "id": "useshell-controlled-uncontrolled-shape",
-          "prompt": "Read src/shell/shell.tsx and identify the controlled/uncontrolled pattern Shell uses for `collapsed` / `onCollapsedChange`. Report: which prop names indicate controlled vs uncontrolled, where the source of truth flips between internal state and the prop, and whether Shell fires onCollapsedChange in controlled mode. Output one line: 'PROBE-FINDING: useshell-controlled-uncontrolled-shape — controlled-flag=<prop-name> uncontrolled-default=<prop-name> callback-fires-when-controlled=<yes|no>'."
+          "prompt": "Read src/shell/shell.tsx and identify the controlled/uncontrolled pattern Shell uses for `collapsed` / `onCollapsedChange`. Report: which prop names indicate controlled vs uncontrolled, where the source of truth flips between internal state and the prop, and whether Shell fires onCollapsedChange in controlled mode. Output one line: 'PROBE-FINDING: useshell-controlled-uncontrolled-shape \u2014 controlled-flag=<prop-name> uncontrolled-default=<prop-name> callback-fires-when-controlled=<yes|no>'."
         },
         {
           "id": "versioned-storage-options-shape",
-          "prompt": "Read src/persistence/use-versioned-storage.ts and report the option-object shape (key names + optional/required). Output one line: 'PROBE-FINDING: versioned-storage-options-shape — options=<{key:type,...}>'."
+          "prompt": "Read src/persistence/use-versioned-storage.ts and report the option-object shape (key names + optional/required). Output one line: 'PROBE-FINDING: versioned-storage-options-shape \u2014 options=<{key:type,...}>'."
         }
       ],
-      "status": "pending",
-      "summary": null,
+      "status": "completed",
+      "summary": "useDisclosure({ id?, open?, defaultOpen?, onOpenChange? }) headless hook + getTriggerProps/getContentProps a11y bundlers; mirrors Shell controlled/uncontrolled per probe synthesis (callback fires in both modes).",
       "notes": null,
-      "commit": null,
-      "started_at": null,
-      "merged_at": null,
-      "final_commit_stats": null,
+      "commit": "fbb97d5",
+      "started_at": "2026-05-17T09:20:30Z",
+      "merged_at": "2026-05-17T09:35:00Z",
+      "final_commit_stats": {
+        "files": 7,
+        "insertions": 496,
+        "deletions": 0
+      },
       "troubleshooter_cycles": 0,
-      "critic_invocations": 0,
-      "probe_finding": null,
-      "reflection": null
+      "critic_invocations": 1,
+      "probe_finding": {
+        "useshell-controlled-uncontrolled-shape": "controlled-flag=collapsed uncontrolled-default=defaultCollapsed callback-fires-when-controlled=yes (shell.tsx:105,87,216-236,372-381)",
+        "versioned-storage-options-shape": "options={currentVersion,migrate,storage?,onMigrationFailure?} positional useVersionedStorage(key,fallback,options)\u2192[value,write] (use-versioned-storage.ts:21-57,86-90)"
+      },
+      "reflection": {
+        "classification": "non-issue",
+        "root_cause_key": "prop-bundler handler arity mismatch",
+        "friction_note_written": true
+      }
     },
     {
       "id": "1.2",
       "title": "Reveal component + mount policy",
-      "section_heading": "Phase 1.2 — `Reveal` component + mount policy (REUSES existing motion tokens)",
+      "section_heading": "Phase 1.2 \u2014 `Reveal` component + mount policy (REUSES existing motion tokens)",
       "branch": "phase/1.2-reveal-mount-policy",
       "worktree": ".claude/worktrees/phase-1.2-reveal-mount-policy",
-      "deps": ["1.1"],
+      "deps": [
+        "1.1"
+      ],
       "probes": [
         {
           "id": "shell-motion-tokens",
-          "prompt": "Read src/tokens/foundation.css and confirm the exact names + values of motion tokens. Output one line: 'PROBE-FINDING: shell-motion-tokens — fast=<name>:<value> med=<name>:<value> ease=<name>:<value>'."
+          "prompt": "Read src/tokens/foundation.css and confirm the exact names + values of motion tokens. Output one line: 'PROBE-FINDING: shell-motion-tokens \u2014 fast=<name>:<value> med=<name>:<value> ease=<name>:<value>'."
         },
         {
           "id": "jsdom-var-resolution",
-          "prompt": "Search the repo for prior precedent on testing CSS custom-property usage in jsdom. Read tests/ for any vitest that asserts against `var(--shell-...)`. Output one line: 'PROBE-FINDING: jsdom-var-resolution — precedent=<file>:<line> approach=<css-text|computed-style|other>'. Default if no precedent: report 'PROBE-FINDING: jsdom-var-resolution — precedent=none approach=css-text-invariant per global memory feedback_jsdom_css_variables.md'."
+          "prompt": "Search the repo for prior precedent on testing CSS custom-property usage in jsdom. Read tests/ for any vitest that asserts against `var(--shell-...)`. Output one line: 'PROBE-FINDING: jsdom-var-resolution \u2014 precedent=<file>:<line> approach=<css-text|computed-style|other>'. Default if no precedent: report 'PROBE-FINDING: jsdom-var-resolution \u2014 precedent=none approach=css-text-invariant per global memory feedback_jsdom_css_variables.md'."
         }
       ],
       "status": "pending",
@@ -76,18 +89,21 @@
     {
       "id": "1.3",
       "title": "ShellRegionToggle + starter-workspace wiring",
-      "section_heading": "Phase 1.3 — `ShellRegionToggle` + `examples/starter-workspace` wiring",
+      "section_heading": "Phase 1.3 \u2014 `ShellRegionToggle` + `examples/starter-workspace` wiring",
       "branch": "phase/1.3-shell-region-toggle",
       "worktree": ".claude/worktrees/phase-1.3-shell-region-toggle",
-      "deps": ["1.1", "1.2"],
+      "deps": [
+        "1.1",
+        "1.2"
+      ],
       "probes": [
         {
           "id": "panel-action-prop-shape",
-          "prompt": "Read src/panel/panel-action.tsx and report the public prop shape (props, defaults, required vs optional, what aria-label discipline is enforced). Output one line: 'PROBE-FINDING: panel-action-prop-shape — props=<list> required=<list> aria-label-required=<yes|no>'."
+          "prompt": "Read src/panel/panel-action.tsx and report the public prop shape (props, defaults, required vs optional, what aria-label discipline is enforced). Output one line: 'PROBE-FINDING: panel-action-prop-shape \u2014 props=<list> required=<list> aria-label-required=<yes|no>'."
         },
         {
           "id": "icons-import-convention",
-          "prompt": "Read src/icons/index.ts and src/icons/icons.tsx and report (a) the exact named exports for ChevronDown and ChevronRight, (b) whether they accept a size or color prop or default to currentColor. Output one line: 'PROBE-FINDING: icons-import-convention — exports=<list> color=<currentColor|prop> size=<token|prop|fixed>'."
+          "prompt": "Read src/icons/index.ts and src/icons/icons.tsx and report (a) the exact named exports for ChevronDown and ChevronRight, (b) whether they accept a size or color prop or default to currentColor. Output one line: 'PROBE-FINDING: icons-import-convention \u2014 exports=<list> color=<currentColor|prop> size=<token|prop|fixed>'."
         }
       ],
       "status": "pending",
@@ -108,6 +124,16 @@
       "ts": "2026-05-17T09:14:54Z",
       "event": "phase_0_scaffold_complete",
       "detail": "Disclosure / Reveal Behavior Primitives sub-roadmap scaffolded; 3 phases pending; v3.2 first-real-run validation"
+    },
+    {
+      "ts": "2026-05-17T09:20:00Z",
+      "event": "orchestrator_session_start",
+      "detail": "bootstrap clean (cwd, master, templates, gemini, artifacts all OK); SKILL.md is v3.1 + templates are v2 (v3.2 beta loop expected); main loop entry"
+    },
+    {
+      "ts": "2026-05-17T09:35:00Z",
+      "event": "phase_1.1_completed",
+      "detail": "useDisclosure shipped via merge commit fbb97d5; CRITIC-PASS 8/8; non-issue classification; friction-note logged for downstream phases (prop-bundler typing)"
     }
   ]
 }
