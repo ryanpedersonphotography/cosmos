@@ -197,7 +197,7 @@ Every axis is **explicit**. There is no implicit baseline. An unclassed Shell ha
 
 Canonical: `<Shell className="shell-theme-default shell-mode-dark shell-style-voyager" />`. All three appearance axes live on the same element. The classes are NOT split across ancestor elements — a Shell with `<html class="shell-theme-ocean"><body class="shell-mode-light">` no longer works. Pick ONE element (default `<Shell>`; SSR exception `<html>`) and put all three classes there.
 
-These are pure CSS-class-driven; no JS theme provider, no React context. To switch appearance at runtime, toggle the className on the Shell root via React state (see `examples/ide-demo/src/appearance.ts`).
+These are pure CSS-class-driven; no JS theme provider, no React context. To switch appearance at runtime, toggle the className on the Shell root via React state. The test harness route `tests/e2e-app/src/routes/styles.tsx` exercises the full toolbar of style/theme/mode switches end-to-end via Playwright.
 
 **Voyager is the full baseline-style contract**, not a no-op identity transform. It declares every component-style token (`radius-*`, `size-*`, `pad-*`, `divider-size`, `text-*`, `weight-*`, `letter-spacing-*`, `opacity-*`). The other four styles SOURCE `tokens/styles/voyager.json` in their builds and override selectively, so each emitted style CSS is a SELF-CONTAINED component-style surface — applying any single `.shell-style-*` class fully populates the token surface. There is no scenario where applying Voyager produces "the same as no class" — without Voyager (or another style class) the component-style tokens are undefined and components render with CSS initial values (no rounding, no padding, no header sizing).
 
@@ -221,7 +221,7 @@ A new style overrides any of the style-axis tokens declared in `tokens/styles/vo
 
 **Where to apply appearance classes.** Two patterns are supported, both with all three classes on the same element:
 
-- **Default — on the `<Shell>` root** (`className`). This is what `examples/ide-demo` does and what §9 documents as canonical. It scopes theme/style/mode to the Shell subtree so a single page can host multiple Shells with different appearances (preview pane, docs viewer, embedded fixtures). Toggle via React state and the demo's `getAppearanceClassName()` helper at `examples/ide-demo/src/appearance.ts`.
+- **Default — on the `<Shell>` root** (`className`). This is what §9 documents as canonical. It scopes theme/style/mode to the Shell subtree so a single page can host multiple Shells with different appearances (preview pane, docs viewer, embedded fixtures). Toggle via React state, e.g. by storing the three axis values and composing them into the `className` at render time. The harness route `tests/e2e-app/src/routes/styles.tsx` is a working reference for the toolbar wiring.
 - **Exception — on `<html>` (or `<body>`)** for global app theming where one theme covers the whole document. This is the SSR/Next.js pattern (see §5.4): set the class server-side from a cookie so the first paint is correct. Use this only when the entire app shares one appearance and the inner Shell does NOT also assert appearance classes (otherwise the inner Shell wins for its subtree, which is the point of the Shell-root default).
 
 If unsure: start with the Shell-root default. Move to `<html>` only when FOUC on first paint becomes a real problem AND you can guarantee the inner Shell does not double-assert appearance classes.
@@ -259,7 +259,7 @@ Consumers may rely on these landmarks when wiring `aria-labelledby`, skip-links,
 
 These DO NOT bend without flipping the test:
 
-1. **Zero shell-system imports in tools** — files under `examples/ide-demo/src/tools/` must have no `shell-system` imports (type-only counts). Tools must work standalone.
+1. **Zero shell-system imports in tools** — any tool-component files in a consumer example (e.g. under `examples/<app>/src/tools/`) must have no `shell-system` imports (type-only counts). Tools must work standalone. (The historical reference was `examples/ide-demo/src/tools/`, deleted in the e2e-harness-extraction run; the invariant is preserved in `tests/invariants.test.ts` for any future tool-shaped example that lands.)
 2. **No cross-primitive imports** — `src/{shell,panel,toolbar,splitter,split-surface,dock-surface}` cannot import from a sibling primitive. Shared code lives in `src/internal/`.
 3. **No `src/internal/` leakage** — `src/index.ts` does not import from `src/internal/`. Internals stay internal.
 4. **No bare hex / px outside tokens** — primitive CSS uses `var(--shell-*)` only. The 1px outline idiom is the single exception.
@@ -502,7 +502,7 @@ When a future system contributes to shell-system, choose the right seam:
 | A new configuration for an existing tool | `ToolConfiguration` in the descriptor | `<system>/src/configurations/<config>.ts` |
 | A new mode | `ModeConfig` map passed to `<Shell modes>` | host-app side; modes are NOT contributed by systems |
 | A new theme | `tokens/themes/<name>/{dark,light}.json` + two BUILDS entries in `scripts/build-tokens.mjs` (one per mode; source: `[tokens/themes/<name>/<mode>.json, tokens/color-aliases.json]`, selector: `.shell-theme-<name>.shell-mode-<mode>`, `outputReferences: true` — see §3.4 cascade rule) + `tsup.config.ts` `TOKEN_CSS` rows + `package.json` exports + `tests/css-exports.test.ts` coverage | `.shell-theme-<name>` (paired with `.shell-mode-{dark,light}` on the same element) |
-| A new visual style | `tokens/styles/<name>.json` (override any style-axis tokens — see §3.4) + BUILDS entry sourcing `[tokens/foundation.json, tokens/styles/voyager.json, tokens/styles/<name>.json]` with a filter that emits voyager+name (so the emitted CSS is self-contained) + tsup row + exports + coverage + (optional) extend ide-demo `AppearanceStyle` in `examples/ide-demo/src/appearance.ts` | `.shell-style-<name>` |
+| A new visual style | `tokens/styles/<name>.json` (override any style-axis tokens — see §3.4) + BUILDS entry sourcing `[tokens/foundation.json, tokens/styles/voyager.json, tokens/styles/<name>.json]` with a filter that emits voyager+name (so the emitted CSS is self-contained) + tsup row + exports + coverage + (optional) add the new style id to the harness toolbar at `tests/e2e-app/src/routes/styles.tsx` | `.shell-style-<name>` |
 | A new primitive | NEW top-level dir under `src/<primitive>/` | follows the existing primitive shape; `index.ts` barrel, co-located CSS, `tests/<primitive>.test.tsx` |
 | A new persistence backend | implement `SavedConfigurationsStorage` and/or a custom `useLayout` hook | consumer-side; no library change |
 | A new picker UI | use `registry.listTools()` + `registry.listConfigurations()` directly | replace `<AddToolMenu>` |
@@ -546,19 +546,25 @@ This is **consumer-side glue** — the library does not provide a `RegistryConte
 6. **`process.env.NODE_ENV` guards** — dev-mode warns are stripped by every modern bundler. Don't add runtime cost in prod.
 7. **Strict-mode safety** — every effect that bookkeeps via refs (mode lifecycle, layout dedup) is designed to survive React 18+ double-mount. Don't add un-guarded side effects in effects.
 
-## 9. Reference: the demo as the canonical example
+## 9. Reference: starter-workspace + the e2e harness as the canonical examples
 
-`examples/ide-demo/` is the integration reference. It demonstrates every seam:
+The integration reference is split between two workspaces, each with a deliberate scope:
 
-- **Catalog**: `examples/ide-demo/src/catalog.tsx`
-- **Tools**: `examples/ide-demo/src/tools/*` (zero shell-system imports — enforced by `tests/invariants.test.ts`)
-- **Modes** (including brainstorm): `examples/ide-demo/src/App.tsx`
-- **Persistence**: `useLocalStorageLayout` in `App.tsx`
-- **Theming axes**: `examples/ide-demo/src/appearance.ts` (typed `AppearanceTheme | AppearanceStyle | AppearanceMode` unions + option arrays + `getAppearanceClassName()` helper) and `examples/ide-demo/src/AppearanceControls.tsx` (data-driven `<Toolbar.Item>` segments). Classes are applied to the `<Shell>` root via `className` + `data-theme` / `data-style` / `data-mode` (NOT to `<html>` — themes scope to the Shell subtree, which is what enables theme isolation per Shell).
-- **AddToolMenu**: opens via "+ Add" toolbar item
-- **E2E coverage**: `examples/ide-demo/e2e/{smoke,tool-catalog,themes,styles}.spec.ts` — exercise every seam through the live demo
+- **`examples/starter-workspace/`** is the minimal-consumer reference. ~250 src-LOC. Demonstrates the canonical `preset.css` + `dockview-react/dist/styles/dockview.css` import pair, controlled layout persistence via `useLocalStorageLayout`, a flat tool registry typed with `satisfies DockSurfaceProps['tools']`, `<DockSurface>` with one initial panel, and an `addDockPanel`-based Toolbar action. Copy this as your scaffold.
+- **`tests/e2e-app/`** is the route-per-scenario test harness. Each route mounts the minimum library surface to host one Playwright spec — DockSurface replace, Shell + panel headers, theme/style/mode toolbar, composed registry + AddToolMenu, async context-menu resolver, story-switcher with v1→v2 versioned-storage migrator, empty-panel chooser flow, mixed dockview + traditional substrates. Read this when you need to see a specific seam wired up end-to-end.
 
-When in doubt, copy from there.
+Both workspaces run under `pnpm ready`. Specific files worth knowing:
+
+- **Catalog (minimal)**: `examples/starter-workspace/src/catalog.tsx`
+- **Catalog (composed)**: `tests/e2e-app/src/routes/tool-catalog.tsx` exercises `composeRegistries` + AddToolMenu
+- **Tools shape (zero shell-system imports)**: the invariant in `tests/invariants.test.ts` applies to any future `examples/<app>/src/tools/` directory; tools must work standalone
+- **Modes**: harness routes mount real `ModeConfig` values where the spec needs them; `tests/e2e-app/src/routes/tool-catalog.tsx` shows the brainstorm-mode flow
+- **Persistence**: `useLocalStorageLayout` in `examples/starter-workspace/src/App.tsx`; `useVersionedStorage` v1→v2 migrator in `tests/e2e-app/src/routes/story-persistence.tsx`
+- **Theming axes**: `tests/e2e-app/src/routes/styles.tsx` exercises every style × theme × mode combination
+- **AddToolMenu**: `tests/e2e-app/src/routes/tool-catalog.tsx` and `empty-panel.tsx`
+- **E2E coverage**: `tests/e2e-app/e2e/*.spec.ts` (12 specs — one composition smoke + 11 migrated feature specs)
+
+When in doubt, copy from `starter-workspace` first; reach for the harness only when you need to see a specific seam wired up.
 
 ## 10. How this document stays current
 
@@ -566,9 +572,9 @@ This file is mechanically validated against the source by `tests/architecture-in
 
 - Every component / hook / factory mentioned in §2 must export from `src/index.ts` AND appear in this file.
 - Every CSS entry point mentioned in §2 must exist on disk.
-- Every demo file referenced in §9 must exist.
+- Every reference file mentioned in §9 must exist (currently `examples/starter-workspace/src/catalog.tsx` + `examples/starter-workspace/src/App.tsx`).
 - The README must reference this file by name.
 
 If you add a public symbol, mention it in §2 and add it to the `expectedExports` array in `tests/architecture-invariants.test.ts`. The unit test will fail loudly if the doc drifts from reality.
 
-For deeper accuracy (e.g. "the brainstorm-mode example actually opens a Node Map"), the Playwright smoke tests at `examples/ide-demo/e2e/tool-catalog.spec.ts` verify the integration end-to-end.
+For deeper accuracy (e.g. "the brainstorm-mode example actually opens a Node Map"), the Playwright tests at `tests/e2e-app/e2e/tool-catalog.spec.ts` verify the integration end-to-end against the harness's `tool-catalog` route.

@@ -12,7 +12,7 @@ The "Referenced by" column comes from grep — it proves the symbol name appears
 - **Exports (values):** _none_
 - **Exports (types):** SerializedDockLayout, SerializedShellLayout, ModeConfig
 - **Files:** index.ts, layout.ts
-- **Referenced by:** examples/db-explorer, examples/ide-demo, examples/starter-workspace, examples/story-workspace
+- **Referenced by:** examples/starter-workspace
 
 ## persistence
 
@@ -20,7 +20,7 @@ The "Referenced by" column comes from grep — it proves the symbol name appears
 - **Exports (values):** useLocalStorageLayout, useVersionedStorage
 - **Exports (types):** VersionedStorageOptions, VersionedStorageUpdater
 - **Files:** index.ts, use-local-storage-layout.ts, use-versioned-storage.ts
-- **Referenced by:** examples/db-explorer, examples/ide-demo, examples/starter-workspace, examples/story-workspace
+- **Referenced by:** examples/starter-workspace
 
 ## shell
 
@@ -28,7 +28,7 @@ The "Referenced by" column comes from grep — it proves the symbol name appears
 - **Exports (values):** Shell, useShell, useMode
 - **Exports (types):** ShellProps, ShellSizes, ShellCollapsed, ShellRegion, ShellResizableRegion, ShellRegionProps, ShellRegionElement, UseShellResult, UseModeResult
 - **Files:** index.ts, shell.css, shell.tsx, use-mode.ts
-- **Referenced by:** examples/db-explorer, examples/ide-demo, examples/starter-workspace, examples/story-workspace
+- **Referenced by:** examples/starter-workspace
 
 ## panel
 
@@ -36,7 +36,7 @@ The "Referenced by" column comes from grep — it proves the symbol name appears
 - **Exports (values):** Panel, PanelAction, usePanelContextMenu
 - **Exports (types):** PanelProps, PanelHeaderProps, PanelBodyProps, PanelTone, PanelActionProps, PanelContextMenuProps, PanelContextMenuState, PanelContextMenuStatus, PanelContextMenuDefaultProps
 - **Files:** index.ts, panel-action.tsx, panel-context-menu-default.css, panel-context-menu-default.tsx, panel-context-menu.tsx, panel.css, panel.tsx
-- **Referenced by:** examples/db-explorer, examples/ide-demo, examples/starter-workspace, examples/story-workspace
+- **Referenced by:** examples/starter-workspace
 
 ## toolbar
 
@@ -44,7 +44,7 @@ The "Referenced by" column comes from grep — it proves the symbol name appears
 - **Exports (values):** Toolbar
 - **Exports (types):** ToolbarProps, ToolbarItemProps, ToolbarLabelProps, ToolbarOrientation, ToolbarTone, ToolbarSize
 - **Files:** index.ts, toolbar.css, toolbar.tsx
-- **Referenced by:** examples/db-explorer, examples/ide-demo, examples/starter-workspace, examples/story-workspace
+- **Referenced by:** examples/starter-workspace
 
 ## splitter
 
@@ -52,7 +52,7 @@ The "Referenced by" column comes from grep — it proves the symbol name appears
 - **Exports (values):** Splitter, SplitterHandle, useSplitter
 - **Exports (types):** SplitterProps, SplitterHandleProps, UseSplitterOptions, UseSplitterResult, SplitterAxis
 - **Files:** index.ts, splitter.css, splitter.tsx
-- **Referenced by:** examples/ide-demo
+- **Referenced by:** _no examples_
 
 ## split-surface
 
@@ -60,7 +60,7 @@ The "Referenced by" column comes from grep — it proves the symbol name appears
 - **Exports (values):** SplitSurface, useDefaultLayout, useGroupRef, useGroupCallbackRef, usePanelRef, usePanelCallbackRef, isCoarsePointer
 - **Exports (types):** SplitSurfaceProps, SplitSurfacePaneProps, SplitSurfaceOrientation, Layout, LayoutStorage, PanelSize, GroupImperativeHandle, PanelImperativeHandle
 - **Files:** index.ts, split-surface.css, split-surface.tsx
-- **Referenced by:** examples/ide-demo, examples/story-workspace
+- **Referenced by:** _no examples_
 
 ## dock-surface
 
@@ -68,7 +68,7 @@ The "Referenced by" column comes from grep — it proves the symbol name appears
 - **Exports (values):** DockSurface, addDockPanel, replaceDockPanel
 - **Exports (types):** AddDockPanelOptions, DockSurfaceProps, DockTool, DockPanelSpec, DockPanelDirection, DockviewApi, DockviewReadyEvent, DockviewTheme, IDockviewPanelProps, ReplaceDockPanelOptions, ReplaceDockPanelSpec
 - **Files:** dock-surface.css, dock-surface.tsx, index.ts
-- **Referenced by:** examples/db-explorer, examples/ide-demo, examples/starter-workspace, examples/story-workspace
+- **Referenced by:** examples/starter-workspace
 
 ## tool-catalog
 
@@ -76,7 +76,7 @@ The "Referenced by" column comes from grep — it proves the symbol name appears
 - **Exports (values):** createToolRegistry, composeRegistries, defineTool, defineConfiguration, ToolHost, AddToolMenu, makePanelSpecFromToolPick, useSavedToolConfigurations
 - **Exports (types):** ToolConfiguration, ToolDescriptor, ToolCatalog, ToolRegistry, SavedConfigurationsStorage, ToolHostProps, AddToolMenuProps, ToolPick, MakePanelSpecFromToolPickInput, UseSavedToolConfigurationsOptions, UseSavedToolConfigurationsResult, ContextMenuCtx, ContextMenuItem
 - **Files:** add-tool-menu.css, add-tool-menu.tsx, build-registry.ts, compose-registries.ts, create-tool-registry.ts, index.ts, make-panel-spec-from-tool-pick.ts, merge-descriptor.ts, tool-host.tsx, types.ts, use-saved-tool-configurations.ts
-- **Referenced by:** examples/db-explorer, examples/ide-demo, examples/story-workspace
+- **Referenced by:** _no examples_
 
 ## icons
 
@@ -84,4 +84,4 @@ The "Referenced by" column comes from grep — it proves the symbol name appears
 - **Exports (values):** Gear, Kebab, ChevronDown, ChevronRight, Close, Plus, Refresh, DragHandle, Folder, Info, Play
 - **Exports (types):** IconProps
 - **Files:** icons.css, icons.tsx, index.ts
-- **Referenced by:** examples/db-explorer, examples/ide-demo, examples/story-workspace
+- **Referenced by:** _no examples_

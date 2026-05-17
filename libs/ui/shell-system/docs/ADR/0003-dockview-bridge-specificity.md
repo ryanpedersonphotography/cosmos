@@ -51,7 +51,7 @@ The first selector is the wrapper itself `(0,1,0)`; the second selector matches 
 
 When bumping `dockview-react`:
 1. Run `pnpm ready` — the dock-surface tests will catch most regressions
-2. Manually toggle `examples/ide-demo` into light mode and inspect the tab strip's computed `background-color`. It should resolve to `hsl(var(--shell-bg-2))`, not DockView's `#1c1c2a`. If DockView renamed its theme class, the substring selector may need updating.
+2. Manually toggle the harness `styles` route (`tests/e2e-app/src/routes/styles.tsx`) into light mode and inspect the tab strip's computed `background-color`. It should resolve to `hsl(var(--shell-bg-2))`, not DockView's `#1c1c2a`. If DockView renamed its theme class, the substring selector may need updating.
 3. Re-verify the `dockviewTokenBridge={false}` opt-out paints DockView's own colors when a `DockviewTheme` object is passed.
 
 ## References

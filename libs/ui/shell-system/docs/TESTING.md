@@ -35,16 +35,16 @@ Executable architectural law. Enforces:
 
 When you add a new architectural rule, extend this file. **Tests > docs for invariants because they fail loud.**
 
-### E2E — `examples/ide-demo/e2e/*` + `examples/starter-workspace/e2e/*`
+### E2E — `tests/e2e-app/e2e/*` + `examples/starter-workspace/e2e/*`
 
 Playwright. Two suites run as part of `pnpm ready`:
 
-- **`ide-demo`** (27 tests) — visual smoke (Shell renders, all six regions, Toolbar focusable), theme/mode/style composition (every axis combination renders with the expected co-present classes), AddToolMenu and tool-catalog flows (panels add/remove, configurations apply), Splitter ARIA roles. Canonical feature canary — comprehensive coverage of every primitive seam.
+- **`e2e-app`** (12 tests) — route-per-scenario test harness. Visual smoke (six Shell regions + ≥4 separators on the default composition route), DockSurface replace flows, icons + panel headers, default + async context menus, theme/mode/style composition (every axis combination), AddToolMenu + composed tool-catalog flows, story-switcher + versioned-storage corruption recovery + v1→v2 migrator, empty-panel chooser, and mixed dockview+traditional substrates. Canonical feature canary — comprehensive coverage of every primitive seam.
 - **`starter-workspace`** (5 tests) — proves the minimal copy point boots, paints the canonical appearance classes (`.shell-theme-default.shell-mode-dark.shell-style-voyager`), renders the Welcome tool inside DockSurface, adds a runtime Notes panel via `addDockPanel`, and toggles `.shell-mode-dark` → `.shell-mode-light`. Smaller surface; protects the starter contract from regressions.
 
-Both run against freshly built example apps (each has a `pree2e` hook that ensures `shell-system/dist/` is up to date).
+Both run against freshly built apps (each has a `pree2e` hook that ensures `shell-system/dist/` is up to date).
 
-`ide-demo` is the canonical feature canary; `starter-workspace` is the copyable scaffold. Don't gut ide-demo for the starter, and don't bloat the starter to match ide-demo.
+`e2e-app` is the canonical feature canary (test infrastructure, not a demo); `starter-workspace` is the copyable minimal-consumer scaffold. Don't gut the harness for the starter, and don't bloat the starter to match the harness.
 
 ## How to run
 
@@ -53,13 +53,14 @@ Both run against freshly built example apps (each has a `pree2e` hook that ensur
 | `pnpm test` | All vitest suites (everything except e2e) |
 | `pnpm test:watch` | Vitest in watch mode |
 | `pnpm exec vitest run tests/foo.test.ts` | Single suite (the `pnpm test -- foo` form does not filter — it runs the full suite) |
-| `pnpm --filter ide-demo e2e` | Playwright e2e only |
-| `pnpm --filter ide-demo e2e:ui` | Playwright UI mode (headed, debuggable) |
+| `pnpm --filter e2e-app e2e` | Playwright e2e (harness — 12 specs) |
+| `pnpm --filter e2e-app e2e:ui` | Playwright UI mode (headed, debuggable) |
+| `pnpm --filter starter-workspace e2e` | Playwright e2e (starter — 5 specs) |
 | `pnpm ready` | The full canonical gate — required before commit |
 
 ## How to add tests for…
 
-- **A new primitive:** unit test in `tests/<primitive>.test.tsx`, plus an entry in the `expectedExports` list inside `tests/architecture-invariants.test.ts` so the doc-symmetry check picks it up. Plus an e2e in `examples/ide-demo/e2e/smoke.spec.ts` if it has visible structure worth proving.
+- **A new primitive:** unit test in `tests/<primitive>.test.tsx`, plus an entry in the `expectedExports` list inside `tests/architecture-invariants.test.ts` so the doc-symmetry check picks it up. Plus a route + e2e in `tests/e2e-app/` if it has visible structure worth proving (one route per scenario; add the spec to `tests/e2e-app/e2e/`).
 - **A new architectural rule:** extend `tests/architecture-invariants.test.ts`. Add a focused `it()` block; reuse the `listFiles` helper for directory walks; prefer regex-on-file-content over AST work for invariants that don't need deep parsing.
 - **A new CSS-output contract:** extend `tests/css-exports.test.ts`. Add a `PATH_CONSTANT` at the top, include it in `beforeAll` artifacts, write a focused `it()`.
-- **A new visual contract:** add to `examples/ide-demo/e2e/`.
+- **A new visual contract:** add to `tests/e2e-app/e2e/` (and grow the corresponding `tests/e2e-app/src/routes/*.tsx` route with the minimum library surface the spec asserts on).

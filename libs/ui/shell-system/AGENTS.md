@@ -18,11 +18,11 @@ shell-system avoids:
 - Hidden runtime coordination (event buses, global stores, side-effect imports beyond the documented `*.css`)
 - Global mutable orchestration (state lives in consumer apps)
 - UI-lib dependencies (no Radix, MUI, Chakra, Mantine, Emotion, styled-components — the closed dep set is `dockview-react`, `react-resizable-layout`, `react-resizable-panels`)
-- Story/component-workshop hosts (no Storybook, no Ladle, no React Cosmos — visual verification is the three example apps (`examples/ide-demo`, `examples/story-workspace`, `examples/db-explorer`) + their e2e tests. Sibling Cosmos projects host stories; this one doesn't, and adding one is a real scope decision — never assume one exists when authoring docs, plans, or sub-roadmaps)
+- Story/component-workshop hosts (no Storybook, no Ladle, no React Cosmos — visual verification is `examples/starter-workspace` (the canonical minimal-consumer reference) plus the `tests/e2e-app/` test harness (route-per-scenario Playwright coverage of every primitive seam). Sibling Cosmos projects host stories; this one doesn't, and adding one is a real scope decision — never assume one exists when authoring docs, plans, or sub-roadmaps)
 
 ## Canonical workflows
 
-- **Before any commit:** `pnpm ready`. Single source of truth — tokens, typecheck, biome, lint (zero warnings), tests, build, recursive example typecheck, ide-demo e2e, starter-workspace e2e. If `pnpm ready` is green, the change is starter-safe.
+- **Before any commit:** `pnpm ready`. Single source of truth — tokens, typecheck, biome, lint (zero warnings), tests, build, recursive example typecheck, recursive tests typecheck, e2e-app e2e (full harness), starter-workspace e2e. If `pnpm ready` is green, the change is starter-safe.
 - **After editing `tokens/*.json`:** `pnpm tokens` regenerates `src/tokens/{foundation,themes,styles}/*.css`. Outputs are wiped on every regen — never hand-edit them.
 - **After adding/removing public exports in `src/index.ts`:** `pnpm docs` regenerates `docs/feature-map.md` and `docs/public-api.md`. The freshness invariant in `tests/architecture-invariants.test.ts` fails loudly if you forget.
 - **Canonical CSS imports for new consumer apps:** `import 'shell-system/preset.css'` + `import 'dockview-react/dist/styles/dockview.css'`. Granular imports (foundation + theme + style + components + bridge) stay available for advanced layering.
@@ -55,7 +55,7 @@ These look fixable but aren't. Don't "improve" them without reading the linked A
 
 - `tests/architecture-invariants.test.ts` is **executable architectural law** — extend it; don't bypass.
 - Unit/integration tests for new primitives go in `tests/`.
-- Visual contract tests go in `examples/ide-demo/e2e/`. `ide-demo` is the canonical feature canary; do not gut it for the starter.
+- Visual contract tests go in `tests/e2e-app/e2e/`. The `e2e-app` harness is the canonical feature canary — route-per-scenario; spec assertions stay byte-identical when migrating from previous demo locations.
 - New CSS-output assertions go in `tests/css-exports.test.ts`.
 - For test design: when adding a prop that forwards to a wrapped component, the test must observe a DOM/public-contract effect proving the wiring works — not just that the wrapper didn't crash.
 

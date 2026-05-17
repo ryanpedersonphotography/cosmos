@@ -28,7 +28,7 @@ pnpm install
 pnpm --filter shell-system build
 ```
 
-(The `examples/*` workspaces under this repo do exactly this — see `examples/ide-demo/package.json` for a working reference.)
+(The `examples/*` workspaces under this repo do exactly this — see `examples/starter-workspace/package.json` for a working reference.)
 
 CSS entry points — choose the **starter-friendly default** (one import) or the **granular** path (full control over the axis matrix).
 
@@ -91,12 +91,12 @@ shadcn-style composition. The three axes are independent and compose freely:
 | **mode** | light vs dark | `dark`, `light` |
 | **style** | component feel — shape, density, padding, typography | `voyager` (balanced baseline), `nautilus` (sharp + dense), `meadow` (soft + airy), `observatory` (sharp + airy), `lantern` (soft + dense) |
 
-All three appearance classes (`shell-theme-*`, `shell-mode-*`, `shell-style-*`) live on the **same element**. Recommended placement is the `<Shell>` root (the demo's `appearance.ts` does this via `getAppearanceClassName`); the SSR exception is `<html>` so the initial paint carries the correct tokens. Splitting axes across ancestor elements is not supported.
+All three appearance classes (`shell-theme-*`, `shell-mode-*`, `shell-style-*`) live on the **same element**. Recommended placement is the `<Shell>` root; the SSR exception is `<html>` so the initial paint carries the correct tokens. Splitting axes across ancestor elements is not supported.
 
-Every axis is explicit — there is no implicit baseline. `<Shell>` itself does NOT auto-apply appearance classes; the consumer is responsible for putting them on. The bundled demo (`examples/ide-demo/src/appearance.ts`) defaults to `{ theme: 'default', mode: 'dark', style: 'voyager' }`, which composes to `<Shell className="shell-theme-default shell-mode-dark shell-style-voyager">`. An unclassed Shell has only foundation tokens (raw scales) and will render unthemed and without a component-style surface — by design.
+Every axis is explicit — there is no implicit baseline. `<Shell>` itself does NOT auto-apply appearance classes; the consumer is responsible for putting them on. A typical default of `{ theme: 'default', mode: 'dark', style: 'voyager' }` composes to `<Shell className="shell-theme-default shell-mode-dark shell-style-voyager">`. An unclassed Shell has only foundation tokens (raw scales) and will render unthemed and without a component-style surface — by design.
 
 ```tsx
-// Default theme + dark mode + Voyager (the demo default)
+// Default theme + dark mode + Voyager (typical default)
 <Shell className="shell-theme-default shell-mode-dark shell-style-voyager">
 
 // Default theme + light mode + Voyager
@@ -145,7 +145,7 @@ Tokens are encoded as HSL channels (`--shell-accent: 25 71% 58%`) with pre-wrapp
    - chrome: `opacity-muted`, `opacity-disabled`, `divider-size`
 2. **Build entry** — add a spec to `BUILDS` in `scripts/build-tokens.mjs`. Source `[tokens/foundation.json, tokens/styles/voyager.json, tokens/styles/{name}.json]` so Style Dictionary resolves `var(--shell-space-*)` references and last-source-wins merges the Voyager baseline with the new style's overrides. Filter to `endsWith('styles/voyager.json') || endsWith('styles/{name}.json')` so the emitted CSS is a self-contained component-style contract at `.shell-style-{name}`.
 3. **Distribution** — add a `TOKEN_CSS` row in `tsup.config.ts` and an entry in `package.json` `exports`.
-4. **Demo wiring** — extend `AppearanceStyle` and `APPEARANCE_STYLES` in `examples/ide-demo/src/appearance.ts`. The data-driven `AppearanceControls` toolbar segment will render the new button automatically.
+4. **Harness wiring** — add the new style id to the toolbar in `tests/e2e-app/src/routes/styles.tsx` so `styles.spec.ts` exercises it; mirror in any consumer app that exposes an appearance toolbar.
 5. **Tests** — add an export check in `tests/css-exports.test.ts` and a value+invariant check in `tests/style-tokens.test.ts`.
 
 See `tokens/styles/nautilus.json` (~17 overrides, dense+sharp full preset) and `tokens/styles/meadow.json` (~8 overrides, soft+airy counter-style) as canonical examples. To add a sixth style, append one entry to the `STYLE_BUILDS` array in `scripts/build-tokens.mjs` — the build pipeline is data-driven.
@@ -190,7 +190,7 @@ export const App = () => (
 );
 ```
 
-A full annotated example lives at `examples/ide-demo/` — runnable with `pnpm --filter ide-demo dev`.
+A minimal annotated example lives at `examples/starter-workspace/` — runnable with `pnpm --filter starter-workspace dev`. For broader per-primitive coverage, the route-per-scenario test harness at `tests/e2e-app/` exercises every seam end-to-end via Playwright.
 
 ### Nested shells
 
@@ -394,7 +394,7 @@ Unknown `toolId`s in `initialLayout` are caught by a dev-mode `console.warn` and
 
 Enforced mechanically by `tests/invariants.test.ts`:
 
-1. **Tool zero-imports** — files under `examples/ide-demo/src/tools/` have zero `shell-system` imports (type-only counts).
+1. **Tool zero-imports** — any tool-component files in a consumer example (e.g. under `examples/<app>/src/tools/`) have zero `shell-system` imports (type-only counts). Tools must work standalone.
 2. **Primitive isolation** — no primitive directory imports from a sibling primitive; share via `src/internal/`.
 3. **Public/private boundary** — `src/index.ts` never imports from `src/internal/`.
 4. **CSS tokenization** — hex literals live only in generated `src/tokens/**/*.css`; primitive CSS uses `var(--shell-*)` tokens, no bare px (1px outline excepted).
@@ -407,12 +407,13 @@ pnpm tokens                             # regenerate CSS from tokens/*.json (aut
 pnpm typecheck                          # strict TS, no emit
 pnpm test --run                         # vitest unit suite (158 tests)
 pnpm build                              # dual ESM + CJS + .d.ts via tsup + 7 CSS files
-pnpm --filter ide-demo build            # demo Vite build
-pnpm --filter ide-demo e2e              # Playwright Chromium smoke (9 tests)
-pnpm --filter ide-demo e2e:ui           # Playwright trace viewer
+pnpm --filter starter-workspace build   # minimal-consumer Vite build
+pnpm --filter starter-workspace e2e     # Playwright Chromium (5 tests)
+pnpm --filter e2e-app e2e               # Playwright harness (12 tests)
+pnpm --filter e2e-app e2e:ui            # Playwright trace viewer (harness)
 ```
 
-Playwright coverage roadmap (full E2E, visual regression, cross-browser): `examples/ide-demo/e2e/ROADMAP.md`.
+E2E coverage lives in `tests/e2e-app/e2e/` (12 specs — composition smoke + 11 feature specs). The harness scaffolding is documented at `tests/e2e-app/README.md`.
 
 ## Project layout
 

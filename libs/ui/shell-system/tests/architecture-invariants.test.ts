@@ -127,9 +127,12 @@ describe('ARCHITECTURE.md is honest about the codebase', () => {
     expect(missing, 'CSS entry points in ARCHITECTURE.md §2 must exist').toEqual([]);
   });
 
-  it('the demo file referenced in §9 exists', () => {
-    const demoFiles = ['examples/ide-demo/src/catalog.tsx', 'examples/ide-demo/src/App.tsx'];
-    const missing = demoFiles.filter((p) => !existsSync(resolve(REPO, p)));
+  it('the reference files mentioned in §9 exist', () => {
+    const referenceFiles = [
+      'examples/starter-workspace/src/catalog.tsx',
+      'examples/starter-workspace/src/App.tsx',
+    ];
+    const missing = referenceFiles.filter((p) => !existsSync(resolve(REPO, p)));
     expect(missing).toEqual([]);
   });
 

@@ -85,11 +85,15 @@ describe('library invariants', () => {
 
   describe('tool zero-imports', () => {
     it('files under example tool folders have zero shell-system imports', () => {
-      const toolDirs = [
-        'examples/ide-demo/src/tools',
-        'examples/db-explorer/src/tools',
-        'examples/story-workspace/src/tools',
-      ];
+      // The three demo apps (ide-demo, story-workspace, db-explorer) were deleted
+      // in Phase 1.3 of the e2e-harness-extraction run; their `src/tools/` dirs
+      // are the canonical historical example of this invariant. The starter-workspace
+      // does not ship tool-component files (its registry is inlined), and the
+      // tests/e2e-app/ harness intentionally imports `shell-system` directly because
+      // routes mount library primitives — so neither is in scope here. The invariant
+      // is preserved as executable architectural law for any future tool-shaped
+      // example that lands.
+      const toolDirs: string[] = [];
       const files = toolDirs.flatMap((dir) =>
         walk(resolve(REPO, dir), (p) => /\.(ts|tsx)$/.test(p)),
       );

@@ -25,7 +25,7 @@ pnpm --filter starter-workspace dev   # http://127.0.0.1:5186
 - Cross-component event buses
 - Sample domain data
 
-For any of those, see `examples/ide-demo` (the canonical feature canary).
+For any of those, see the harness routes under `tests/e2e-app/src/routes/` (the canonical feature canary — one route per primitive seam, exercised end-to-end by Playwright).
 
 ## How to use this as a starting point
 
