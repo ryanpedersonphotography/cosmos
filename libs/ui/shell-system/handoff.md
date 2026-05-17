@@ -1,120 +1,129 @@
-**Status:** Phase 0 Icons scaffold COMPLETE + drift-guards installed + drift audit of 9 shipped phases CLEAN. 12 working-tree changes ready to commit; nothing committed yet. Master HEAD `2b9657c`. Ready to invoke `/orchestrate-roadmap` for Icons main loop (beta mode, runner-book live updates).
-**Last updated:** 2026-05-16 (afternoon, post-Phase-0)
+**Status:** Next candidate is **e2e-harness extraction** (decouple e2e specs from the bloated demo apps into a thin test harness). Scaffold + run via `/orchestrate-roadmap` v3.1 has NOT started; this is the handoff to a fresh agent to do that scaffolding and kick off the run. Icons run (Phase 1.1 + 1.3) is complete and pushed — see `RUN-COMPLETE.md` — and is **deferred from active scope**, not stale. v3.1 skill amendments are applied and pushed (commit `546e67d`).
+**Last updated:** 2026-05-17
 
 ## Goal
 
-`shell-system` is a UI-lib-free React component library. The original interaction-primitives roadmap (9 phases) shipped 9-for-9 overnight; today's drift audit verified all 9 are clean. Next: run the **Icons** future-work candidate as the first execution of the newly-generalized `~/.claude/skills/orchestrate-roadmap/` skill (v3), in beta posture so the skill gets refined for Items 2 (Disclosure) and 3 (IDE-Style) afterward.
+Run a focused orchestrate-roadmap candidate that:
+1. **Audits** the 14 e2e specs currently held captive in three bloated demo apps (`examples/ide-demo`, `examples/story-workspace`, `examples/db-explorer`).
+2. **Extracts** library-feature e2e specs into a thin test harness (a vite app whose only job is to host test scenarios, no demo polish, no fake tools).
+3. **Archives or deletes** the three demos once their tests migrate; keeps `examples/starter-workspace` (247 LOC) as the canonical minimal-consumer reference.
+4. **Validates v3.1 skill amendments** in their first real run — specifically `templates/phase-0-scaffolder.md` (A12, never been used) and Executor-commits-before-GREEN (A3, never been exercised).
+
+Scope is intentionally narrow. Not in scope: Disclosure, IDE-Style Behaviors, MCP Server, or any other library feature work. Those are paused until the harness lands.
 
 ## Where things stand
 
-### Today's session work (NOT yet committed — 12 working-tree changes)
+### On-disk artifacts (already committed + pushed; master @ `546e67d`)
+- `/Users/ryanpederson/Cosmos/shell-system/RUN-COMPLETE.md` — Icons-run final report. Read for context on what `/orchestrate-roadmap` does + the v3.1 amendments it accumulated.
+- `/Users/ryanpederson/Cosmos/shell-system/.claude/orchestrate-roadmap/skill-amendments.md` — the 13 v3.1 amendments. A1–A12 + R1 applied; A13 deferred to v3.2.
+- `/Users/ryanpederson/Cosmos/shell-system/.claude/orchestrate-roadmap/template-history.md` — per-amendment records with source observations + diffs.
+- `/Users/ryanpederson/Cosmos/shell-system/.claude/orchestrate-roadmap/skill-friction.md` — 13 beta-mode observations from the Icons run.
+- `/Users/ryanpederson/Cosmos/shell-system/.claude/orchestrate-roadmap/drift-audit.md` — CLEAN 13/13 audit of the Icons run.
+- `~/.claude/skills/orchestrate-roadmap/` — v3.1 skill source. Templates v2 across executor/critic/integrator/reflection/drift-auditor; new `templates/phase-0-scaffolder.md` v1; SKILL.md amended. Skill dir is NOT a git repo; template-history.md is the canonical change record.
 
+### The e2e specs to be triaged (14 total)
 ```
- M AGENTS.md                                                          ← drift-guard invariant
- M docs/roadmap-interaction-primitives.md                             ← Storybook/Ladle drift patched out of Icons candidate
-?? docs/roadmap-icons-primitives.md                                   ← Phase 0 scaffold output (237 lines)
-?? .claude/orchestrate-roadmap/                                       ← Phase 0 artifacts dir (9 files)
-   ├── config.json                                                    ← policy.beta_mode:true, roadmap_doc_path repointed
-   ├── state.json                                                     ← phases 1.1, 1.3 pending; DAG 1.1→1.3
-   ├── runner-book.md                                                 ← top-level instrument checklist + per-stage tables
-   ├── skill-friction.md                                              ← 1 entry already: beta_mode schema gap
-   ├── friction-notes.md / lessons.md / template-history.md           ← header-only, ready for sub-agents
-   ├── gemini-consult.sh                                              ← executable, copied from skill examples
-   └── gemini-consults/                                               ← empty dir for fallback transcripts
-```
-
-Plus two writes outside the repo:
-
-```
-~/.claude/projects/-Users-ryanpederson-Cosmos-shell-system/memory/feedback_no_storybook_ladle_in_shell_system.md  ← new feedback memory
-~/.claude/projects/-Users-ryanpederson-Cosmos-shell-system/memory/MEMORY.md                                       ← +1 pointer line
+ide-demo/e2e/           — 7 specs (dock-surface-replace, icons, panel-context-menu, smoke, styles, themes, tool-catalog)
+story-workspace/e2e/    — 6 specs (context-menu, corruption-recovery, empty-panel, smoke, story-switcher, workspace-shapes)
+db-explorer/e2e/        — 1 spec (smoke)
+starter-workspace/e2e/  — 1 spec (smoke) — STAYS, not in extraction scope
 ```
 
-### Drift findings this session
+### Working assumption: per-spec triage
+Each spec falls in one of three buckets — confirm by reading each file:
+- **MIGRATE to harness** (tests a shipped library feature): likely all 6 of `ide-demo`'s feature specs + 4–5 of `story-workspace`'s feature specs (everything except smoke). ~10 specs.
+- **DELETE** (only tests "the demo app boots and looks reasonable"): the 3 `smoke.spec.ts` files in the three doomed demos. ~3 specs.
+- **MOVE to vitest** (doesn't need a real browser; jsdom suffices): a candidate is `ide-demo/e2e/icons.spec.ts` if it only asserts svg/size/currentColor (already proven by `tests/icon-primitives.test.tsx` in jsdom). Audit-time decision. ~0–2 specs.
 
-1. **Source-doc drift in Icons candidate (FIXED).** `docs/roadmap-interaction-primitives.md:662,672` referenced Storybook/Ladle entries — but shell-system has no `.storybook/`, no `.ladle/`, no `storybook|ladle` in any `package.json`. Contamination from sibling Cosmos projects (`cosmos-figma-design-system`, `my-ladle`). Patched both lines; added invariant to `AGENTS.md:21` ("Story/component-workshop hosts (no Storybook, no Ladle, no React Cosmos)"); saved feedback memory; added claim-verification clause to the Phase 0 dispatch prompt so future candidate runs catch the same class of drift.
-2. **Phase 0 scaffolder dropped `IconButton` on design grounds.** `src/panel/panel-action.tsx` is already a polymorphic button+icon-slot composition with required `aria-label` and `asChild` Slot — every icon-only button across all three example apps is already a `PanelAction`. Per `AGENTS.md:9–13` (narrow primitives), shipping a second button-affordance primitive without a demonstrated second consumer is premature. Decomposition now `1.1 → 1.3` (Phase 1.2 dropped; revisit in Future-work appendix). Numbering gap intentional to preserve the candidate's mental model.
-3. **Drift audit of all 9 shipped phases: CLEAN** (3 parallel Explore agents). Verified: contextMenu types locked to action/separator/submenu (no checkbox/radio/heading leak), ContextMenuCtx product-agnostic (no entityId/entityKind), Panel.ContextMenu uses single Suspense + plain useState (no useTransition), default renderer inline (no portals), token discipline 100% (color-aliases + geometry direct vars), replaceDockPanel both branches, useVersionedStorage envelope + SSR guard + all 3 failure paths fire onMigrationFailure, useLocalStorageLayout public API preserved, story-workspace async resolver real, empty-panel consumer-only (no leak into src/**), corruption-recovery e2e exists, traditional-workspace has zero `<DockSurface>` imports, tools never branch on substrate. The "9-for-9 shipped" claim verifies; Icons builds on a sound foundation.
-
-### Skill state
-
-`~/.claude/skills/orchestrate-roadmap/` at v3, templates v1 across the board. No amendments yet — beta-mode capture during Icons drives v3.1. Already-known fix-up items queued for post-run:
-
-- `policy.beta_mode` not documented in `references/config-schema.md` (already logged in skill-friction.md by the scaffolder).
-- No dedicated Phase 0 template — currently hand-prompted from the plan file. Today's dispatch prompt is the candidate shape; templatize if it runs cleanly.
-- Claim-verification clause lives only in this run's prompt; promote to either a Phase 0 template default or `references/roadmap-conventions.md` as a "verify tool/host claims" rule.
-- `skill-friction.md` format pinning (consistency across sub-agents).
-- Runner-book update cadence — beta unknown, will measure.
-- Pre-run drift audit of prior shipped work — pattern we used today ad-hoc; promote to a recurring "before main loop, audit referenced prior phases" sub-agent stage for derivative candidates (Disclosure, IDE-Style).
+### Existing handoffs / prior context
+- `RUN-COMPLETE.md` — Icons run final report. Read this first if you're new.
+- `.claude/orchestrate-roadmap/skill-amendments.md` — v3.1 changes. Read sections A3, A10, A12 for what's first-use this run.
 
 ## Resume instructions
 
 A fresh agent picking this up should:
 
-1. **Read this file.**
-2. **Read `/Users/ryanpederson/.claude/plans/gleaming-dancing-ember.md`** — today's executed dispatch plan; includes the 4-step approach (drift fix → AGENTS.md invariant → memory → scaffolder dispatch with claim-verification clause).
-3. **Confirm session CWD is `/Users/ryanpederson/Cosmos/shell-system`** and `git log -1 --oneline` reads `2b9657c Reflect post-cleanup state in handoff before /clear`. Working tree should still have the 12 changes listed above.
-4. **Commit the 12 working-tree changes as your first action** — gives the orchestrator a clean master for its worktree creation. Two commits if you want a clean history split, or one bundled commit. Suggested messages:
-   - `docs: patch Storybook/Ladle contamination in Icons candidate + install drift guards` — covers `AGENTS.md`, `docs/roadmap-interaction-primitives.md`, the auto-memory writes.
-   - `Phase 0 Icons scaffold + orchestrate-roadmap artifacts` — covers `docs/roadmap-icons-primitives.md` + `.claude/orchestrate-roadmap/`.
-   - OR one bundled `Phase 0 Icons scaffold + drift-guard installation`.
-5. **Optional skim** — re-read `docs/roadmap-icons-primitives.md` if you want to eyeball the spec before kickoff. The full Phase 0 review already happened pre-/clear; user signed off.
-6. **Invoke `/orchestrate-roadmap`** — main loop. Beta mode active; sub-agents log to `.claude/orchestrate-roadmap/skill-friction.md`; orchestrator updates `.claude/orchestrate-roadmap/runner-book.md` after every stage transition.
-7. **Monitor.** Expected wall-clock ~30–60 min (2 sub-phases). Stall watchdog armed at 25 min threshold per `config.json:35`. User wants to be in the loop, not autorun overnight.
-8. **After main loop exits**: drift audit dispatches automatically (last sub-agent stage), `RUN-COMPLETE.md` or `issues.md` lands, runner book finalized, push notification fires. Do NOT push to remote unless the user asks.
-9. **Post-run beta loop**: Read `.claude/orchestrate-roadmap/skill-friction.md`; produce `skill-amendments.md` proposing concrete changes to `~/.claude/skills/orchestrate-roadmap/` (likely targets are listed in "Skill state" above). User reviews + approves as a unit. Apply changes, bump skill to v3.1, add template-history entries. Then pick next candidate (Disclosure most likely — wants Icons shipped first so `<ShellRegionToggle>` can demo with real glyphs).
+1. **Read this handoff.**
+
+2. **Skim `RUN-COMPLETE.md`** to understand `/orchestrate-roadmap` mechanics + Icons-run outcomes. Skim `.claude/orchestrate-roadmap/skill-amendments.md` to understand what changed in v3.1.
+
+3. **Confirm session CWD is `/Users/ryanpederson/Cosmos/shell-system`** and `git log -1 --oneline` reads `546e67d Document orchestrate-roadmap v3.1 amendments`. `git status` should be clean.
+
+4. **Audit the 14 e2e specs.** For each, decide MIGRATE / DELETE / MOVE-TO-VITEST. Write the audit to `.claude/orchestrate-roadmap/e2e-extraction-audit.md`. Use the working assumption above as starting bias but verify by reading each spec.
+
+5. **Surface the open decisions to the user** (see "Decisions awaiting user" below) using AskUserQuestion. Don't proceed to scaffolding without answers — these shape the Phase 0 output.
+
+6. **Scaffold the Phase 0 sub-roadmap** using `~/.claude/skills/orchestrate-roadmap/templates/phase-0-scaffolder.md`. This is the **first use** of template A12 — dispatch via Agent with the full claim-verification clause and design-grounds drop reasoning. Emit:
+   - `docs/roadmap-e2e-harness.md` — the sub-roadmap with per-phase Files-to-edit, Files-NOT-to-touch, Design constraints, Verification.
+   - `.claude/orchestrate-roadmap/state.json` — pre-initialized with the extraction phases (suggest: 2.1 audit-doc + harness scaffold, 2.2 per-spec migration, 2.3 archive/delete + config cleanup; orchestrator can re-decompose if scaffolder finds a better shape).
+   - Fresh `friction-notes.md` / `lessons.md` / `skill-friction.md` / `runner-book.md` / `template-history.md` for this run (the Icons-run artifacts archive — move them under `.claude/orchestrate-roadmap/icons-run-archive/` first to preserve, or rename them in place; **default: preserve under archive subdir** so the new run starts clean).
+   - Keep `config.json` policy: `beta_mode: true`, `gemini_consult_before_unfixable: true`, stall watchdog at 25 min.
+
+7. **Pre-flight commit the Phase 0 scaffold artifacts** (drift-fix patterns from Icons run apply here too).
+
+8. **Invoke `/orchestrate-roadmap`.** This is the **first real run of v3.1** — keep beta_mode on, watch for new skill-friction observations especially around:
+   - `templates/phase-0-scaffolder.md` (A12) — did it generalize? Does it need its own template-issue amendment for v3.2?
+   - Executor commits before GREEN (A3) — does the commit message HEREDOC work cleanly across the per-spec migration phases?
+   - `final_commit_stats` capture (A10) — does the Integrator template's Step 5b actually fire? Does CHECK_C's tightened ±5% hold?
+   - The Critic precondition check (A6) — never triggers if A3 works, but if it does, Critic should route to legacy fallback gracefully.
+
+9. **Monitor.** Wall-clock estimate is moderate (3 phases × ~30 min each, plus drift audit) but the spec-migration phase could be small parallel chunks if the Executor decomposes. Stall watchdog at 25 min.
+
+10. **Post-run beta loop.** Same as Icons run: read `.claude/orchestrate-roadmap/skill-friction.md`, propose `skill-amendments.md` for v3.1 → v3.2, user approves, apply.
+
+11. **After harness + extraction lands**, the original "next candidate" question reopens: Disclosure (recommended), IDE-Style Behaviors, or MCP Server. Not in scope for this handoff.
 
 ## Decisions awaiting user
 
-1. **`--shell-icon-size` token policy** (raised by Phase 0 scaffolder). Phase 1.1 ships a new CSS var with `--shell-space-16` default — not a JSON entry through `tokens/*.json + pnpm tokens`. Scaffolder's recommendation: keep as CSS-var-only convention layered over `--shell-space-*` (it's a sizing knob, not a new design token). Executor / Critic can revisit. **Default: accept scaffolder recommendation.**
-2. **Post-run skill-amendment policy.** Single `skill-amendments.md` doc covering all proposed v3.1 changes, you approve as a unit, I apply. **Default: this approach.**
-3. **Next candidate after Icons.** Most likely **Disclosure** (wants Icons shipped first so `<ShellRegionToggle>` can demo with real glyphs). Alternates: IDE-Style Behaviors (largest scope) or MCP Server (would accelerate authoring future primitives). Pick after Icons + v3.1 amendments land.
+These are genuine forks the next agent should AskUserQuestion before scaffolding. Defaults noted.
 
-(Resolved this session: drift fix landed, drift audit of shipped work passed, Phase 0 scaffold reviewed and approved.)
+1. **Harness location.** `tests/e2e-app/` (treats it as test infrastructure, not an example) vs `examples/test-harness/` (treats it as a thin example). **Default: `tests/e2e-app/`** — it's infrastructure, not a consumer reference; mixing it with `examples/` invites future polish drift.
+2. **Per-spec triage results.** The audit (resume step 4) produces a table; user reviews + approves the MIGRATE/DELETE/MOVE-TO-VITEST decisions before scaffolding. **Default: ship the audit's recommendation as-is unless user redirects.**
+3. **Disposition of the three demos** after extraction completes. Options:
+   - **Archive** to `examples/_archive/{ide-demo,story-workspace,db-explorer}/` — preserved for reference, removed from `pnpm ready` / dev-server cheat sheet / Playwright filter targets.
+   - **Delete** entirely — user has signaled willingness ("when we hit the mature stopping point, build from scratch") and the archive path adds clutter.
+   - **Default: DELETE.** User explicitly preferred rebuild-when-ready over preserve-as-reference. Git history retains them if anyone needs to look. If the user has any "issues I noticed in the demos" notes to capture before deletion, do that in `docs/demo-issues-for-rebuild.md` first.
+4. **Keep db-explorer's smoke spec?** It tests "db-explorer app boots" — pointless once db-explorer is deleted. **Default: DELETE alongside the app.**
+5. **Naming for the extraction roadmap phases.** Suggest `2.1 / 2.2 / 2.3` to continue the Icons run's numbering, OR start fresh at `1.1`. **Default: `1.1 / 1.2 / 1.3`** — it's a new roadmap doc (`docs/roadmap-e2e-harness.md`), not a continuation; fresh numbering matches the file scope.
 
 ## Friction / lessons
 
-Most lessons from the v2 overnight run live in `.claude/phase-orchestrator/{friction-notes,lessons}.md` and are already baked into v3 templates. Today's session added:
+Carry-forward from the Icons run that applies here:
 
-- **Sibling-project contamination is a real risk** — Cosmos workspace projects (`cosmos-figma-design-system`, `my-ladle`, `cosmos-creator`) have distinct tooling decisions. Memory + AGENTS.md invariants now guard against assuming sibling tooling exists in shell-system. Generalization: when authoring or reading any shell-system doc/plan/sub-roadmap, verify tool/host/framework references by grepping the repo before propagating.
-- **Phase 0 scaffolder + claim-verification clause works** — caught the schema-gap drift (beta_mode undocumented) AND made the right design call on IconButton based on file inspection. Pattern is generalizable.
-- **Pre-run drift audit of prior shipped phases is cheap and high-value** — 3 parallel Explore agents took under 5 min and verified the 9-for-9 claim. Worth doing before any derivative candidate run.
+- **v3.1 amendments are untested in a real run.** This is the first real run that exercises A12 (`phase-0-scaffolder.md`), A3 (Executor-commits-before-GREEN), A10 (`final_commit_stats`). Keep `beta_mode: true` and watch the skill-friction log closely. If A3's commit-before-GREEN has a subtle bug (empty diff handling, the renumbered Step 12 friction-capture interaction), you'll find out here.
+- **The library is consumer-stable by design.** When the e2e specs migrate from demo apps to harness, the test ASSERTIONS shouldn't change at all — only the harness around them. If you find yourself rewriting test logic, you're doing it wrong: copy the spec, swap the navigation target, done.
+- **Demos are filler, not the product.** User feedback on the three doomed demos: "way too much code," "swap window doesn't do anything," "update editor doesn't do anything," "fail with good intentions." Do NOT try to "fix" the demos during extraction. They are leaving. The extraction is about freeing the e2e tests, not improving the demos.
+- **`starter-workspace` (247 LOC) is the LOC bar** for the harness app. If the harness ends up > 500 LOC, you're inventing complexity. Each route should be the minimum library surface needed to run its scenario.
+- **Phase 0 source-doc drift caught in Icons run** — apply the same pre-publish grep-verification rules from A11 (`references/roadmap-conventions.md`'s "Pre-publish authoring rules"). Don't trust any file path you didn't grep for.
+- **`pnpm <script>` collision** (A2). If you write any new `predev` / `dev` / build script invocations, use `pnpm run <script>` to avoid the `pnpm docs` / `npm docs` hijack.
+- **Worktree allowlist** (A4). Integrator now allows ANY file under `.claude/orchestrate-roadmap/**` to be dirty on master at merge time — orchestrator owns the directory. R1 (biome.json ignores it) means biome won't fight orchestrator state edits.
 
-Watch-list for the Icons beta run (will surface in `skill-friction.md`):
-
-- Does the Phase 0 dispatch prompt shape generalize cleanly to a `templates/phase-0-scaffolder.md`, or is too much of it Icons-specific?
-- Does the claim-verification clause fire usefully during sub-phase work, or only at Phase 0?
-- Does the runner-book stale faster than the orchestrator can update it (cadence problem)?
-- Does any sub-agent surface friction that's actually a config-schema or DAG-shape gap, not a template ambiguity?
-- Does the `--shell-icon-size` token-policy open question turn into a real Critic objection?
-
-Two operational caveats carry over from the v2 run:
-
-- `pnpm lint` needs 8GB Node heap (`NODE_OPTIONS=--max-old-space-size=8192`); carried into `.claude/orchestrate-roadmap/config.json:17` for the drift-audit step.
-- Master `dist/` was rebuilt fresh midday today; should still be current at /clear time, but `pnpm build` if anything Phase 1.1 touches is uncertain.
+Carry-forward NOT applicable: nothing about icons-specific tsup wiring (A11's CSS-bundle rule) — extraction doesn't ship new primitives.
 
 ## Status snapshot
 
 ```
-master:                       2b9657c (handoff commit; pushed)
-origin/master:                2b9657c (in sync)
-working tree:                 12 changes ready to commit (drift-fix + Phase 0 scaffold)
-prior session HEAD:           1c373c2 (pre-overnight baseline)
-overnight run outcome:        9-for-9 phases shipped + drift audit 13/13 CLEAN (and re-verified today)
-new skill location:           ~/.claude/skills/orchestrate-roadmap/ (v3, templates v1)
-new skill registered:         yes — visible in available-skills as `orchestrate-roadmap`
-target candidate:             Icons (1 of 4 future-work candidates)
-Icons sub-roadmap:            docs/roadmap-icons-primitives.md (237 lines, 2 sub-phases: 1.1 primitives, 1.3 example-app migration)
-Icons sub-phases:             1.1 pending → 1.3 pending (1.2 IconButton DROPPED on design grounds)
-Icons run shape:              user-monitored (NOT overnight); beta mode active; runner-book live
-config flags:                 policy.beta_mode:true, policy.gemini_consult_before_unfixable:true, stall_watchdog_threshold_min:25
-estimated wall-clock:         ~30–60 min
-gate:                         pnpm ready (~30s; 336 tests, all green) — confirmed on master pre-Phase-0
-skill-friction.md preseeded:  1 entry (beta_mode schema gap)
-today's plan file:            /Users/ryanpederson/.claude/plans/gleaming-dancing-ember.md (executed)
-prior plan file:              /Users/ryanpederson/.claude/plans/silly-beaming-riddle.md (executed via gleaming-dancing-ember)
-post-icons:                   produce skill-amendments.md → user approves → apply → bump v3.1 → pick next candidate (Disclosure recommended)
-phase worktrees on disk:      none (no worktrees created yet for Icons)
-phase branches on disk:       none
-master dist/ fresh:           yes (rebuilt 2026-05-16 midday)
+master:                       546e67d (pushed, in sync with origin/master)
+working tree:                 clean
+last completed run:           Icons (Phase 1.1 + 1.3 + v3.1 beta loop). See RUN-COMPLETE.md.
+icons-run status:             DEFERRED, NOT stale. All commits land; this candidate is paused, not abandoned.
+next candidate:               e2e-harness extraction
+new roadmap doc to author:    docs/roadmap-e2e-harness.md (does NOT exist yet)
+target harness location:      tests/e2e-app/ (default; user may redirect to examples/test-harness/)
+demos to extract from:        examples/{ide-demo,story-workspace,db-explorer}
+demos to preserve:            examples/starter-workspace (canonical minimal-consumer reference, untouched)
+e2e specs total:              14 (7 ide-demo + 6 story-workspace + 1 db-explorer)
+e2e specs estimate to migrate: 8-10 (library-feature specs)
+e2e specs estimate to delete: 3-4 (smoke + irrelevant)
+e2e specs candidate for vitest: 0-2 (audit-time decision)
+demos disposition default:    DELETE post-extraction (user-signaled rebuild-when-ready)
+skill version:                v3.1 (templates: executor v2, critic v2, integrator v2, reflection v2, drift-auditor v2, phase-0-scaffolder v1; troubleshooter v1, probe v1, amender v1)
+skill in git:                 NO (~/.claude/skills/ is not a repo); template-history.md in shell-system is canonical change record
+deferred:                     A13 (auto-amend trigger refinement). Hold for v3.2 after this run validates A7+A8.
+beta_mode:                    must stay TRUE for this run (validates v3.1 amendments in their first real exercise)
+artifacts-dir archiving:      Icons run artifacts (skill-friction/lessons/friction-notes/runner-book/template-history) move to .claude/orchestrate-roadmap/icons-run-archive/ before fresh files emit for the harness run
+pre-run drift fix:            none needed; master is green per Icons-run drift audit
+operational caveats:          NODE_OPTIONS=--max-old-space-size=8192 for pnpm lint (already in config.json:17); pnpm ready ~30s; biome ignores .claude/orchestrate-roadmap/** since commit 20ea637
+phase branches preserved:     phase/1.1-icon-primitives, phase/1.3-icons-migration (do not delete)
+phase worktrees preserved:    .claude/worktrees/phase-1.1-icon-primitives, .claude/worktrees/phase-1.3-icons-migration (remove with git worktree remove if cleaning)
 ```
