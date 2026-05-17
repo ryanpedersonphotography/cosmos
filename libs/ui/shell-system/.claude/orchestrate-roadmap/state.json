@@ -4,14 +4,15 @@
   "last_updated": "2026-05-16T18:11:16-05:00",
 
   "template_versions": {
-    "executor": "v1",
-    "critic": "v1",
+    "executor": "v2",
+    "critic": "v2",
     "troubleshooter": "v1",
-    "integrator": "v1",
-    "reflection": "v1",
+    "integrator": "v2",
+    "reflection": "v2",
     "probe": "v1",
     "amender": "v1",
-    "drift-auditor": "v1"
+    "drift-auditor": "v2",
+    "phase-0-scaffolder": "v1"
   },
 
   "failure_patterns": [],
@@ -190,6 +191,11 @@
       "ts": "2026-05-16T18:11:16-05:00",
       "event": "run_complete",
       "detail": "RUN-COMPLETE.md written; watchdog stopped; master ahead 6 of origin (not pushed)"
+    },
+    {
+      "ts": "2026-05-16T19:52:47-05:00",
+      "event": "skill_amendments_applied",
+      "detail": "v3 → v3.1; 12 of 13 amendments applied (A1–A12), A13 deferred to v3.2 per user; R1 biome.json ignore applied as separate repo commit; template-history.md updated with per-amendment records; template_versions bumped (executor/critic/integrator/reflection/drift-auditor v1→v2, new phase-0-scaffolder v1)"
     }
   ]
 }
