@@ -29,6 +29,8 @@ Categorical listing of exports from `src/index.ts`. Source folder shown in itali
 - Play _(`./icons`)_
 - Reveal _(`./disclosure`)_
 - ShellRegionToggle _(`./disclosure`)_
+- CommandContributor _(`./commands`)_
+- CommandRegistryProvider _(`./commands`)_
 
 ## Hooks
 
@@ -45,6 +47,7 @@ Categorical listing of exports from `src/index.ts`. Source folder shown in itali
 - usePanelCallbackRef _(`./split-surface`)_
 - useSavedToolConfigurations _(`./tool-catalog`)_
 - useDisclosure _(`./disclosure`)_
+- useCommandRegistry _(`./commands`)_
 
 ## Factories
 
@@ -54,6 +57,7 @@ Categorical listing of exports from `src/index.ts`. Source folder shown in itali
 - defineTool _(`./tool-catalog`)_
 - defineConfiguration _(`./tool-catalog`)_
 - makePanelSpecFromToolPick _(`./tool-catalog`)_
+- createCommandRegistry _(`./commands`)_
 
 ## Utilities
 
@@ -136,3 +140,10 @@ Categorical listing of exports from `src/index.ts`. Source folder shown in itali
 - RevealProps _(`./disclosure`)_
 - RevealMountPolicy _(`./disclosure`)_
 - ShellRegionToggleProps _(`./disclosure`)_
+- CommandDescriptor _(`./commands`)_
+- CommandRegistry _(`./commands`)_
+- CommandCatalog _(`./commands`)_
+- RegisterCommandOptions _(`./commands`)_
+- UseCommandRegistryResult _(`./commands`)_
+- CommandContributorProps _(`./commands`)_
+- CommandRegistryProviderProps _(`./commands`)_

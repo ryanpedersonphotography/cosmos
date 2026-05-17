@@ -147,3 +147,19 @@ export type {
   RevealMountPolicy,
   ShellRegionToggleProps,
 } from './disclosure';
+
+export {
+  useCommandRegistry,
+  CommandContributor,
+  createCommandRegistry,
+  CommandRegistryProvider,
+} from './commands';
+export type {
+  CommandDescriptor,
+  CommandRegistry,
+  CommandCatalog,
+  RegisterCommandOptions,
+  UseCommandRegistryResult,
+  CommandContributorProps,
+  CommandRegistryProviderProps,
+} from './commands';

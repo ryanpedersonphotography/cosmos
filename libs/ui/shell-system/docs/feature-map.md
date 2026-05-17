@@ -93,3 +93,11 @@ The "Referenced by" column comes from grep — it proves the symbol name appears
 - **Exports (types):** UseDisclosureOptions, UseDisclosureResult, UseDisclosureTriggerProps, UseDisclosureContentProps, RevealProps, RevealMountPolicy, ShellRegionToggleProps
 - **Files:** index.ts, reveal.tsx, shell-region-toggle.tsx, types.ts, use-disclosure.ts
 - **Referenced by:** examples/starter-workspace
+
+## commands
+
+- **Owns:** `src/commands/`
+- **Exports (values):** useCommandRegistry, CommandContributor, createCommandRegistry, CommandRegistryProvider
+- **Exports (types):** CommandDescriptor, CommandRegistry, CommandCatalog, RegisterCommandOptions, UseCommandRegistryResult, CommandContributorProps, CommandRegistryProviderProps
+- **Files:** command-contributor.tsx, command-registry-context.tsx, create-command-registry.ts, index.ts, types.ts, use-command-registry.ts
+- **Referenced by:** _no examples_
