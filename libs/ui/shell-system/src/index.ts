@@ -163,3 +163,6 @@ export type {
   CommandContributorProps,
   CommandRegistryProviderProps,
 } from './commands';
+
+export { useKeybinding } from './keybindings';
+export type { KeyMatch, UseKeybindingOptions } from './keybindings';

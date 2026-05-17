@@ -48,6 +48,7 @@ Categorical listing of exports from `src/index.ts`. Source folder shown in itali
 - useSavedToolConfigurations _(`./tool-catalog`)_
 - useDisclosure _(`./disclosure`)_
 - useCommandRegistry _(`./commands`)_
+- useKeybinding _(`./keybindings`)_
 
 ## Factories
 
@@ -147,3 +148,5 @@ Categorical listing of exports from `src/index.ts`. Source folder shown in itali
 - UseCommandRegistryResult _(`./commands`)_
 - CommandContributorProps _(`./commands`)_
 - CommandRegistryProviderProps _(`./commands`)_
+- KeyMatch _(`./keybindings`)_
+- UseKeybindingOptions _(`./keybindings`)_

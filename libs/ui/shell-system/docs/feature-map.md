@@ -101,3 +101,11 @@ The "Referenced by" column comes from grep — it proves the symbol name appears
 - **Exports (types):** CommandDescriptor, CommandRegistry, CommandCatalog, RegisterCommandOptions, UseCommandRegistryResult, CommandContributorProps, CommandRegistryProviderProps
 - **Files:** command-contributor.tsx, command-registry-context.tsx, create-command-registry.ts, index.ts, types.ts, use-command-registry.ts
 - **Referenced by:** _no examples_
+
+## keybindings
+
+- **Owns:** `src/keybindings/`
+- **Exports (values):** useKeybinding
+- **Exports (types):** KeyMatch, UseKeybindingOptions
+- **Files:** index.ts, match-event.ts, parse-key.ts, types.ts, use-keybinding.ts
+- **Referenced by:** _no examples_
