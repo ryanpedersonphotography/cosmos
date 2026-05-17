@@ -1,84 +1,77 @@
-**Status:** Disclosure / Reveal Behavior Primitives **SHIPPED** end-to-end (`useDisclosure` + `<Reveal>` + `<ShellRegionToggle>` exported in `src/index.ts`; master `744a6d9`, pushed to origin). v3.3 skill amendments **APPLIED + RECORDED** (A17 style-prop precedence convention; A18 JSDoc spec-ambiguity escape hatch). Next candidate is **IDE-Style Behavior Primitives** (parent roadmap `docs/roadmap-interaction-primitives.md:697+`). Scaffold + run via `/orchestrate-roadmap` v3.3 has NOT started; this is the handoff to a fresh agent to do `/plan` → archive → scaffold → run → drift audit → beta loop.
+**Status:** IDE-Style Behavior Primitives **3 of 6 phases SHIPPED** to master (`useCommandRegistry` `c5e0db1`, `useKeybinding` `6d13cba`, `useActiveView` `8989440`). Run paused mid-flight at the 3/6 boundary for context-budget reasons — orchestrator burned through too much context running full doubled dispatch on 3 phases. Remaining 3 phases (1.4 Toast, 1.5 Dialog, 1.6 Tooltip) need a fresh session to ship. v3.3 first-real-run signals already captured: A18 escape hatch validated 7+ times across the 3 phases (zero troubleshooter cycles); verifier role 2/2 confidence on v3.4 amendment to make it conditional.
 **Last updated:** 2026-05-17
 
 ## Goal
 
-Run the **IDE-Style Behavior Primitives** candidate through `/orchestrate-roadmap` v3.3 as ONE run, 6 phases:
-1. `useCommandRegistry` — composable directory of named commands keyed by id; ADR-0002 type-erasure at the registry boundary (mirrors `ToolRegistry` / `DockSurface` patterns).
-2. `useKeybinding` — declarative `{ key, command, when }` bindings; composes with the registry.
-3. `useActiveView` — focus management / active-view tracking; routes shortcuts; restores on layout change.
-4. `<Toast>` — `aria-live` queueable notification surface.
-5. `<Dialog>` — focus trap + restore + escape key + `aria-modal`.
-6. `<Tooltip>` — anchored hover/focus-driven hint primitive.
+Resume the IDE-Style Behavior Primitives run by completing **Phases 1.4–1.6** (Toast, Dialog, Tooltip) in a fresh session. Each carries A17 (style-prop precedence) callouts and A18 spec-ambiguity forks per `docs/roadmap-ide-behaviors.md`. Strict-sequential per the run's DAG (all three depend on 1.1+1.2+1.3, already merged).
 
-This is the **first real exercise of v3.3** — specifically `templates/executor.md` v3 + `templates/critic.md` v3 (A18 JSDoc spec-ambiguity escape hatch) and the `references/roadmap-conventions.md` A17 subsection that Phase 0 scaffolder will surface for Toast/Dialog/Tooltip (all three accept `style` AND manage their own inline styles).
-
-Order dependency: `useCommandRegistry` is foundational for `useKeybinding`, which is foundational for `useActiveView`. Toast/Dialog/Tooltip are independent of each other but ALL depend on the first three (the active-view notion routes shortcuts that command-palette tools eventually use; toast/dialog/tooltip don't need it directly but the run sequences them after for consistency). Scope is intentionally NOT in scope for this run: command palette itself (parent doc says it's a tool, not a primitive), MCP Server (parent doc line 755+; defer until after Phase 5d).
+After 1.6 ships: drift audit + `RUN-COMPLETE.md` overwrite + post-run beta loop (the v3.4 amendment on conditional verifier is the headline item).
 
 ## Where things stand
 
-### On-disk artifacts (already committed + pushed; `origin/master @ 744a6d9`)
+### On-disk artifacts (committed + on master; not yet pushed to origin)
 
-**From the disclosure-primitives run (this prior session):**
-- `RUN-COMPLETE.md` — final report for the Disclosure run. Reads cold; review for v3.2 amendment validation history + 3 friction-notes that carry forward.
-- `docs/roadmap-disclosure.md` — completed sub-roadmap (3 phases 1.1/1.2/1.3 — all merged).
-- `.claude/orchestrate-roadmap/state.json` — Disclosure run state, all 3 phases marked `completed`. WILL be archived in next session's Step 5 + replaced by Phase 0 scaffolder for IDE-Style Behaviors.
-- `.claude/orchestrate-roadmap/drift-audit.md` — Disclosure run drift audit, CLEAN 13/13.
-- `.claude/orchestrate-roadmap/skill-amendments.md` — **CANONICAL CHANGE RECORD for v3.3** (A17 + A18). The skill dir `~/.claude/skills/orchestrate-roadmap/` is NOT a git repo; this file is the only durable record of v3.3 edits.
-- `.claude/orchestrate-roadmap/{lessons,friction-notes,skill-friction,template-history,runner-book}.md` — Disclosure run artifacts; will be archived next session before fresh artifacts emit.
-- `.claude/orchestrate-roadmap/{icons-run-archive,e2e-harness-run-archive}/` — prior run archives preserved.
-- `.claude/worktrees/phase-1.{1,2,3}-*` — Disclosure phase worktrees preserved; remove with `git worktree remove` when ready (not blocking).
+Master HEAD at `8989440`. 4 commits ahead of `origin/master` (`f26cedd`, `23156a3`, `c5e0db1`, `6d13cba`, `8989440` — five commits actually since `eebd8c5` was the prior handoff).
 
-### Commits since prior handoff was written (`d7d5ab1..744a6d9`)
+**Run artifacts at `.claude/orchestrate-roadmap/`:**
+- `state.json` — phases 1.1/1.2/1.3 = `completed`; 1.4/1.5/1.6 = `pending` (all unblocked since deps satisfied); template_versions snapshot intact; reflection field populated for 1.1/1.2 (1.3 reflection in flight — see "Async tasks in flight" below).
+- `friction-notes.md` — populated by 1.1+1.2 critics' SOFT-OBSERVATIONs that warranted cross-phase capture (the v3.3 first-real-run friction-notes propagate forward).
+- `lessons.md` — three lessons (one per completed phase) chronological.
+- `skill-friction.md` — CRITICAL for the post-run beta loop. Contains:
+  - 11 source-doc claim verifications from Phase 0 (zero drift).
+  - 8 template-friction observations from Phase 0 scaffold (A14 bundle confirmation).
+  - **v3.4 amendment recommendation on conditional verifier** — 2/2 confidence after 1.1+1.2; in-flight invocation on 1.3 documented.
+  - 1.1 soft observation on idempotency test gap (informational).
+- `runner-book.md` — orchestrator's checklist for the run.
+- `template-history.md` — empty (no auto-amendments fired this run; threshold is 3 confirmed template-issue rediscoveries, count remains 0).
+- `disclosure-run-archive/` — prior Disclosure run's artifacts (preserved per A14(c)).
+- `gemini-consult.sh` + `gemini-consults/` — preserved.
+- `config.json` — set up for `shell-system ide-behaviors`; 12 non-negotiables; CHECK_ADR_BASELINE description predicts the +1 disable in 1.1 (which landed exactly as predicted — `src/commands/types.ts` introduces 1 new `eslint-disable @typescript-eslint/no-explicit-any` per ADR-0002).
 
-9 commits, oldest → newest:
+**Roadmap source:** `docs/roadmap-ide-behaviors.md` (63KB; 6 sub-phases authored by Phase 0 scaffolder). A17 callouts in 1.4/1.5/1.6 sections present; 5 A18 spec-ambiguity forks left unresolved per design.
 
-```
-fd805e0 Archive e2e-harness-extraction run artifacts before Disclosure scaffold
-9e855ea Phase 0 scaffold — Disclosure / Reveal Behavior Primitives
-fbb97d5 useDisclosure headless hook
-a334e83 Document phase 1.1 reflection (orchestrate-roadmap)
-e020a2d Reveal component + mount policy
-e7e5280 Document phase 1.2 reflection (orchestrate-roadmap)
-0bfe39b ShellRegionToggle + starter-workspace wiring
-24f0b67 Document phase 1.3 reflection (orchestrate-roadmap)
-1f98837 RUN-COMPLETE — disclosure-primitives orchestrate-roadmap run final report
-744a6d9 v3.3 amendments — A17 + A18 applied to orchestrate-roadmap skill
-```
+**Worktrees preserved (per skill convention, do NOT remove):**
+- `.claude/worktrees/phase-1.1-use-command-registry/` (branch `phase/1.1-use-command-registry`, commit `c5e0db1`)
+- `.claude/worktrees/phase-1.2-use-keybinding/` (branch `phase/1.2-use-keybinding`, commit `6d13cba`)
+- `.claude/worktrees/phase-1.3-use-active-view/` (branch `phase/1.3-use-active-view`, commit `8989440`)
+- 9 prior-run worktrees still preserved (Icons / e2e-harness / Disclosure runs). Not blocking.
 
-### Library surface AFTER Disclosure (IDE-Style Behaviors-relevant baseline)
+### Library surface after 3/6 phases shipped
 
-Verified at `744a6d9`:
-- `src/disclosure/{use-disclosure.ts,reveal.tsx,shell-region-toggle.tsx,types.ts,index.ts}` — NEW primitives the next run can compose against if a UI surface needs them (e.g., `<Dialog>` may internally use `useDisclosure({ open, onOpenChange })` for its show/hide state machine; `<Reveal>` could power Toast enter/leave; `<ShellRegionToggle>` is unrelated but its `aria-pressed` precedent matters for Toast dismissal semantics).
-- `src/shell/` (`useShell`, `Shell`) + `src/panel/` (`Panel`, `PanelAction`, `usePanelContextMenu`) + `src/tool-catalog/` (`createToolRegistry`, `ToolHost`, `AddToolMenu`) — existing primitives the registry/keybinding/active-view phases will mirror.
-- `src/persistence/use-versioned-storage.ts` — second controlled/uncontrolled reference (already known; mirrored by `useDisclosure`).
-- `src/icons/` — `ChevronDown`, `ChevronRight`, `Gear`, etc. Available for Toast/Dialog/Tooltip default icons.
-- `src/tokens/foundation.css` — generated from `tokens/foundation.json`. Motion tokens `--shell-dur-fast` / `--shell-dur-med` / `--shell-ease` available; Toast/Dialog enter-leave can reuse (per A17 the Phase 0 scaffolder should explicitly state style-prop precedence when authoring Toast/Dialog/Tooltip sections).
-- `src/index.ts` — current public API surface. New IDE-Style Behaviors exports append here at end-of-phase per existing convention.
-- `tests/e2e-app/` — the harness; new routes for IDE-Style Behaviors slot in here. Existing routes after Disclosure: `/disclosure-hook`, `/reveal-mount-policy`, `/region-toggle` plus the original e2e-harness routes.
-- `examples/starter-workspace/src/App.tsx` — canonical minimal consumer; got a `<ShellRegionToggle>` button this prior session. The minimal-edit precedent applies if IDE-Style Behaviors needs a consumer demo (e.g., Toast triggered by a starter-workspace toolbar button).
+New exports at `src/index.ts`:
+- **From 1.1**: `useCommandRegistry`, `<CommandContributor>`, `CommandDescriptor`, `CommandRegistry`, `createCommandRegistry`, `UseCommandRegistryResult`, `RegisterCommandOptions`, registry context.
+- **From 1.2**: `useKeybinding`, `UseKeybindingOptions`, `parseKey`, `matchEvent`.
+- **From 1.3**: `useActiveView`, `<ActiveViewProvider>`, `ActiveViewProviderProps`, `setActiveView` (imperative escape hatch).
 
-### Parent roadmap source (canonical IDE-Style Behaviors scope)
+Composition contracts emerged:
+- 1.2 → 1.1: `useKeybinding` calls `useCommandRegistry().run(command)` (positional id+args; throws on unknown id; 1.2 wraps in try/catch + dev-warn).
+- 1.3 → dockview: `<ActiveViewProvider dockviewApi={...}>` subscribes to `onDidActivePanelChange`, exposes `activeViewId` via context. Also accepts controlled `activeViewId` prop + imperative `setActiveView` escape hatch for non-dockview consumers.
+- 1.4/1.5/1.6 (NOT YET SHIPPED) will compose with 1.3 for active-view-aware behavior (Toast scoping, Dialog focus context, Tooltip placement context).
 
-`docs/roadmap-interaction-primitives.md:697+` — "Candidate: IDE-Style Behavior Primitives". 6 sub-primitives listed with Shape + ADR notes. Sequencing declared: `useCommandRegistry → useKeybinding → useActiveView → {Toast, Dialog, Tooltip}`. No stale path references (parent doc does NOT mention deleted `examples/ide-demo/`; builds fresh on layout/tool-catalog/persistence). Defer rationale on line 746 prioritizes the first 3 as high-leverage; the user has chosen to ship all 6 in one run anyway.
+### v3.3 first-real-run validation — outcomes captured
 
-### Skill state after the v3.3 loop
-
-| File | Version |
+| Validation target | Outcome (after 3/6 phases) |
 |---|---|
-| `~/.claude/skills/orchestrate-roadmap/SKILL.md` | preamble still says `v3.1` (not bumped this loop; tracking via per-template markers) |
-| `templates/executor.md` | **v3 (A18)** |
-| `templates/critic.md` | **v3 (A18)** |
-| `references/roadmap-conventions.md` | per-subsection-labeled; `v3.3 — A17 (Style-prop precedence)` added |
-| `templates/integrator.md` | v2 (unchanged this loop) |
-| `templates/reflection.md` | v2 (unchanged) |
-| `templates/drift-auditor.md` | v2 (unchanged) |
-| `templates/phase-0-scaffolder.md` | v2 (unchanged) |
-| `templates/troubleshooter.md` | v1 (unchanged) |
-| `templates/probe.md` | v1 (unchanged) |
-| `templates/amender.md` | v1 (unchanged) |
+| A18 escape hatch (executor v3 + critic v3) | **VALIDATED** — fired 7+ times across the 3 phases (1.1 register-cleanup-vs-imperative=BOTH; 1.2 platform-detection=navigator.platform; 1.2 preventDefault-escape-via-when-false; 1.3 focus-model=dockview-event-bridge+escape-hatch; +3 minor in critics' soft observations). Critic-A + Critic-B treated all as SOFT-OBSERVATION not CONCERN per CHECK_8 A18 paragraph. **ZERO troubleshooter cycles.** |
+| A17 surfacing in 1.4/1.5/1.6 sections of sub-roadmap | **VALIDATED at Phase 0 scaffold** — verbatim style-prop precedence clauses + required unit-test clauses in all 3 sections (visible in `docs/roadmap-ide-behaviors.md`). NOT YET EXERCISED at executor time (1.4-1.6 unshipped). |
+| Auto-amend threshold (3 confirmed template-issue rediscoveries) | **NOT TRIGGERED** — 0 troubleshooter cycles, 0 template-issue classifications across the 3 phases. The auto-amend rule got no signal this run; A13 remains untested. |
+| Stall watchdog | Fired correctly (state.json mtime > 25min during the AskUserQuestion wait between 1.1 and 1.2). |
+| Verifier (NEW role, first exercise this run) | **FULL ROLE-OVERLAP confirmed 2/2** on clean FF + both critics PASS. Verifier itself recommends conditional invocation. Skipped on 1.3 as in-flight invocation. **v3.4 amendment is the headline post-run item.** |
+| Doubled dispatch shape | Honored on 1.1 + 1.2 fully (probes 5/4, critics 2 parallel, verifier 1, reflection 1). 1.3 dropped verifier per recommendation. |
 
-`beta_mode` stays TRUE for the next run — v3.3 amendments have ONLY been validated by file-on-disk inspection, NOT exercised in a real run. IDE-Style Behaviors is the first real exercise.
+### Decisions captured (no user action needed)
+
+- **DAG = strict sequential** (per user kickoff choice).
+- **All 4 spec ambiguities** left to executor's A18 escape hatch (per user kickoff choice).
+- **Verifier conditional** (in-flight v3.4 invocation, documented in skill-friction.md).
+- **Phase numbering 1.1–1.6 fresh** for this run.
+- **Sub-roadmap at `docs/roadmap-ide-behaviors.md`** as decided.
+
+### Async tasks possibly still in flight
+
+When this handoff was written:
+- 1.3 Reflection agent `a7d0c1de39c2ecd47` was dispatched in background and may not have completed yet. Check by reading `.claude/orchestrate-roadmap/lessons.md` — if there's a `1.3` bullet line, reflection completed. If not, the fresh session may need to skip 1.3 reflection or dispatch it manually with the outcomes summary from this handoff.
+- Stall watchdog `bm9kkmf0r` is persistent and will stop when the session ends or is explicitly TaskStop'd.
 
 ## Resume instructions
 
@@ -86,109 +79,85 @@ A fresh agent picking this up should:
 
 1. **Read this handoff fully.**
 
-2. **Confirm session state.** CWD = `/Users/ryanpederson/Cosmos/shell-system`. `git log -1 --oneline` reads `744a6d9 v3.3 amendments — A17 + A18 applied to orchestrate-roadmap skill`. `git status` clean. `git rev-list --count origin/master..master` returns `0`.
+2. **Confirm session state.** CWD = `/Users/ryanpederson/Cosmos/shell-system`. `git log -1 --oneline` should be `8989440 useActiveView + <ActiveViewProvider>`. `git status` clean (or only `.claude/orchestrate-roadmap/state.json` dirty if reflection updated it). `git rev-list --count origin/master..master` returns `5`.
 
-3. **Verify v3.3 amendments landed** (4 quick checks before relying on them):
-   - `head -1 ~/.claude/skills/orchestrate-roadmap/templates/executor.md` → should contain `v3` and reference A18.
-   - `head -1 ~/.claude/skills/orchestrate-roadmap/templates/critic.md` → should contain `v3` and reference A18.
-   - `grep "Style-prop precedence" ~/.claude/skills/orchestrate-roadmap/references/roadmap-conventions.md` → 1 match.
-   - `grep "JSDoc-documented ambiguity" ~/.claude/skills/orchestrate-roadmap/templates/critic.md` → 1 match.
-   If any of those return zero or stale, check `.claude/orchestrate-roadmap/skill-amendments.md` (the canonical record) and re-apply the edits using the verbatim paragraphs documented there.
+3. **Verify reflection on 1.3 completed.** Check `.claude/orchestrate-roadmap/lessons.md` for a `- **1.3** (non-issue, commit 8989440): ...` line. If missing, the background reflection died — dispatch it manually with the outcomes from this handoff's "Phase 1.3" section, OR write a one-liner yourself (`Executor can ADD options beyond spec's enumerated forks when probe findings reveal them — useActiveView used dockview's onDidActivePanelChange as a 4th option beyond the spec's 3-fork list`).
 
-4. **Invoke `/plan` to scope the IDE-Style Behaviors run.** The user has pre-decided ONE run, 6 phases (see Goal section above) — `/plan` should still walk through the per-phase design decisions (focus-management semantics, ADR-0002 application at the registry boundary, Toast a11y conventions, Dialog focus-trap mechanics, Tooltip dismissal semantics). Default sequencing: 1.1 `useCommandRegistry` → 1.2 `useKeybinding` → 1.3 `useActiveView` → 1.4 Toast → 1.5 Dialog → 1.6 Tooltip. The `/plan` output should set the stage for the Phase 0 scaffolder dispatch in Step 6.
+4. **Verify state.json reflects 3 completed phases + 3 pending.** `python3 -c "import json; s=json.load(open('.claude/orchestrate-roadmap/state.json')); [print(p['id'], p['status']) for p in s['phases']]"` should show 1.1/1.2/1.3 completed; 1.4/1.5/1.6 pending.
 
-5. **Archive the Disclosure run artifacts** (mirrors the pre-Disclosure session's e2e-harness archive step). Run BEFORE Phase 0 scaffolding:
-   ```bash
-   mkdir -p .claude/orchestrate-roadmap/disclosure-run-archive
-   mv .claude/orchestrate-roadmap/{state.json,runner-book.md,lessons.md,friction-notes.md,skill-friction.md,skill-amendments.md,drift-audit.md,template-history.md} .claude/orchestrate-roadmap/disclosure-run-archive/
-   ```
-   Keep in place (idempotent per A14(c)): `config.json`, `gemini-consult.sh`, `gemini-consults/`. Commit the archive move BEFORE scaffolding.
+5. **Begin Phase 1.4 (Toast)** via the orchestrate-roadmap skill OR by manual dispatch following the pattern this run established:
+   - 5 probes (in state.json's `phases[3].probes`) in parallel: aria-live precedent, reduced-motion precedent, motion-token-prefix validation, useDisclosure-composability, A17-style-precedence-jsdoc-phrase.
+   - 1 Executor (foreground, ~10-20 min).
+   - 2 critics in parallel (Critic-A standard 8 checks; Critic-B A17 quality + adjacency + harness + Shape fidelity). **A17 quality is the load-bearing check here** — verify the Toaster's JSDoc on `ToasterProps['style']` names the precedence rule + cites A17, AND the unit test passes a colliding `style={{ transform: ... }}` prop and asserts consumer wins.
+   - Integrator (FF merge).
+   - **Verifier conditional**: SKIP if FF + both critics PASS (per in-flight v3.4); RUN if non-trivial integration.
+   - Reflection (background OK).
 
-6. **Scaffold the Phase 0 sub-roadmap** using `~/.claude/skills/orchestrate-roadmap/templates/phase-0-scaffolder.md` (still v2 — was not amended in the v3.3 loop). Dispatch via Agent with the full claim-verification clause + design-grounds drop reasoning + Step 0a biome pre-flight + idempotent gemini-consult.sh handling. Emit:
-   - `docs/roadmap-ide-behaviors.md` — sub-roadmap with per-phase Files-to-edit / Files-NOT-to-touch / Design constraints / Verification / Probes for 1.1–1.6. **Per A17:** Phase 0 scaffolder MUST surface style-prop precedence in the Toast / Dialog / Tooltip sections (all 3 accept `style` AND manage their own inline styles).
-   - `.claude/orchestrate-roadmap/state.json` — pre-initialized with 6 phases AND `reflection: null` per phase (A14(b)). Template versions snapshot: executor v3, critic v3, integrator v2, reflection v2, drift-auditor v2, phase-0-scaffolder v2; troubleshooter v1, probe v1, amender v1.
-   - Fresh `friction-notes.md` / `lessons.md` / `skill-friction.md` / `runner-book.md` / `template-history.md` for the new run.
-   - `config.json` — update `project_name` to `"shell-system ide-behaviors"`, `roadmap_doc_path` to `/Users/ryanpederson/Cosmos/shell-system/docs/roadmap-ide-behaviors.md`. Refresh `non_negotiables_for_executor` — drop Disclosure-specific lines, add IDE-Style Behaviors-specific (ADR-0002 type-erasure at registry boundary; focus management respects dockview semantics; controlled/uncontrolled variants per existing project convention; no Radix / Headless UI / Ariakit per AGENTS.md:20; consumer-style precedence per A17 for any primitive with both `style` AND component-managed inline styles). Keep `beta_mode: true`, `gemini_consult_before_unfixable: true`, stall watchdog at 25 min.
+6. **Phase 1.5 (Dialog)** after 1.4 merges. Same pattern. A18 site is `inert` attribute vs `aria-hidden` strategy. A17 site is `<Dialog>` backdrop/positioning inline styles vs consumer style.
 
-7. **Pre-flight commit Phase 0 scaffold artifacts** (standard pattern from prior runs).
+7. **Phase 1.6 (Tooltip)** after 1.5 merges. A18 site is dismissal semantics (outside-click/blur/escape combination). A17 site is anchored-positioning inline styles vs consumer style.
 
-8. **Invoke `/orchestrate-roadmap`.** First real run of v3.3. Watch:
-   - **A18 (executor v3 + critic v3) JSDoc-ambiguity escape hatch.** IDE-Style Behaviors WILL hit several spec-ambiguity forks — Toast `onClose` replace-vs-supplement, Dialog `onConfirm` shape, Tooltip dismissal semantics, useCommandRegistry's `register/unregister` shape vs `useEffect` return convention. Expected: Executor picks + documents in JSDoc; Critic emits SOFT-OBSERVATION; zero troubleshooter cycles. If a troubleshooter cycle fires on an ambiguity-resolution, that's a real CONCERN (contract break) — investigate.
-   - **A17 (conventions style-prop precedence).** Verify the scaffolder surfaced this when authoring Toast / Dialog / Tooltip sections. If missing in `roadmap-ide-behaviors.md`, the Phase 0 scaffolder didn't read the updated conventions; capture in `skill-friction.md` as v3.3-A17 regression.
-   - **Stall watchdog (25 min).** 6 phases means more chances for a stall. Toast/Dialog phases are the most likely to require a focus-trap design call mid-execution.
-   - **Auto-amend threshold.** Still 3 confirmed template-issue rediscoveries. Zero this run is target. A13 (auto-amend rule-change deferred 3 times) finally gets signal if 3+ cross-phase rediscoveries fire here.
+8. **Drift audit** via `templates/drift-auditor.md` as the last sub-agent (read-only, 13 checks).
 
-9. **Monitor.** Per-phase wall-clock similar to Disclosure: ~3-7 min Executor + ~1-2 min Critic + ~30s Integrator + ~1 min Reflection. End with drift audit + `RUN-COMPLETE.md` overwrite.
+9. **`RUN-COMPLETE.md` overwrite** with v3.3 first-real-run validation summary. Include the verifier overlap finding (2/2 → 3/3 if 1.4/1.5/1.6 verifiers also overlap; or amended if any catches drift the critics miss).
 
-10. **Post-run beta loop.** Read `.claude/orchestrate-roadmap/skill-friction.md`, propose v3.3 → v3.4 amendments via `skill-amendments.md`, user approves, apply.
+10. **Post-run beta loop.** Read `skill-friction.md` end-to-end, propose v3.3 → v3.4 amendments via a new `skill-amendments.md`, user approves, apply. The HEADLINE amendment is conditional-verifier; check for other items captured during 1.4-1.6.
+
+11. **Push to origin/master** ONLY after user approves the run-complete report and any v3.4 amendments. The run currently has 5 unpushed commits.
 
 ## Decisions awaiting user
 
-The next session should surface these via `AskUserQuestion` (defaults noted). The user-decision about scope (ONE run, 6 phases) is already locked in the Goal — don't re-surface that.
+1. **Verifier permanent rule**. Run has 2/2 confidence on "skip verifier for clean FF + both critics PASS". If 1.4-1.6 stay clean, that's 5/5 confidence; v3.4 amendment is high-conviction. If even one phase produces a non-trivial integration (a real rebase, a critic-fail-then-resolved cycle), the rule needs nuance. **Default: codify as v3.4 amendment after the run completes; let 1.4-1.6 finish before deciding.**
 
-1. **Phase numbering** → fresh `1.1 / 1.2 / 1.3 / 1.4 / 1.5 / 1.6` (new roadmap doc, file-scoped). **Default: fresh.**
+2. **Push frequency**. 5 commits unpushed. Push now (before 1.4-1.6) OR wait until the full run completes + v3.4 amendments applied? **Default: wait until run-complete + amendments**, mirror prior runs' pattern.
 
-2. **Sub-roadmap path** → `docs/roadmap-ide-behaviors.md`. **Default: as-named.**
+3. **Continue with doubled-critic dispatch on 1.4-1.6** OR drop back to 1-critic since v3.3 validation is essentially complete? **Default: continue doubled-critic.** Critic-B has caught real soft observations on every phase that Critic-A didn't surface (preventDefault unconditional adjacency on 1.2; Shape-block fidelity on 1.3); the angle-split is earning its keep even when no CONCERNs fire.
 
-3. **DAG declaration for Toast/Dialog/Tooltip.** They have no deps on each other per parent doc, but ALL three depend on the first 3. Options:
-   - (a) Strict 1.1 → 1.2 → 1.3 → 1.4 → 1.5 → 1.6 sequential (orchestrator runs in order; each phase blocks the next). Simplest; predictable wall-clock.
-   - (b) DAG with 1.4–1.6 each blocked by `[1.1, 1.2, 1.3]` only (orchestrator MAY run 1.4–1.6 in any order or parallel if dispatch supports it). Faster wall-clock if the orchestrator parallelizes, but adds dispatch complexity.
-   **Default: (a) strict sequential** — matches prior runs' pattern; v3.3 first-real-run validation prefers predictable ordering over parallelism.
+## Friction / lessons (carry-forward for 1.4-1.6 executor)
 
-4. **Command palette as a follow-up tool** → Parent doc explicitly says NOT a primitive (it's a tool built on top of the registry). After IDE-Style Behaviors ships, the next candidate question reopens. **Default: not in scope for this run; revisit after.**
+From this run so far (also in `.claude/orchestrate-roadmap/friction-notes.md`):
 
-5. **MCP Server sibling candidate** → Parent doc line 755+. Recommendation mild lean toward build-after-Phase-5d-ships per parent doc. **Default: not in scope for this run.**
+- **A18 multi-fork-per-phase pattern.** A18 isn't a one-shot per phase — 1.2 fired it twice, 1.3 fired it once but the JSDoc enumerated 4 alternatives (adding option 4 beyond the spec's 3). For 1.4-1.6, expect 1-3 A18 sites per phase (Toast assertion-level criteria, Dialog inert strategy, Tooltip dismissal semantics are the spec-named ones — but executor may discover more during implementation). Document each in JSDoc per probe #5 shape (spec-quote, choices considered, trade-off, location on exported hook).
 
-6. **Phase 0 scaffolder template version** → still v2 (was not amended in v3.3). If during scaffolding the scaffolder uncovers a NEW friction that warrants a v3 amendment (e.g., A14(e) human summary feels stale for 6-phase candidates), capture in `skill-friction.md` for v3.4 — do NOT auto-amend mid-scaffold.
+- **Strict-mode double-mount precedent established (from 1.2).** 1.2 added a unit test asserting `listenerCount === 1` under `<React.StrictMode>` even though probe #4 found NO codebase precedent. This establishes the pattern. 1.3 reused it. 1.4/1.5/1.6 hooks that install global listeners (Dialog's escape-key listener; Tooltip's pointer-leave/blur listener) should add the same test.
 
-## Friction / lessons
+- **Executor can ADD options beyond spec's enumerated forks when probes reveal them (from 1.3).** Spec listed 3 focus-model alternatives; executor added option 4 (dockview-event-bridge) justified by probe #1's finding of `onDidActivePanelChange`. Critic-B explicitly praised this as "one of the strongest A18 examples in the run". For 1.4-1.6, probes may reveal better paths than the spec's enumerated forks — feel free to add Option N+1 if justified, document in JSDoc.
 
-Carry-forward from the disclosure-primitives run that applies here:
+- **preventDefault unconditional adjacency signal (from 1.2).** `useKeybinding` calls `event.preventDefault()` + `event.stopPropagation()` unconditionally on match. For 1.4-1.6 consumers registering Esc bindings (Dialog close, Tooltip dismiss), the only escape hatch to allow native browser behavior is `when: () => false`. JSDoc documents this. If 1.5 Dialog or 1.6 Tooltip wants a richer escape hatch (e.g., `preventDefault?: boolean` option on useKeybinding), that's a future amendment, NOT something to add inside their own phase.
 
-- **All 3 Disclosure friction-notes apply.** Found in `.claude/orchestrate-roadmap/disclosure-run-archive/friction-notes.md` after Step 5 archive. Specifically:
-  - **Prop-bundler handler arity** — applicable to `useKeybinding` (handler bundlers for `onKeyDown` / `onKeyUp` should match handler arity in their public typing).
-  - **Consumer `style` wins precedence** — applicable to Toast / Dialog / Tooltip (all three accept `style` AND manage inline styles). A17 is the convention; the Phase 0 scaffolder MUST surface it in each of those phase sections.
-  - **JSDoc spec-ambiguity escape hatch** — applicable to ALL 6 phases. v3.3 executor + critic are briefed to handle this without troubleshooter escalation.
+- **Verifier skip rule (in-flight v3.4 invocation).** Skip the verifier when ALL of (clean-ff-merge, criticA-PASS, criticB-PASS, no-rebase-fallback, no-troubleshooter-cycle) hold. Documented in skill-friction.md. Phase 1.4+ executors don't need to do anything — this is an orchestrator-level decision.
 
-- **v3.3 first-real-run signals to watch:**
-  - Zero troubleshooter cycles is the target.
-  - If executor v3's JSDoc escape hatch fires (i.e., a phase encounters spec ambiguity), capture in `skill-friction.md` as POSITIVE confirmation (not friction) per A18's intent.
-  - If executor v3 still freezes on ambiguity (asks the user, escalates to spec-amendment), THAT'S the v3.3 friction-note — the amendment didn't take. Investigate.
+- **No-Radix-etc binding (carry from AGENTS.md:20).** 1.5 Dialog focus-trap must be HAND-ROLLED. 1.6 Tooltip anchored-positioning must be HAND-ROLLED. Do NOT add `@radix-ui/*` / `@headlessui/*` / `@ariakit/*` / `react-aria` deps.
 
-- **Skill version reminder.** `~/.claude/skills/orchestrate-roadmap/` is NOT a git repo. `.claude/orchestrate-roadmap/skill-amendments.md` (or its archived copy under `disclosure-run-archive/`) is the canonical change record. If v3.3 amendments mysteriously regress mid-run (file edits got rolled back by some external tool), check that file first to re-apply.
-
-- **Library is consumer-stable except where IDE-Style Behaviors EXPANDS it.** This run ADDS 6 primitives. Existing surface (Shell, Panel, DockSurface, ToolRegistry, persistence, Disclosure) is NOT to be modified. New primitives land in NEW directories under `src/` (likely `src/commands/`, `src/keybindings/`, `src/focus/`, `src/toast/`, `src/dialog/`, `src/tooltip/` — Phase 0 scaffolder decides exact dir names).
-
-- **Worktrees from prior runs preserved.** `git worktree list` will show 9 entries (3 Icons + 3 e2e-harness + 3 Disclosure). Remove the older ones with `git worktree remove` if cleanup is desired before this run; not blocking.
-
-- **Token discipline still binding.** If a phase needs NEW motion / sizing tokens, they go in hand-authored `tokens/foundation.json` source → `pnpm run tokens` regenerates `src/tokens/foundation.css`. Per A17 convention, ALL new motion-token references should be DOCUMENTED in the consuming phase's spec with style-prop precedence stated explicitly.
-
-- **No story-host (AGENTS.md:21).** Visual verification stays via `tests/e2e-app/` Playwright routes + jsdom-friendly vitest. NEVER `getComputedStyle` for `var()` in jsdom.
+- **A17 callouts are REQUIRED in 1.4/1.5/1.6 JSDoc and tests.** The sub-roadmap's Design constraints surfaced this per A17. Each of Toast/Dialog/Tooltip:
+  - Accepts consumer `style` AND manages its own inline styles.
+  - JSDoc on `*Props['style']` MUST state the precedence rule (consumer wins on collision; component-managed wins for specific transition/positioning keys named in JSDoc).
+  - Unit test MUST pass a colliding `style` prop and assert consumer wins.
 
 ## Status snapshot
 
 ```
-origin/master:                744a6d9 (in sync with master; pushed end of v3.3-amendments commit)
-master:                       744a6d9 (clean working tree)
-last completed run:           disclosure-primitives (Phase 1.1 + 1.2 + 1.3 + v3.3 beta loop A17+A18). See RUN-COMPLETE.md.
-last completed run status:    SHIPPED + PUSHED. drift-audit CLEAN 13/13.
-next candidate:               IDE-Style Behavior Primitives
-new roadmap doc to author:    docs/roadmap-ide-behaviors.md (does NOT exist yet)
-parent roadmap source:        docs/roadmap-interaction-primitives.md:697+ (IDE-Style Behaviors section)
-target surfaces:              src/commands/ (useCommandRegistry); src/keybindings/ (useKeybinding); src/focus/ (useActiveView); src/toast/; src/dialog/; src/tooltip/ (final dir names: Phase 0 scaffolder's call)
-harness route additions:      tests/e2e-app/src/routes/{command-registry,keybinding,active-view,toast,dialog,tooltip}.tsx (6 new routes; route-registry update)
-demo wiring locations:        TBD per Phase 0 scaffolder; precedent is examples/starter-workspace/src/App.tsx (minimal, one feature added per run)
-phases expected:              6 (1.1 useCommandRegistry, 1.2 useKeybinding, 1.3 useActiveView, 1.4 Toast, 1.5 Dialog, 1.6 Tooltip)
-phases LOC estimate:          ~100-300 src-LOC per phase + ~50-150 test-LOC per phase (Toast/Dialog likely larger due to focus trap + a11y wiring)
-skill version:                templates v3 (executor, critic — A18); v2 (integrator, reflection, drift-auditor, phase-0-scaffolder); v1 (troubleshooter, probe, amender). references/roadmap-conventions.md has v3.3-A17 subsection. SKILL.md preamble says v3.1 (not bumped).
-skill in git:                 NO (~/.claude/skills/ is not a repo); .claude/orchestrate-roadmap/skill-amendments.md is the canonical change record (and after Step 5 archive: disclosure-run-archive/skill-amendments.md)
-beta_mode:                    must stay TRUE for this run (validates v3.3 amendments in their first real exercise)
-v3.3 amendments to validate:  A17 (style-prop precedence in conventions) — verify Phase 0 scaffolder surfaces in Toast/Dialog/Tooltip sections; A18 (executor + critic JSDoc spec-ambiguity escape hatch) — verify zero troubleshooter cycles on ambiguity-resolution choices
-deferred candidates:          Command palette tool (parent doc says NOT a primitive); MCP Server (parent doc line 755+, recommendation: build after Phase 5d)
-artifacts-dir archiving:      Step 5 of Resume Instructions — move disclosure-run artifacts to .claude/orchestrate-roadmap/disclosure-run-archive/ BEFORE scaffolding
-pre-run drift fix:            none needed; master is green + pushed
-operational caveats:          NODE_OPTIONS=--max-old-space-size=8192 for pnpm lint (already in config.json); biome ignores .claude/orchestrate-roadmap/** AND .claude/worktrees/** (R2 from prior session)
-phase branches preserved:     phase/1.1-icon-primitives, phase/1.3-icons-migration (Icons run); phase/1.1-harness-scaffold, phase/1.2-migrate-specs, phase/1.3-delete-demos (e2e-harness run); phase/1.1-use-disclosure, phase/1.2-reveal-mount-policy, phase/1.3-shell-region-toggle (Disclosure run)
-phase worktrees preserved:    .claude/worktrees/{phase-1.1-icon-primitives, phase-1.3-icons-migration, phase-1.1-harness-scaffold, phase-1.2-migrate-specs, phase-1.3-delete-demos, phase-1.1-use-disclosure, phase-1.2-reveal-mount-policy, phase-1.3-shell-region-toggle}
-session ahead of origin:      0 (clean; ready for /clear)
+origin/master:                eebd8c5 (5 commits behind master; not pushed yet)
+master:                       8989440 useActiveView + <ActiveViewProvider>
+3-of-6 shipped:               1.1 c5e0db1 (10f, +971); 1.2 6d13cba (9f, +850); 1.3 8989440 (11f, +918)
+3-of-6 pending:               1.4 Toast; 1.5 Dialog; 1.6 Tooltip
+phases pending status:        all unblocked (deps satisfied)
+template versions:            executor v3, critic v3, integrator v2, reflection v2, drift_auditor v2, phase_0_scaffolder v2, troubleshooter v1, probe v1, amender v1 (per state.json snapshot)
+v3.3 validation targets:      A18 escape hatch FIRED 7+ times zero-troubleshooter-cycles (VALIDATED); A17 callouts in scaffold (VALIDATED at scaffold time, NOT YET at executor); auto-amend threshold NOT TRIGGERED (no template-issue classifications); stall-watchdog FIRED CORRECTLY; verifier role OVERLAP 2/2 → v3.4 amendment headline
+troubleshooter cycles:        0
+critic invocations:           6 (2 per phase × 3 phases — all PASS)
+new disables added:           1 total (only at src/commands/types.ts:54 for CommandRegistry registry boundary, per CHECK_ADR_BASELINE prediction; allow_increase=true)
+new deps added:               0 across all 3 phases
+beta_mode:                    must stay TRUE for the remaining 3 phases
+in-flight v3.4 amendments:    conditional verifier (skip on clean FF + both critics PASS)
+pause reason:                 context budget; mid-run orchestrator burned through more context than expected on doubled dispatch
+worktree dir count:           12 (9 prior-run + 3 this-run); not blocking
+gemini consults this run:     0 (no UNFIXABLE; no consults needed)
+final commits to land:        3 more phases + drift audit + RUN-COMPLETE; then push origin/master if user approves
+```
+
+## Resume prompt (paste after /clear in fresh session)
+
+```
+Read /Users/ryanpederson/Cosmos/shell-system/handoff.md, then complete IDE-Style Behavior Primitives Phases 1.4 (Toast), 1.5 (Dialog), 1.6 (Tooltip). Start at Resume Instructions Step 1. Each phase: probes → executor → 2 critics parallel → integrator → verifier (only if non-trivial; skip per in-flight v3.4) → reflection. End with drift audit + RUN-COMPLETE.md + post-run beta loop on v3.4 amendments.
 ```

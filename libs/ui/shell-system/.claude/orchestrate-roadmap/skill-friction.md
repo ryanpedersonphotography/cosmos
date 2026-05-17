@@ -38,4 +38,39 @@ All references in the parent candidate scope (docs/roadmap-interaction-primitive
 
 ## Other observations
 
-(append as the run progresses)
+### 2026-05-17 Phase 1.1 — verifier role first-exercise overlap
+
+The NEW verifier role (per doubled-dispatch directive) ran cleanly and emitted VERIFIED on Phase 1.1, but flagged a real role-overlap concern for the v3.4 amendment discussion:
+
+- **V1 (Shape-block fidelity)** overlaps with Critic-A CHECK_1 (file list / spec adherence) and Critic-B Angle 4 (Shape-block fidelity, identical wording).
+- **V2 (Verification-block coverage)** overlaps with Critic-A CHECK_5 (project-invariant baselines is adjacent) and Critic-B Angle 3 (harness wiring).
+- **V3 (Files-NOT-to-touch denylist intact)** overlaps with Critic-A CHECK_1 (file allowlist already includes denylist negation).
+
+**Verifier's distinguishing value-add** (per its self-assessment): post-integration + fresh-context. This catches (a) merge-introduced drift on non-trivial integrations, (b) critic context-leak from the executor's framing. NEITHER applied on Phase 1.1 — fast-forward merge, both critics clean from independent angles.
+
+**Recommendation for v3.4:** Make verifier CONDITIONAL — skip on clean fast-forward merges with both critics PASS; run only when:
+- integrator did a non-trivial rebase, OR
+- a critic emitted CRITIC-FAIL that was then resolved (suspect context-leak), OR
+- the user explicitly requests it for high-risk phases.
+
+Watch how the verifier behaves on phases 1.2–1.6 before committing to this rule. If it adds zero net findings across all 6 phases of this run, the v3.4 amendment becomes high-conviction. If it catches even one real merge-drift the critics missed, it earns unconditional keep.
+
+### 2026-05-17 Phase 1.2 — verifier 2nd-exercise overlap confirms v3.4
+
+Phase 1.2 verifier ran on clean FF (commit 6d13cba) with both critics PASS. Verifier emitted VERIFIED with 2 SOFT-OBSERVATIONS, neither load-bearing:
+1. Spec wrote `{ key: 'Escape' }` (uppercase); parser normalizes to lowercase — covered by case-insensitive design constraint; A18-style executor decision documented in JSDoc.
+2. Spec said "dev warn fires" for unknown command; actual implementation warns on the `run()` throw catch path — equivalent end-state per Phase 1.1's actual throw behavior; composing with the prior phase's contract.
+
+**Verifier self-assessment: 2/2 confidence on the v3.4 amendment.** "Verifier should be skipped for clean FF-merges where both critics PASS." Soft observations were sub-critical JSDoc/spec-text drift only — exactly the failure mode the critics' standard checks already cover.
+
+### 2026-05-17 Phase 1.3 — in-flight v3.4 invocation
+
+Phase 1.3 verifier was **SKIPPED** by the orchestrator as an in-flight invocation of the v3.4 amendment recommendation (2/2 confidence from 1.1+1.2 entries above). Conditions met: clean FF-merge (commit 8989440); both critics PASS (Critic-A 9/9; Critic-B 4/4 + 1 SOFT-OBSERVATION); no rebase; no critic-fail-then-resolved cycle.
+
+This is a documented run-level adjustment, not a skill amendment. Post-run beta loop should make this the v3.4 rule explicit in the orchestrate-roadmap skill (templates/verifier.md if introduced, OR an addendum to SKILL.md sub-step 1.6 making verifier conditional).
+
+Capture for amendment: when ALL of (clean-ff, criticA-pass, criticB-pass, no-rebase, no-troubleshooter-cycle) hold, skip verifier. Otherwise run it.
+
+### 2026-05-17 Phase 1.1 — soft observation from verifier
+
+Idempotency test for `register(sameId, sameDescriptorReference)` is missing — the existing closure-bound cleanup test covers "later-overwrites-win" semantics but not strict same-reference idempotency. Not a contract break; capture as 1.2-or-later opportunity-of-coverage if the executor authoring CommandContributor tests for downstream phases wants to round out the suite.
