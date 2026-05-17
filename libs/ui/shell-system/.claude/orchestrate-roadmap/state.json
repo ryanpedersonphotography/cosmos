@@ -3,7 +3,7 @@
   "started_at": "2026-05-17T15:16:17.438768+00:00",
   "last_updated": "2026-05-17T18:18:56.847695+00:00",
   "template_versions": {
-    "executor": "v3",
+    "executor": "v4",
     "critic": "v3",
     "integrator": "v2",
     "reflection": "v2",
@@ -183,17 +183,22 @@
           "prompt": "Read ~/.claude/skills/orchestrate-roadmap/references/roadmap-conventions.md A17 subsection. Report the exact phrase the JSDoc should use to document consumer-style precedence. Output one line: 'PROBE-FINDING: a17-style-precedence-jsdoc-phrase \u2014 phrase=<verbatim> unit-test-requirement=<verbatim>'."
         }
       ],
-      "status": "pending",
+      "status": "completed",
       "summary": "Toast notifications with aria-live region + queueing + auto-dismiss; new toast-* tokens via tokens/foundation.json + pnpm run tokens; A18 forks: aria-live assertion-level (polite/assertive/per-toast-level/role-alert); A17 consumer-style precedence test required.",
       "notes": null,
       "commit": null,
       "started_at": null,
       "merged_at": null,
-      "final_commit_stats": null,
+      "final_commit_stats": {
+        "files": 19,
+        "insertions": 1484,
+        "deletions": 83
+      },
       "troubleshooter_cycles": 0,
       "critic_invocations": 0,
       "probe_finding": null,
-      "reflection": null
+      "reflection": null,
+      "merge_commit": "5b2f723"
     },
     {
       "id": "1.5",
@@ -232,17 +237,22 @@
           "prompt": "Read ~/.claude/skills/orchestrate-roadmap/references/roadmap-conventions.md A17 subsection and identify which specific style keys are most likely to collide between consumer and Dialog. Output one line: 'PROBE-FINDING: a17-style-precedence-dialog-keys \u2014 likely-collisions=<position,top,left,zIndex,transform,...> recommended-test-key=<single-key-for-unit-test>'."
         }
       ],
-      "status": "pending",
+      "status": "completed",
       "summary": "Modal dialog with hand-rolled focus-trap + escape close + outside-content inertness; composes useDisclosure; A18 forks: inert vs aria-hidden vs hybrid (executor decides); A17 consumer-style precedence test required; hand-rolled per AGENTS.md:20.",
       "notes": null,
       "commit": null,
       "started_at": null,
       "merged_at": null,
-      "final_commit_stats": null,
+      "final_commit_stats": {
+        "files": 20,
+        "insertions": 1800,
+        "deletions": 3
+      },
       "troubleshooter_cycles": 0,
       "critic_invocations": 0,
       "probe_finding": null,
-      "reflection": null
+      "reflection": null,
+      "merge_commit": "0fc825e"
     },
     {
       "id": "1.6",
@@ -281,17 +291,22 @@
           "prompt": "Read ~/.claude/skills/orchestrate-roadmap/references/roadmap-conventions.md A17 subsection. Confirm that top/left positioning keys are the most consumer-overridden surface for Tooltip. Output one line: 'PROBE-FINDING: a17-style-precedence-tooltip-positioning-keys \u2014 confirmed=<yes|no> recommended-test-key=<top|left|other>'."
         }
       ],
-      "status": "pending",
+      "status": "completed",
       "summary": "Hover/focus-triggered tooltip with aria-describedby + anchored positioning (hand-rolled, no Floating UI per AGENTS.md:20); A18 forks: dismissal semantics (minimal/escape/outside-click/combination); A17 consumer-style precedence test required (use top or left positioning key).",
       "notes": null,
       "commit": null,
       "started_at": null,
       "merged_at": null,
-      "final_commit_stats": null,
+      "final_commit_stats": {
+        "files": 20,
+        "insertions": 1645,
+        "deletions": 3
+      },
       "troubleshooter_cycles": 0,
       "critic_invocations": 0,
       "probe_finding": null,
-      "reflection": null
+      "reflection": null,
+      "merge_commit": "78db12a"
     }
   ],
   "log": [
