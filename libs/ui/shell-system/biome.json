@@ -28,7 +28,8 @@
       "!examples/**/playwright-report",
       "!examples/**/test-results",
       "!tokens/**/*.json",
-      "!.claude/orchestrate-roadmap/**"
+      "!.claude/orchestrate-roadmap/**",
+      "!.claude/worktrees/**"
     ]
   },
   "formatter": {
