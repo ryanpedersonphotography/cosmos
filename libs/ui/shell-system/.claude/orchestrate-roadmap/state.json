@@ -48,7 +48,7 @@
     },
 
     "1.2": {
-      "status": "pending",
+      "status": "completed",
       "title": "Migrate 11 specs into harness routes",
       "section_heading": "Phase 1.2 — Migrate 11 specs into harness routes",
       "branch": "phase/1.2-migrate-specs",
@@ -56,18 +56,28 @@
       "deps": ["1.1"],
       "probes": [],
       "summary": "Copy each of the 11 MIGRATE specs from examples/{ide-demo,story-workspace}/e2e/ into tests/e2e-app/e2e/, swap page.goto('/') for the per-route URL, and grow each harness route to host the route-specific DOM/event wiring the spec asserts on. Spec assertions stay byte-identical (config non-negotiable #6). The 1/1 composition smoke from 1.1 grows into 12/12. Recursive decomposition (max_recursion_depth: 1) allowed if Executor judges per-spec split cleaner.",
-      "notes": null,
-      "commit": null,
-      "started_at": null,
-      "merged_at": null,
-      "final_commit_stats": null,
+      "notes": "GREEN first pass at 6eb014b — no troubleshooter, CRITIC-PASS 8/8 first try. Notable: 0 route growth needed (1.1 routes were sufficient). byte-identity 11/11 verified. All 12 e2e specs pass + full pnpm ready green.",
+      "commit": "6eb014b",
+      "started_at": "2026-05-17T02:52:00-05:00",
+      "merged_at": "2026-05-17T03:01:00-05:00",
+      "final_commit_stats": {
+        "files": 11,
+        "insertions": 1618,
+        "deletions": 0
+      },
       "troubleshooter_cycles": 0,
-      "critic_invocations": 0,
-      "probe_finding": null
+      "critic_invocations": 1,
+      "probe_finding": null,
+      "reflection": {
+        "classification": "non-issue",
+        "root_cause_key": "n/a",
+        "friction_note_added": false,
+        "skill_friction_added": false
+      }
     },
 
     "1.3": {
-      "status": "pending",
+      "status": "in_progress",
       "title": "Capture demo issues + delete the three demos",
       "section_heading": "Phase 1.3 — Capture demo issues + delete the three demos",
       "branch": "phase/1.3-delete-demos",
@@ -77,7 +87,7 @@
       "summary": "Author docs/demo-issues-for-rebuild.md FIRST as the rebuild punch-list (user-flagged broken gestures + demo-shape issues + UX cues from authoring intent). Then delete examples/{ide-demo,story-workspace,db-explorer}/. Then prune every config / docs reference repo-wide: root package.json `ready` drops `pnpm --filter ide-demo e2e`; .claude/orchestrate-roadmap/config.json command_recovery_hints drops the three dead invocations; AGENTS.md / README.md / ARCHITECTURE.md / ROADMAP.md / docs/TESTING.md / docs/feature-map.md grep-audit and rewrite. GREEN gate: pnpm ready passes + git grep -E 'ide-demo|story-workspace|db-explorer' returns only allowlisted historical/punch-list matches.",
       "notes": null,
       "commit": null,
-      "started_at": null,
+      "started_at": "2026-05-17T03:01:30-05:00",
       "merged_at": null,
       "final_commit_stats": null,
       "troubleshooter_cycles": 0,
@@ -146,6 +156,48 @@
       "phase": "1.1",
       "event": "phase_completed",
       "result": "1.1 status → completed; no auto-amend (classification was phase-issue not template-issue); proceeding to 1.2"
+    },
+    {
+      "ts": "2026-05-17T02:52:00-05:00",
+      "phase": "1.2",
+      "event": "picked_next_phase",
+      "result": "1.2 selected (deps=[1.1] met); marked in_progress; no probes declared; master HEAD 41e3da9 (orchestrator state committed)"
+    },
+    {
+      "ts": "2026-05-17T02:59:00-05:00",
+      "phase": "1.2",
+      "event": "executor_green",
+      "result": "GREEN first pass — commit 6eb014b, 11 files, +1618/-0; no troubleshooter; byte-identity 11/11; 0 source/route changes (1.1 routes sufficient); deps-changed=no; disables=0 new"
+    },
+    {
+      "ts": "2026-05-17T03:00:00-05:00",
+      "phase": "1.2",
+      "event": "critic_pass",
+      "result": "CRITIC-PASS 8/8 first try — file-list 11 matches allowlist, no disables, no deps, no token leaks, ADR baselines unchanged, byte-identity spot-check 3/3 confirmed"
+    },
+    {
+      "ts": "2026-05-17T03:01:00-05:00",
+      "phase": "1.2",
+      "event": "integrator_merged",
+      "result": "MERGED — commit 6eb014b, final-stats {files=11, insertions=1618, deletions=0}; A10 captured cleanly"
+    },
+    {
+      "ts": "2026-05-17T03:01:00-05:00",
+      "phase": "1.2",
+      "event": "reflection_logged",
+      "result": "REFLECTION-LOGGED — classification non-issue, friction-note no; lesson appended (consumer-stable library design paid off; 0 route growth needed)"
+    },
+    {
+      "ts": "2026-05-17T03:01:00-05:00",
+      "phase": "1.2",
+      "event": "phase_completed",
+      "result": "1.2 status → completed; no auto-amend (non-issue); proceeding to 1.3"
+    },
+    {
+      "ts": "2026-05-17T03:01:30-05:00",
+      "phase": "1.3",
+      "event": "picked_next_phase",
+      "result": "1.3 selected (deps=[1.2] met); marked in_progress; no probes declared"
     }
   ]
 }

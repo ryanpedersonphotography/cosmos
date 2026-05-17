@@ -22,3 +22,4 @@ One-line lessons captured by the Reflection sub-agent after each phase merges. T
 **Root-cause key:** spec-loc-budget-contradicts-per-route-requirements
 
 - **1.1** (phase-issue, commit 03a5685): Spec's "hard re-decomposition >500 src-LOC" trigger is jointly unsatisfiable with its per-route Files-to-edit list; Phase 1.2 should expect harness LOC growth and not treat 500 as a real trigger.
+- **1.2** (non-issue, commit 6eb014b): When 1.1's harness routes mount the actual library surface (not demo-style polish), spec migrations cost 0 src-LOC — byte-identical assertions + consumer-stable library design let 11 specs port without any route- or spec-side adaptation; future migration-style phases should not pre-budget route growth.
