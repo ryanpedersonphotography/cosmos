@@ -10,6 +10,8 @@ import { ContextMenuAsyncRoute } from './routes/context-menu-async';
 import { StoryPersistenceRoute } from './routes/story-persistence';
 import { EmptyPanelRoute } from './routes/empty-panel';
 import { WorkspaceShapesRoute } from './routes/workspace-shapes';
+import { DisclosureHookRoute } from './routes/disclosure-hook';
+import { RevealMountPolicyRoute } from './routes/reveal-mount-policy';
 
 /**
  * File-system-style in-app routing. A plain map from `location.pathname` to
@@ -28,6 +30,8 @@ const routes: Record<string, React.ComponentType> = {
   '/story-persistence': StoryPersistenceRoute,
   '/empty-panel': EmptyPanelRoute,
   '/workspace-shapes': WorkspaceShapesRoute,
+  '/disclosure-hook': DisclosureHookRoute,
+  '/reveal-mount-policy': RevealMountPolicyRoute,
 };
 
 export function App() {

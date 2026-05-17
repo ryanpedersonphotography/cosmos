@@ -137,10 +137,12 @@ export {
 } from './icons';
 export type { IconProps } from './icons';
 
-export { useDisclosure } from './disclosure';
+export { useDisclosure, Reveal } from './disclosure';
 export type {
   UseDisclosureOptions,
   UseDisclosureResult,
   UseDisclosureTriggerProps,
   UseDisclosureContentProps,
+  RevealProps,
+  RevealMountPolicy,
 } from './disclosure';

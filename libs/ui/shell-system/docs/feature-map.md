@@ -89,7 +89,7 @@ The "Referenced by" column comes from grep — it proves the symbol name appears
 ## disclosure
 
 - **Owns:** `src/disclosure/`
-- **Exports (values):** useDisclosure
-- **Exports (types):** UseDisclosureOptions, UseDisclosureResult, UseDisclosureTriggerProps, UseDisclosureContentProps
-- **Files:** index.ts, types.ts, use-disclosure.ts
+- **Exports (values):** useDisclosure, Reveal
+- **Exports (types):** UseDisclosureOptions, UseDisclosureResult, UseDisclosureTriggerProps, UseDisclosureContentProps, RevealProps, RevealMountPolicy
+- **Files:** index.ts, reveal.tsx, types.ts, use-disclosure.ts
 - **Referenced by:** _no examples_

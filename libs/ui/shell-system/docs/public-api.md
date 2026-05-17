@@ -27,6 +27,7 @@ Categorical listing of exports from `src/index.ts`. Source folder shown in itali
 - Folder _(`./icons`)_
 - Info _(`./icons`)_
 - Play _(`./icons`)_
+- Reveal _(`./disclosure`)_
 
 ## Hooks
 
@@ -131,3 +132,5 @@ Categorical listing of exports from `src/index.ts`. Source folder shown in itali
 - UseDisclosureResult _(`./disclosure`)_
 - UseDisclosureTriggerProps _(`./disclosure`)_
 - UseDisclosureContentProps _(`./disclosure`)_
+- RevealProps _(`./disclosure`)_
+- RevealMountPolicy _(`./disclosure`)_

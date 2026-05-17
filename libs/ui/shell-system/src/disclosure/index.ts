@@ -5,3 +5,6 @@ export type {
   UseDisclosureTriggerProps,
   UseDisclosureContentProps,
 } from './types';
+
+export { Reveal } from './reveal';
+export type { RevealProps, RevealMountPolicy } from './reveal';
