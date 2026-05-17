@@ -1,8 +1,8 @@
 {
-  "project_name": "shell-system disclosure-primitives",
+  "project_name": "shell-system ide-behaviors",
   "repo_path": "/Users/ryanpederson/Cosmos/shell-system",
   "base_branch": "master",
-  "roadmap_doc_path": "/Users/ryanpederson/Cosmos/shell-system/docs/roadmap-disclosure.md",
+  "roadmap_doc_path": "/Users/ryanpederson/Cosmos/shell-system/docs/roadmap-ide-behaviors.md",
   "state_path": ".claude/orchestrate-roadmap/state.json",
   "artifacts_dir": ".claude/orchestrate-roadmap",
   "worktree_root": ".claude/worktrees",
@@ -77,22 +77,23 @@
           "allow_increase": true
         }
       ],
-      "description": "ADR-0002 type-erasure boundary. Counts may increase if the phase adds a new registry-shaped boundary that mirrors the established pattern (and is justified in the phase spec). Disclosure primitives do NOT add registry boundaries; expect counts unchanged."
+      "description": "ADR-0002 type-erasure boundary. IDE-Style Behavior Primitives add ONE new registry boundary in Phase 1.1 `useCommandRegistry` (expect `eslint-disable.*no-explicit-any` count to increase by 1 in the new `src/commands/` files — likely `src/commands/types.ts` or `src/commands/create-command-registry.ts`; the exact path is the executor's call and will be added as a third entry in this list via a post-1.1 config edit). Existing counts at `src/tool-catalog/types.ts` (2) and `src/dock-surface/dock-surface.tsx` (3) stay UNCHANGED across all 6 phases (`allow_increase: true` is preserved as a safety net but should NOT be triggered for the existing two files)."
     }
   ],
 
   "non_negotiables_for_executor": [
-    "Preserve ADR-0002 type-erasure (`<any>` at registry boundary stays — never remove an eslint-disable on `ToolRegistry.tools` / `ToolCatalog.tools` / DockSurface tools record). Disclosure phases do NOT add registry boundaries.",
-    "Token discipline: -color aliases for color, direct vars for geometry, never hand-edit src/tokens/**, run `pnpm tokens` if a new token is needed.",
+    "Preserve ADR-0002 type-erasure (`<any>` at registry boundary stays — never remove an eslint-disable on `ToolRegistry.tools` / `ToolCatalog.tools` / DockSurface tools record). ADR-0002 type-erasure applies AT REGISTRY BOUNDARY for `useCommandRegistry`: `Record<commandId, CommandDescriptor<any>>` + 1-line eslint-disable per command descriptor map. Per-command type narrowing happens at call sites, not at the registry.",
+    "Token discipline: -color aliases for color, direct vars for geometry, never hand-edit src/tokens/**, run `pnpm run tokens` if a new token is needed. New visual primitives (Toaster / Dialog / Tooltip) add toast-*/dialog-*/tooltip-* tokens via hand-authored `tokens/foundation.json` + `pnpm run tokens` regen.",
     "React 19 patterns: one Suspense per async boundary, plain useState for pending state, no manual useMemo without an external-state boundary. Do NOT use `use(promise)` — jsdom-vitest hostile; use `useEffect`-driven settle inside ONE Suspense boundary instead.",
     "No new UI-lib deps (AGENTS.md:20).",
     "No Storybook / Ladle / React Cosmos workshop hosts (AGENTS.md:21) — visual verification is `tests/e2e-app/` Playwright routes + jsdom-friendly vitest unit tests, never a story-host.",
-    "Disclosure primitives stay HEADLESS — state + a11y conventions only. CSS lives in shell-system token vars. No new UI-lib deps.",
-    "REUSE existing motion tokens (`--shell-dur-fast`, `--shell-dur-med`, `--shell-ease`). Do NOT add new motion tokens. Do NOT edit `tokens/foundation.json`. Do NOT run `pnpm tokens`. The parent doc's `--shell-duration-fast`/`--shell-easing-standard` names DO NOT match convention and are REJECTED.",
-    "`useDisclosure` mirrors the project's controlled/uncontrolled convention: `{ id?, open?, defaultOpen?, onOpenChange? }` — NOT the parent doc's `{ id, initial, onChange }` shape.",
-    "`ShellRegionToggle` consumes ambient `useShell()` — do NOT modify `src/shell/shell.tsx` internals.",
-    "Demo wiring is BOTH the e2e-app route AND a button in `examples/starter-workspace/src/App.tsx`. The starter-workspace edit is minimal — ONE region-toggle button — do NOT redesign the example.",
-    "Visual verification is via `tests/e2e-app/` Playwright routes + jsdom-friendly vitest unit tests. NEVER use jsdom getComputedStyle for `var()` resolution (it returns the literal `var(...)` string). Use CSS-text invariants or Playwright."
+    "Focus management respects dockview semantics — `useActiveView` BRIDGES dockview's internal focus to a stable active-Panel-id; it does NOT replace dockview's focus handling.",
+    "Controlled/uncontrolled pairs per project convention: each new stateful primitive exposes the `{ <thing>, default<Thing>, on<Thing>Change }` triple (mirroring `useDisclosure` / `useVersionedStorage`). For useToast/useDialog the `open` / `defaultOpen` / `onOpenChange` triple flows through from useDisclosure.",
+    "No Radix / Headless UI / Ariakit / react-aria per AGENTS.md:20 — focus-trap / aria-modal / outside-click / anchored-positioning for `<Dialog>` and `<Tooltip>` are hand-rolled, not library-imported.",
+    "A17 consumer-style precedence: `<Toaster>`, `<Dialog>`, `<Tooltip>` accept consumer `style` AND manage their own inline styles. Consumer wins for non-conflicting properties; component-managed wins for the specific transition/positioning properties documented in each component's JSDoc. Per `~/.claude/skills/orchestrate-roadmap/references/roadmap-conventions.md` v3.3-A17. Each visual primitive MUST include a unit test passing a colliding `style` prop and asserting consumer wins.",
+    "Spec-ambiguity resolution per A18: when the parent roadmap leaves a fork unresolved (useActiveView focus model, Toast assertion-level criteria, Dialog inert strategy, Tooltip dismissal semantics, useCommandRegistry register/unregister return-cleanup vs imperative-pair), pick + document in JSDoc per executor v3 Step 7. Do NOT escalate to troubleshooter Path B unless the choice creates a contract break.",
+    "Visual verification is via `tests/e2e-app/` Playwright routes + jsdom-friendly vitest unit tests. NEVER use jsdom getComputedStyle for `var()` resolution (it returns the literal `var(...)` string). Use CSS-text invariants or Playwright.",
+    "REUSE existing motion tokens (`--shell-dur-fast`, `--shell-dur-med`, `--shell-ease`) for transitions across Toast / Dialog / Tooltip. New tokens are toast-*/dialog-*/tooltip-* layout/sizing/elevation/alpha tokens only — do NOT add new motion duration/easing tokens."
   ],
 
   "command_recovery_hints": [
