@@ -1,0 +1,11 @@
+/* Harness overrides only. The shell-system preset (imported in main.tsx)
+ * carries the full design system. This file is intentionally minimal —
+ * the harness is test infrastructure, not a demo. */
+
+html,
+body,
+#root {
+  height: 100vh;
+  margin: 0;
+  overflow: hidden;
+}

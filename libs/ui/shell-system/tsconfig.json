@@ -36,5 +36,5 @@
     }
   },
   "include": ["src", "tests"],
-  "exclude": ["dist", "node_modules", "examples"]
+  "exclude": ["dist", "node_modules", "examples", "tests/e2e-app"]
 }

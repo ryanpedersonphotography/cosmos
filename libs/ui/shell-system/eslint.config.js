@@ -154,11 +154,17 @@ export default tseslint.config(
     },
   },
 
-  // Example e2e + playwright config: each example's tsconfig only includes
-  // `src` + `vite.config.ts`, so type-aware rules can't resolve project info
-  // for these files. Disable type-checking but keep stylistic + correctness.
+  // Example / harness e2e + playwright configs: per-workspace tsconfigs only
+  // include `src` + `vite.config.ts`, so type-aware rules can't resolve
+  // project info for these files. Disable type-checking but keep stylistic
+  // + correctness.
   {
-    files: ['examples/*/e2e/**/*.{ts,tsx}', 'examples/*/playwright.config.ts'],
+    files: [
+      'examples/*/e2e/**/*.{ts,tsx}',
+      'examples/*/playwright.config.ts',
+      'tests/e2e-app/e2e/**/*.{ts,tsx}',
+      'tests/e2e-app/playwright.config.ts',
+    ],
     extends: [tseslint.configs.disableTypeChecked],
     rules: {
       '@typescript-eslint/no-non-null-assertion': 'off',
@@ -170,6 +176,16 @@ export default tseslint.config(
   // generators. Same relaxation the library's own test files get.
   {
     files: ['examples/*/src/**/*.{ts,tsx}'],
+    rules: {
+      '@typescript-eslint/no-non-null-assertion': 'off',
+    },
+  },
+
+  // Harness src code: same relaxations as examples/*/src — the harness
+  // workspace's tsconfig is its own; type-aware rules can resolve via
+  // projectService against tests/e2e-app/tsconfig.json.
+  {
+    files: ['tests/e2e-app/src/**/*.{ts,tsx}'],
     rules: {
       '@typescript-eslint/no-non-null-assertion': 'off',
     },
