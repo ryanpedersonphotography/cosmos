@@ -247,6 +247,51 @@ describe('useCommandRegistry — imperative register/unregister', () => {
     expect(lastResult(results).commands['imp2.cmd']).toBeUndefined();
   });
 
+  it('register(sameDescriptorReference) is idempotent: no warn, snapshot identity unchanged, cleanup still detaches', () => {
+    const results: UseCommandRegistryResult[] = [];
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    try {
+      render(
+        <CommandRegistryProvider>
+          <HookProbe onResult={(r) => results.push(r)} />
+        </CommandRegistryProvider>,
+      );
+      const descriptor: CommandDescriptor = {
+        id: 'idem.cmd',
+        title: 'idem',
+        run: () => undefined,
+      };
+      let cleanupA: (() => void) | undefined;
+      let cleanupB: (() => void) | undefined;
+      act(() => {
+        cleanupA = lastResult(results).register(descriptor);
+      });
+      const snapshotAfterFirst = lastResult(results).commands;
+      const resultsLengthAfterFirst = results.length;
+      act(() => {
+        cleanupB = lastResult(results).register(descriptor);
+      });
+      // Same-reference re-registration: NO duplicate-id warn (it's not a
+      // duplicate, it's the same registration).
+      expect(warnSpy).not.toHaveBeenCalled();
+      // Snapshot identity unchanged — no re-render churn for subscribers.
+      expect(lastResult(results).commands).toBe(snapshotAfterFirst);
+      expect(results.length).toBe(resultsLengthAfterFirst);
+      // Either cleanup still detaches the descriptor.
+      act(() => {
+        cleanupB?.();
+      });
+      expect(lastResult(results).commands['idem.cmd']).toBeUndefined();
+      // The other cleanup is now a no-op (slot is empty).
+      act(() => {
+        cleanupA?.();
+      });
+      expect(lastResult(results).commands['idem.cmd']).toBeUndefined();
+    } finally {
+      warnSpy.mockRestore();
+    }
+  });
+
   it('cleanup is closure-bound: a later overwrite "wins" and the prior cleanup is a no-op', () => {
     const results: UseCommandRegistryResult[] = [];
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);

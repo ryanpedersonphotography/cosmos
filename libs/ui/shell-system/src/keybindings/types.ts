@@ -92,4 +92,19 @@ export interface UseKeybindingOptions {
    * changes.
    */
   target?: HTMLElement | Document | Window | null;
+  /**
+   * When the binding matches, call `event.preventDefault()` and
+   * `event.stopPropagation()`. Defaults to `true` — the binding consumes
+   * the matched event so the browser default + sibling listeners don't
+   * also fire.
+   *
+   * Pass `false` when the consumer wants the command to dispatch AND the
+   * event to continue propagating (e.g. an "observe this key" command
+   * that records the press without intercepting it, or an Esc binding
+   * that should fire alongside a Tooltip's own Esc-dismiss listener).
+   * This is a different escape hatch from `when: () => false` — that one
+   * suppresses dispatch entirely; this one dispatches but leaves the
+   * event un-consumed.
+   */
+  preventDefault?: boolean;
 }

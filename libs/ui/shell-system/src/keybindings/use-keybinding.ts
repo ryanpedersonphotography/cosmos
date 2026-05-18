@@ -48,13 +48,19 @@ import type { KeyMatch, UseKeybindingOptions } from './types';
  * so the second install is fresh. Tested at
  * `tests/use-keybinding.test.tsx`.
  *
- * # A18 spec-ambiguity resolution: preventDefault policy
+ * # preventDefault policy
  *
- * The roadmap directs `preventDefault` + `stopPropagation` on every
- * match. The consumer escape hatch is `when: () => false` rather than a
- * separate `preventDefault: false` prop — fewer props, one obvious way
- * to opt out. Documented here so the next contributor doesn't add a
- * second escape hatch.
+ * The default is to call `preventDefault` + `stopPropagation` on every
+ * match (consume the event). Two escape hatches with distinct semantics:
+ *
+ *   - `when: () => false` — suppress dispatch entirely (no command runs;
+ *     no event consumption).
+ *   - `preventDefault: false` — dispatch the command but leave the event
+ *     un-consumed (browser default + sibling listeners still fire).
+ *
+ * The first was the original A18 resolution; the second was added once a
+ * real consumer surfaced (Tooltip's Esc-dismiss listener — Tooltip wants
+ * the consumer's Esc keybindings to still fire while it closes itself).
  *
  * @example
  *   function Workspace() {
@@ -70,7 +76,7 @@ import type { KeyMatch, UseKeybindingOptions } from './types';
  * @public
  */
 export function useKeybinding(options: UseKeybindingOptions): void {
-  const { key, command, when, target } = options;
+  const { key, command, when, target, preventDefault = true } = options;
   const { run } = useCommandRegistry();
 
   // Parse once per key string change. parseKeyString throws on invalid
@@ -88,6 +94,8 @@ export function useKeybinding(options: UseKeybindingOptions): void {
   commandRef.current = command;
   const runRef = React.useRef(run);
   runRef.current = run;
+  const preventDefaultRef = React.useRef(preventDefault);
+  preventDefaultRef.current = preventDefault;
 
   // Resolve target with a `window` default. Memoize so a stable
   // explicit target (most call sites) doesn't churn the effect deps.
@@ -112,11 +120,14 @@ export function useKeybinding(options: UseKeybindingOptions): void {
       const gate = whenRef.current;
       if (gate && !gate()) return;
 
-      // Side effects per A18 resolution above: consume the event, then
-      // dispatch. preventDefault before run so an async run that throws
-      // doesn't leave the browser-default flying.
-      event.preventDefault();
-      event.stopPropagation();
+      // Consume the event before dispatching so an async `run` that
+      // throws doesn't leave the browser-default flying. Skip when the
+      // consumer opted out via `preventDefault: false` — see preventDefault
+      // policy section in the export JSDoc.
+      if (preventDefaultRef.current) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
 
       try {
         // run() returns void | Promise<void>. Keybinding dispatch is

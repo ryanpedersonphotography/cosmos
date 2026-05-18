@@ -73,7 +73,22 @@ export function createCommandRegistryStore(initial?: CommandRegistry): CommandRe
     },
     register(descriptor) {
       const { id } = descriptor;
-      if (process.env.NODE_ENV !== 'production' && entries.has(id)) {
+      const existing = entries.get(id);
+      // Same-reference re-registration is idempotent: no warn (it's not a
+      // duplicate, it's the same registration), no notify (snapshot is
+      // unchanged), and the returned cleanup still detaches THIS
+      // descriptor. Lets effect-driven contributors (`<CommandContributor>`,
+      // StrictMode double-mount, value-driven loops that re-register from
+      // a stable table) churn without re-render churn or noisy warns.
+      if (existing === descriptor) {
+        return () => {
+          if (entries.get(id) === descriptor) {
+            entries.delete(id);
+            notify();
+          }
+        };
+      }
+      if (process.env.NODE_ENV !== 'production' && existing) {
         console.warn(
           `[shell-system] useCommandRegistry: duplicate command id '${id}' — later wins.`,
         );

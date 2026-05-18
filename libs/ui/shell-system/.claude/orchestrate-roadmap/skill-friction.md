@@ -74,3 +74,5 @@ Capture for amendment: when ALL of (clean-ff, criticA-pass, criticB-pass, no-reb
 ### 2026-05-17 Phase 1.1 — soft observation from verifier
 
 Idempotency test for `register(sameId, sameDescriptorReference)` is missing — the existing closure-bound cleanup test covers "later-overwrites-win" semantics but not strict same-reference idempotency. Not a contract break; capture as 1.2-or-later opportunity-of-coverage if the executor authoring CommandContributor tests for downstream phases wants to round out the suite.
+
+**Resolved post-run (2026-05-17):** `command-registry-context.tsx` `register` now short-circuits when the incoming descriptor is the same reference already in the table — no warn, no notify, snapshot identity preserved. Returned cleanup still detaches the descriptor on either call. Test at `tests/use-command-registry.test.tsx` asserts (a) no duplicate-id warn, (b) snapshot identity unchanged, (c) cleanup behaves correctly after sibling idempotent registration.

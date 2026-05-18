@@ -17,6 +17,7 @@ import { ActiveViewRoute } from './routes/active-view';
 import { ToastRoute } from './routes/toast';
 import { DialogRoute } from './routes/dialog';
 import { TooltipRoute } from './routes/tooltip';
+import { TooltipKeybindingRoute } from './routes/tooltip-keybinding';
 
 /**
  * File-system-style in-app routing. A plain map from `location.pathname` to
@@ -42,6 +43,7 @@ const routes: Record<string, React.ComponentType> = {
   '/toast': ToastRoute,
   '/dialog': DialogRoute,
   '/tooltip': TooltipRoute,
+  '/tooltip-keybinding': TooltipKeybindingRoute,
 };
 
 export function App() {

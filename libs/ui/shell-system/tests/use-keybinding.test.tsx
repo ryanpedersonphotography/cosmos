@@ -363,6 +363,34 @@ describe('useKeybinding — dispatch + cleanup', () => {
     expect(nonMatchEv!.defaultPrevented).toBe(false);
   });
 
+  it('preventDefault: false dispatches the command without consuming the event', () => {
+    restore = stubPlatform('MacIntel');
+    const run = vi.fn();
+    const cmd: CommandDescriptor = { id: 'observe', title: 'Observe', run };
+
+    function App() {
+      useKeybinding({ key: 'Escape', command: 'observe', preventDefault: false });
+      return null;
+    }
+
+    render(
+      <CommandRegistryProvider>
+        <CommandContributor command={cmd} />
+        <App />
+      </CommandRegistryProvider>,
+    );
+
+    let ev: KeyboardEvent;
+    act(() => {
+      ev = dispatchKeydown({ key: 'Escape' });
+    });
+    // Command still dispatches on match.
+    expect(run).toHaveBeenCalledTimes(1);
+    // But the event is NOT consumed — browser default and sibling
+    // listeners are free to act on it.
+    expect(ev!.defaultPrevented).toBe(false);
+  });
+
   it('explicit target: HTMLElement scopes the binding; window keydowns do NOT fire', () => {
     restore = stubPlatform('MacIntel');
     const run = vi.fn();
