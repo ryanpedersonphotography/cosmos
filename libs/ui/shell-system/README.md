@@ -405,27 +405,36 @@ Enforced mechanically by `tests/invariants.test.ts`:
 ```sh
 pnpm tokens                             # regenerate CSS from tokens/*.json (auto via prebuild/predev)
 pnpm typecheck                          # strict TS, no emit
-pnpm test --run                         # vitest unit suite (158 tests)
+pnpm test --run                         # vitest unit suite (562 tests)
 pnpm build                              # dual ESM + CJS + .d.ts via tsup + 7 CSS files
 pnpm --filter starter-workspace build   # minimal-consumer Vite build
-pnpm --filter starter-workspace e2e     # Playwright Chromium (5 tests)
-pnpm --filter e2e-app e2e               # Playwright harness (12 tests)
+pnpm --filter starter-workspace e2e     # Playwright Chromium (7 tests)
+pnpm --filter e2e-app e2e               # Playwright harness (20 specs / ~106 tests)
 pnpm --filter e2e-app e2e:ui            # Playwright trace viewer (harness)
 ```
 
-E2E coverage lives in `tests/e2e-app/e2e/` (12 specs — composition smoke + 11 feature specs). The harness scaffolding is documented at `tests/e2e-app/README.md`.
+E2E coverage lives in `tests/e2e-app/e2e/` (20 specs — composition smoke + 19 feature specs spanning every primitive seam). The harness scaffolding is documented at `tests/e2e-app/README.md`.
 
 ## Project layout
 
 ```
 src/
 ├── shell/             Shell + useShell + useMode
-├── panel/             Panel + Panel.Header + Panel.Body + PanelAction (asChild)
+├── panel/             Panel + Panel.Header + Panel.Body + PanelAction (asChild) + usePanelContextMenu
 ├── toolbar/           Toolbar + Item (asChild) + Spacer + Divider + Label
 ├── splitter/          Splitter + Splitter.Handle (asChild) — re-exports useSplitter
 ├── split-surface/     SplitSurface + Pane + react-resizable-panels passthroughs
-├── dock-surface/      DockSurface + DockTool + dockview-react passthroughs
-├── persistence/       useLocalStorageLayout
+├── dock-surface/      DockSurface + DockTool + dockview-react passthroughs + addDockPanel/replaceDockPanel
+├── tool-catalog/      createToolRegistry + composeRegistries + defineTool + ToolHost + AddToolMenu
+├── icons/             Hand-rolled inline-SVG icons (Gear, Kebab, ChevronDown, ChevronRight, Close, Plus, Refresh, DragHandle, Folder, Info, Play)
+├── disclosure/        useDisclosure + Reveal (lazy/always/unmount) + ShellRegionToggle
+├── commands/          useCommandRegistry + CommandContributor + createCommandRegistry + CommandRegistryProvider
+├── keybindings/       useKeybinding + parseKey + matchEvent
+├── focus/             useActiveView + ActiveViewProvider (dockview-event-bridge)
+├── toast/             useToast + Toaster (aria-live queue, per-toast level)
+├── dialog/            useDialog + Dialog (hand-rolled focus-trap + hybrid inert outside-content)
+├── tooltip/           useTooltip + Tooltip (hand-rolled anchored positioning + escape-to-dismiss)
+├── persistence/       useLocalStorageLayout + useVersionedStorage
 ├── types/             SerializedShellLayout, SerializedDockLayout, ModeConfig
 ├── tokens/            GENERATED: foundation.css, themes/{default-dark,default-light,ocean-dark,ocean-light}.css, styles/{voyager,nautilus,meadow,observatory,lantern}.css, plus hand-authored dockview-theme.css
 └── internal/          Shared helpers (cx, slot, use-splitter) — NOT exported

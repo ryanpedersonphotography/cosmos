@@ -1,7 +1,7 @@
 # Roadmap — Icon Primitives + Example-App Migration
 
-**Status:** Pending — Phase 0 scaffold; orchestrator has not run.
-**Last updated:** 2026-05-16
+**Status:** SHIPPED. Phase 1.1 merged at commit `3e9f4aa` (icon primitives + tests); Phase 1.3 merged at commit `61302d5` (example-app migration + e2e smoke). Run artifacts archived to `.claude/orchestrate-roadmap/icons-run-archive/`. This file is the historical roadmap spec; consult it for design rationale, not current state.
+**Last updated:** 2026-05-18 (status header), 2026-05-16 (body)
 
 ## Context
 
