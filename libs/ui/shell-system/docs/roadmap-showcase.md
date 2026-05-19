@@ -385,15 +385,15 @@ Four routes covering the recently-shipped interaction primitives in isolation: d
 
 ---
 
-# Phase 5 — Composition headliner + finale + skill
+# Phase 5 — Composition headliner + finale + skill refresh
 
-The two heaviest routes plus the `shell-system-expert` Skill. P5 ships:
+The two heaviest routes, plus a targeted update to the existing `shell-system-expert` Skill. P5 ships:
 
 1. `/command-palette` — the headliner composition route demonstrating four primitives wired together (commands + keybindings + active-view + dialog). This is the single most valuable demo gap-closure vs the e2e-app harness, which has ZERO routes covering all four.
 2. `/full-workspace` — the vibe-check finale: a small functional workspace using every primitive cohesively, capped at 200 LOC by reusing the idioms established in P2-4.
-3. `~/.claude/skills/shell-system-expert/` — the reference Skill that future AI sessions auto-load, pointing back at the just-built showcase routes as canonical composition examples.
+3. `~/.claude/skills/shell-system-expert/` — REFRESH (not author — the skill was authored ahead of this run on 2026-05-18 via `/skill-creator:skill-creator`; see existing SKILL.md + `references/{composition-recipes,forbidden-patterns,primitive-cheatsheet}.md`). The refresh updates SKILL.md's "Canonical composition patterns" table to point at the newly-shipped showcase routes (`/Users/ryanpederson/Cosmos/shell-system/examples/showcase/src/routes/*.tsx`) as the canonical HUMAN-consumer references, supplementing the existing e2e-app citations.
 
-P5 receives DOUBLED dispatch per `feedback_doubled_agent_dispatch_multi_phase`: 2 parallel Critics (Critic-A standard + Critic-B angle-split on composition + skill quality) + a post-integration verifier that mounts both routes in headless Playwright AND reads `SKILL.md` back to verify structure.
+P5 receives DOUBLED dispatch per `feedback_doubled_agent_dispatch_multi_phase`: 2 parallel Critics (Critic-A standard + Critic-B angle-split on composition + skill quality) + a post-integration verifier that mounts both routes in headless Playwright AND reads `SKILL.md` back to verify the refresh landed and structure is intact.
 
 ## Files to edit
 
@@ -401,10 +401,10 @@ P5 receives DOUBLED dispatch per `feedback_doubled_agent_dispatch_multi_phase`: 
 - `examples/showcase/src/routes/full-workspace.tsx` (new) — 200 LOC ceiling. A small but functional workspace: `<Shell>` with `<Toolbar>` (incl. PanelActions with tooltips); `<DockSurface>` with 3 tools from a composed registry; `<ActiveViewProvider>`; `<Toaster>`; the command palette mounted at Cmd+K (reuse the palette component from `routes/command-palette.tsx` if extraction is clean; otherwise inline a smaller version); `useLocalStorageLayout` for persistence. The point: every primitive together, no broken gestures.
 - `examples/showcase/src/App.tsx` (modify) — register the two new routes.
 - `examples/showcase/e2e/routes-mount.spec.ts` (modify) — add smoke + light interaction asserts: `/command-palette` opens-on-Cmd-K; `/full-workspace` mounts with the dock layout populated.
-- `~/.claude/skills/shell-system-expert/SKILL.md` (new) — the skill file. Markdown frontmatter (name, description, model, tools) + body sections per the design (philosophy condensed from AGENTS.md; canonical composition links; forbidden patterns; intentional weirdness; links to ADRs).
-- `~/.claude/skills/shell-system-expert/references/composition-recipes.md` (new) — 5 copy-pasteable ~15-LOC snippets sourced from showcase routes (dialog, toast, command palette, dock replace, persistence).
-- `~/.claude/skills/shell-system-expert/references/forbidden-patterns.md` (new) — extracted from AGENTS.md so the skill can reference it without re-loading the full file.
-- `~/.claude/skills/shell-system-expert/references/primitive-cheatsheet.md` (new) — one-line "what each of 17 primitives is for" reference.
+- `~/.claude/skills/shell-system-expert/SKILL.md` (EDIT — exists since 2026-05-18). Refresh the "Canonical composition patterns" table to add showcase-route citations alongside the existing e2e-app citations. The note "After `examples/showcase/` ships, this table will get updated" in the current SKILL.md is the exact hook for this edit.
+- `~/.claude/skills/shell-system-expert/references/composition-recipes.md` (EDIT — exists). Add 1-2 NEW recipes pulled from the showcase routes (e.g., command palette wiring from `/command-palette` route) if they show patterns NOT already in the recipes file. Don't duplicate existing recipes.
+- `~/.claude/skills/shell-system-expert/references/forbidden-patterns.md` (likely NO-EDIT — extracted from AGENTS.md, only update if AGENTS.md itself changed during the run).
+- `~/.claude/skills/shell-system-expert/references/primitive-cheatsheet.md` (likely NO-EDIT — covers all 17 modules; only update if showcase work surfaced a new primitive, which would be out-of-scope for this run).
 
 ## Files NOT to touch
 
