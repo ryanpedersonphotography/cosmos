@@ -3,12 +3,12 @@
 
 ## Goal
 
-Validate the newly-authored `shell-system-expert` plugin (at `/Users/ryanpederson/Cosmos/shell-system-expert-plugin/`) under real load. Two test surfaces:
+Validate the newly-shipped v5 `shell-system-expert` plugin (at `/Users/ryanpederson/Cosmos/shell-system-expert-plugin/`) under real load AND ship the long-planned `examples/showcase` build. ONE canonical path bundles both:
 
-- **Quick sanity (≤ 5 min):** ask a shell-system question that SHOULD auto-fire the skill, observe the response, note whether the skill loads + whether the citations are accurate.
-- **End-to-end load (the real test):** kick off the showcase build per `docs/roadmap-showcase.md` via `/orchestrate-roadmap`. The skill auto-fires on every Executor agent dispatched to a shell-system phase. Observe what the skill does well + where it falls short over a multi-phase run.
+1. **Plugin smoke (≤ 10 min):** confirm `/mcp` shows the server connected, call a couple of tools (`get_primitive`, `find_recipe`), spot-check a citation, and prove the `/reload-plugins` iteration loop works by editing a tool and seeing the change live. Stop and report if anything fails — don't proceed with a broken plugin path.
+2. **Showcase kickoff (multi-hour, autonomous):** `/orchestrate-roadmap` against `docs/roadmap-showcase.md`. Every dispatch exercises the plugin under real load. Capture friction in `/tmp/skill-friction-v5.md`. Stop at the end of Showcase Phase 1 and report — decision point on whether to continue P2-5 or pause for a v6 plugin revision first.
 
-The skill was designed to be the brain that drives multi-phase shell-system work without re-deriving design invariants every session. Empirical use is the only way to validate that claim. Friction points captured during this run feed a v6 revision.
+The plugin was designed to be the queryable expert that drives multi-phase shell-system work without re-deriving design invariants every session. Empirical use is the only way to validate that claim. Friction points captured during this run feed a v6 revision.
 
 ## Where things stand
 
@@ -71,22 +71,27 @@ Plugin total:   27 tracked files (git-init'd; no remote yet)
 
 ## Resume instructions
 
-A fresh session picking this up should:
+A fresh session picking this up does ONE thing: run the two-phase validation (plugin smoke → showcase build) from the "Resume prompt" block below. The single canonical prompt encodes the steps; this section is the why + the things-to-watch-for so the agent runs it with context.
 
-1. **Read this handoff fully + read the skill's SKILL.md** to understand what's being tested.
-2. **Pick a validation path:** quick sanity OR full showcase kickoff (see "Resume prompts" below).
-3. **Track friction points** in a scratch file (`/tmp/skill-friction-v5.md` or similar) as you observe them: things the skill should have done but didn't; recipes that were missing or wrong; sections that didn't earn their place; description triggers that fired incorrectly or failed to fire.
-4. **Capture good signals too** — what worked well is just as important for understanding what to keep on a v6 revision.
-5. **Watch for the authoring vs consumer template-set split specifically.** The showcase build is CONSUMER work — when an Executor agent dispatches for a showcase phase, it should be reading `templates/showcase-executor.md` (not `templates/executor.md`). If it picks the wrong template, that's a SKILL.md disambiguation problem; note the misleading signal.
-6. After ≥ 30 minutes of skill-driven work, **summarize findings into a v6 revision proposal** (similar shape to `.claude/orchestrate-roadmap/ide-behaviors-run-archive/skill-amendments.md` — A-numbered items, each with rationale + proposed text + confidence).
+**Step 0** — read this handoff end-to-end + read `/Users/ryanpederson/Cosmos/shell-system-expert-plugin/skills/shell-system-expert/SKILL.md` to load the disambiguation guidance (authoring vs consumer template-set picker, the MCP-vs-static-files routing).
 
-### What to watch for specifically
+**Step 1** — execute the resume prompt below (smoke first, then showcase kickoff).
 
-- **Trigger accuracy.** Does the skill fire when you mention `shell-system` or a primitive name? Does it fail to fire when expected? Does it fire when NOT expected (e.g., on a question that mentions `Dialog` but is actually about a sibling project)?
-- **Citation accuracy.** The skill cites many file:line references. Are they still accurate? `examples/starter-workspace/src/App.tsx:120-156` claims to show the persistence pattern — verify by reading the actual range.
-- **Recipe coverage.** When you need to wire something, is there a recipe? If not, which gap is it filling? (Save these gaps for v6 — they'll inform new recipes to add.)
-- **Section weight.** Some sections may be doing the work; others may be filler. Note which sections you actually USE versus which you read once and skip.
-- **The orchestrate-roadmap Executor compat section** specifically — does it help when an Executor agent loads the skill? If you go the full-showcase path, this section gets exercised on every probe + executor + critic dispatch.
+**Step 2** — capture friction notes in `/tmp/skill-friction-v5.md` throughout (specifically: trigger accuracy, citation accuracy, recipe coverage, template usefulness, sub-agent fallback behavior, `${CLAUDE_PLUGIN_ROOT}` path resolution).
+
+**Step 3** — also capture good signals. What worked well shapes v6 as much as what failed.
+
+**Step 4** — STOP at the end of Showcase Phase 1 (P1 scaffold + landing + smoke) and report. Recommendation: continue to P2-5 OR pause for a v6 revision first.
+
+### What specifically to watch for
+
+- **MCP path actually working from the parent session.** v5's whole point is that the plugin's tools are query-able from the parent (sub-agents can't, by design — they fall back to Reading static files). If `get_primitive` / `find_recipe` / `verify_primitive_contract` aren't fired in the parent context when they should be, the plugin isn't earning its keep.
+- **Authoring vs consumer template-set routing.** The showcase build is CONSUMER work — when the orchestrator dispatches an Executor for a showcase phase, the right MCP prompt is `showcase_executor_template`, NOT `executor_template`. If the orchestrator picks the wrong one, that's a SKILL.md disambiguation problem; note the misleading signal.
+- **Trigger accuracy.** Does the plugin's skill fire when you mention `shell-system` or a primitive name? Does it fire when NOT expected (e.g., a question mentioning `Dialog` that's about a sibling project)?
+- **Citation accuracy.** The skill cites many file:line references. Are they still accurate? `examples/starter-workspace/src/App.tsx:77-115` claims to show ConfirmDeleteButton — verify by Reading the actual range. The MCP server's `verify_primitive_contract` should catch staleness automatically; check whether it actually does.
+- **Recipe coverage.** When you need to wire something during the showcase, is there a recipe? If not, which gap is it filling? Save these for v6.
+- **Section weight in SKILL.md.** With the v5 slim (60 LOC), every line should earn its place. Note which sections you actually USE versus which you read once and skip.
+- **Sub-agent fallback.** Executor / Critic / Probe sub-agents can't reliably inherit MCP access (Claude Code issues #13605, #23374). They must Read the bundled static files instead. Verify this is happening in practice — grep their reported reads for `~/.claude/plugins/cache/shell-system-expert/...` or equivalent paths.
 
 ## Decisions awaiting user
 
@@ -129,22 +134,40 @@ next planned work:          examples/showcase build via /orchestrate-roadmap (Op
 this handoff lives at:      repo-root /Users/ryanpederson/Cosmos/shell-system/handoff.md
 ```
 
-## Resume prompts (paste after /clear)
+## Resume prompt (paste after /clear)
 
-### Option A — Quick sanity check (≤ 5 min)
-
-```
-Read /Users/ryanpederson/Cosmos/shell-system/handoff.md to understand context. Then test the shell-system-expert skill: ask me to walk you through wiring a confirm-delete dialog using shell-system primitives. The plugin at /Users/ryanpederson/Cosmos/shell-system-expert-plugin/ ships a skill that should auto-fire on the keyword "shell-system" + primitive names. Once you've answered, briefly self-assess: did the skill load? Were the citations accurate when you spot-checked them? What gaps did you notice? Report findings under 200 words.
-```
-
-### Option B — Full validation via showcase kickoff (the real test)
+One canonical path, two phases: smoke the plugin first (cheap), then kick off the showcase build (the long-planned next work) — the plugin gets exercised under real load and the showcase ships either way, so they bundle naturally. Friction findings inform v6.
 
 ```
-Read /Users/ryanpederson/Cosmos/shell-system/handoff.md and /Users/ryanpederson/Cosmos/shell-system/docs/roadmap-showcase.md. Kick off the showcase build via /orchestrate-roadmap against docs/roadmap-showcase.md. The shell-system-expert plugin at /Users/ryanpederson/Cosmos/shell-system-expert-plugin/ ships a skill that should auto-fire on every Executor + Critic + probe agent dispatched into shell-system work. As you go, capture friction points in /tmp/skill-friction-v5.md — things the skill should have helped with but didn't, recipes that were missing, citations that were stale, sections that didn't earn their place. After Phase 1 completes (or after ~30 min of skill-driven work, whichever comes first), STOP and report friction findings for a v6 revision proposal.
-```
+Read /Users/ryanpederson/Cosmos/shell-system/handoff.md to load context. Then execute a two-phase validation of the v5 shell-system-expert plugin.
 
-### Option C — Lightweight test (no kickoff, ~15 min)
+PHASE 1 — plugin smoke (≤ 10 min). Do NOT proceed to Phase 2 if any step fails; STOP and report.
+  1. Run `/mcp` and confirm `shell-system-expert` shows as connected. If not, the plugin's MCP wiring is broken — debug via `~/.claude/mcp-servers/...` cached install location or check Claude Code logs.
+  2. Call `mcp__plugin_shell-system-expert_shell-system-expert__get_primitive` with `name="useDialog"`. Verify the response:
+     - `found: true`, `module: "dialog"`
+     - `exports` includes `useDialog`, `Dialog`, `UseDialogOptions`, etc.
+     - `types_jsdoc` contains entries for `UseDialogOptions`, `UseDialogResult`, `DialogProps`
+     - `module_jsdoc` mentions the dialog primitive
+  3. Call `mcp__plugin_shell-system-expert_shell-system-expert__find_recipe` with `intent="confirm dialog"`. Spot-check that the best match's snippet matches the actual content at `examples/starter-workspace/src/App.tsx:77-115` (open the file, confirm the cited shape).
+  4. Test the iteration loop: edit `/Users/ryanpederson/Cosmos/shell-system-expert-plugin/mcp-server/shell_system_expert/tools.py` to add a trivial new field to `get_primitive`'s response dict (e.g., `"plugin_version": "0.1.0"`). Run `/reload-plugins`. Re-call `get_primitive` and verify the new field appears. Revert the edit (or commit it as the bump to v0.1.1 — your choice). This confirms /reload-plugins picks up changes without a full Claude Code restart, which is THE main reason v5 exists.
+  5. Verify the sub-agent fallback path is intact: confirm `/Users/ryanpederson/Cosmos/shell-system-expert-plugin/skills/shell-system-expert/SKILL.md` exists and contains the "When MCP is not available" pointer block (sub-agents Read these files since they can't call MCP per Claude Code issues #13605, #23374).
 
-```
-Read /Users/ryanpederson/Cosmos/shell-system/handoff.md. Pick ONE phase of /Users/ryanpederson/Cosmos/shell-system/docs/roadmap-showcase.md — probably Phase 1 (scaffold + landing + smoke) since it's the smallest — and prepare the executor prompt yourself (no /orchestrate-roadmap dispatch). Note which parts of the shell-system-expert skill would have been load-bearing for the executor, which would have been ignored, and which probes/recipes you wished existed. Stop without executing. Report findings as a friction-points list.
+PHASE 2 — showcase build via /orchestrate-roadmap (multi-hour, autonomous).
+Read `/Users/ryanpederson/Cosmos/shell-system/docs/roadmap-showcase.md` for the spec (508 lines, 5 phases, ~2350 LOC target). Kick off `/orchestrate-roadmap` against that doc. Every Executor / Critic / Probe sub-agent dispatched into shell-system work auto-fires the plugin's skill (description match); the orchestrator running in the parent context can call the plugin's MCP prompt tools (`showcase_executor_template`, `showcase_critic_template`) to fill phase dispatch bodies before sending them to sub-agents.
+
+Throughout PHASE 2, capture friction in `/tmp/skill-friction-v5.md`. Watch for:
+  - Things the plugin/skill should have helped with but didn't
+  - Recipes or templates that were missing or wrong
+  - Citations that were stale (`verify_primitive_contract` should catch these before Executor uses them — did it?)
+  - Description triggers that fired incorrectly or failed to fire
+  - Whether the authoring vs consumer template-set picker (SKILL.md disambiguation block) routed correctly — the showcase is CONSUMER work; the orchestrator should pull `showcase_executor_template`, not `executor_template`
+  - Whether sub-agents successfully fell back to Reading the bundled static skill files
+  - Whether `${CLAUDE_PLUGIN_ROOT}` path substitution worked in practice (the plugin manifest depends on it)
+
+After Showcase Phase 1 (P1 scaffold + landing + smoke) completes, STOP and report:
+  - What the plugin / skill / MCP did well
+  - Friction findings (the file path)
+  - Recommendation: continue to P2-5 of the showcase, OR pause for a v6 plugin revision first
+
+If you discover the plugin needs an edit during PHASE 2, you can edit under `/Users/ryanpederson/Cosmos/shell-system-expert-plugin/` and `/reload-plugins` to pick up the change without restarting.
 ```
