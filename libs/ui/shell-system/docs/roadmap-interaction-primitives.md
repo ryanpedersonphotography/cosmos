@@ -1,8 +1,9 @@
 # Interaction-Primitives Roadmap
 
-**Status**: living document; updated as phases ship.
+**Status:** SHIPPED. All 6 phases completed across the dedup, disclosure, icons, e2e-harness, and IDE-style-behaviors runs. The `examples/story-workspace` demonstration was retired during the e2e-harness-extraction run; its primitive exercise now lives in `examples/showcase/` (consumer reference) and `tests/e2e-app/` (test harness). This file is the historical roadmap spec — consult it for design rationale.
+**Last updated:** 2026-05-19 (status header)
 
-**Scope**: shell-system primitives for tool-aware right-click context menus, in-place panel reconfiguration, versioned persistence, and one end-to-end demonstration in `examples/story-workspace`. Out of scope: any consumer-app work (cosmos-creator-v2 et al.).
+**Scope**: shell-system primitives for tool-aware right-click context menus, in-place panel reconfiguration, versioned persistence, and one end-to-end demonstration (now in `examples/showcase/`). Out of scope: any consumer-app work (cosmos-creator-v2 et al.).
 
 **How to use this file**: Each phase below has its own "**/plan prompt**" block. When you're ready to begin a phase, copy the block, type `/plan` in Claude Code, and paste. That kicks off a fresh `/plan` cycle that will plan and execute the phase in isolation. Phases are independent units — each ships to `master` on its own; no batching.
 

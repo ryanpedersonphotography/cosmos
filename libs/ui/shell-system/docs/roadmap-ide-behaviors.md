@@ -1,5 +1,8 @@
 # Roadmap — IDE-Style Behavior Primitives
 
+**Status:** SHIPPED. All 6 phases (1.1 – 1.6) merged at commits `c5e0db1`, `6d13cba`, `8989440`, `5b2f723`, `0fc825e`, `78db12a`, plus post-run cleanup at `b54cc51`. Run artifacts archived to `.claude/orchestrate-roadmap/ide-behaviors-run-archive/`. The shipped primitives are exercised end-to-end in `examples/showcase/` and `tests/e2e-app/`. This file is the historical roadmap spec.
+**Last updated:** 2026-05-19 (status header)
+
 **Run:** ONE run, 6 phases (`useCommandRegistry` → `useKeybinding` → `useActiveView` → `useToast`/`<Toaster>` → `useDialog`/`<Dialog>` → `useTooltip`/`<Tooltip>`).
 **Parent candidate:** [`docs/roadmap-interaction-primitives.md`](./roadmap-interaction-primitives.md) lines 697–754 ("Candidate: IDE-Style Behavior Primitives").
 **Operating doc:** `.claude/orchestrate-roadmap/` (state.json, friction-notes.md, runner-book.md, skill-friction.md).

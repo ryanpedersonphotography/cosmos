@@ -1,5 +1,8 @@
 # Roadmap — Disclosure / Reveal Behavior Primitives
 
+**Status:** SHIPPED. Phases 1.1 / 1.2 / 1.3 merged at commits `fbb97d5`, `e020a2d`, `0bfe39b`. Run artifacts archived to `.claude/orchestrate-roadmap/disclosure-run-archive/`. The `examples/ide-demo` target referenced below is STALE (deleted in the e2e-harness-extraction run); the primitives now live in `examples/showcase/` and `tests/e2e-app/`. This file is the historical roadmap spec.
+**Last updated:** 2026-05-19 (status header)
+
 **Run:** ONE run, 3 phases (`useDisclosure` → `Reveal` + mount policy → `ShellRegionToggle`).
 **Parent candidate:** [`docs/roadmap-interaction-primitives.md`](./roadmap-interaction-primitives.md) lines 675-695.
 **Operating doc:** `.claude/orchestrate-roadmap/` (state.json, friction-notes.md, runner-book.md, skill-friction.md).

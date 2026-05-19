@@ -1,6 +1,7 @@
 # Roadmap — e2e harness extraction
 
-**Status:** ready for `/orchestrate-roadmap` (Phase 0 scaffolded, sub-phases pending)
+**Status:** SHIPPED. Phases 1.1 / 1.2 / 1.3 merged at commits `07aea9e`, `6eb014b`, `d9fd179`. Run artifacts archived to `.claude/orchestrate-roadmap/e2e-harness-run-archive/`. The three deleted demos (`examples/{ide-demo,story-workspace,db-explorer}`) live on only in the rebuild punch-list at [`docs/demo-issues-for-rebuild.md`](./demo-issues-for-rebuild.md); their replacement consumer reference shipped as `examples/showcase/`. This file is the historical roadmap spec — consult it for design rationale, not current state.
+**Last updated:** 2026-05-19 (status header), 2026-05-17 (body)
 **Author:** Phase 0 Scaffolder (`templates/phase-0-scaffolder.md` v1 — first real use)
 **Date:** 2026-05-17
 **Parent / candidate scope:** `/Users/ryanpederson/Cosmos/shell-system/.claude/orchestrate-roadmap/e2e-extraction-audit.md`

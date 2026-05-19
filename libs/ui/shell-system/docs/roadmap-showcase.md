@@ -1,5 +1,8 @@
 # Roadmap — `examples/showcase` workspace + `shell-system-expert` skill
 
+**Status:** SUPERSEDED. The original 5-phase, 14-route gallery plan in this file was reshaped during kickoff to a single polished "bells-and-whistles" view per user direction — "see all the primitives on display" in one screen rather than fourteen isolated routes. The showcase shipped at commits `597b33a` (initial single view) + `89cdb33` (primitive-coverage gap fill — adds `replaceDockPanel`, `Panel.ContextMenu`, `useVersionedStorage`, all 3 `Reveal` mount policies, `CommandContributor` declarative variant, `useMode` + Shell modes). The `shell-system-expert` skill component shipped separately as a Claude Code plugin at `/Users/ryanpederson/Cosmos/shell-system-expert-plugin/` (v5). Body retained for historical reference — the decomposition rationale, per-phase specs, and probe sets informed (but were not executed verbatim by) the actual build.
+**Last updated:** 2026-05-19 (status header), 2026-05-18 (body)
+
 **Run:** ONE run, 5 phases. Builds a polished consumer-facing demo workspace at `examples/showcase/` that exercises every shell-system primitive in idiomatic React composition, and a reference Skill at `~/.claude/skills/shell-system-expert/` that future AI sessions auto-load when working in this repo.
 **Input punch-list:** [`docs/demo-issues-for-rebuild.md`](./demo-issues-for-rebuild.md) — captured at deletion of `examples/{ide-demo,story-workspace,db-explorer}`. Every constraint there must be honored.
 **Operating doc:** `.claude/orchestrate-roadmap/` (state.json, friction-notes.md, runner-book.md, skill-friction.md). Phase-0 scaffolder creates these.

@@ -131,6 +131,7 @@ describe('ARCHITECTURE.md is honest about the codebase', () => {
     const referenceFiles = [
       'examples/starter-workspace/src/catalog.tsx',
       'examples/starter-workspace/src/App.tsx',
+      'examples/showcase/src/App.tsx',
     ];
     const missing = referenceFiles.filter((p) => !existsSync(resolve(REPO, p)));
     expect(missing).toEqual([]);

@@ -546,11 +546,12 @@ This is **consumer-side glue** — the library does not provide a `RegistryConte
 6. **`process.env.NODE_ENV` guards** — dev-mode warns are stripped by every modern bundler. Don't add runtime cost in prod.
 7. **Strict-mode safety** — every effect that bookkeeps via refs (mode lifecycle, layout dedup) is designed to survive React 18+ double-mount. Don't add un-guarded side effects in effects.
 
-## 9. Reference: starter-workspace + the e2e harness as the canonical examples
+## 9. Reference: starter-workspace + showcase + the e2e harness as the canonical examples
 
-The integration reference is split between two workspaces, each with a deliberate scope:
+The integration reference is split across three workspaces, each with a deliberate scope:
 
 - **`examples/starter-workspace/`** is the minimal-consumer reference. ~250 src-LOC. Demonstrates the canonical `preset.css` + `dockview-react/dist/styles/dockview.css` import pair, controlled layout persistence via `useLocalStorageLayout`, a flat tool registry typed with `satisfies DockSurfaceProps['tools']`, `<DockSurface>` with one initial panel, and an `addDockPanel`-based Toolbar action. Copy this as your scaffold.
+- **`examples/showcase/`** is the polished bells-and-whistles consumer reference. ~1.7k src-LOC across 16 small files. One screen exercises every primitive composed cohesively: Shell with all 6 regions, `composeRegistries`-composed catalog with `AddToolMenu`, Cmd+K command palette with `useKeybinding` + `useCommandRegistry` + `useActiveView` gating, `replaceDockPanel` toolbar action, `Panel.ContextMenu` on the right rail, `useVersionedStorage` for appearance with a v1→v2 migrator, all three `Reveal` mount policies in the bottom rail, `CommandContributor` declarative variant, `useMode` + Shell `modes` with focus-mode layout, every exported icon, three-axis appearance switcher. Read this when you want to see "what does a real consumer wire?" — every tool prop is a typed `params` seam.
 - **`tests/e2e-app/`** is the route-per-scenario test harness. Each route mounts the minimum library surface to host one Playwright spec — DockSurface replace, Shell + panel headers, theme/style/mode toolbar, composed registry + AddToolMenu, async context-menu resolver, story-switcher with v1→v2 versioned-storage migrator, empty-panel chooser flow, mixed dockview + traditional substrates. Read this when you need to see a specific seam wired up end-to-end.
 
 Both workspaces run under `pnpm ready`. Specific files worth knowing:
@@ -572,7 +573,7 @@ This file is mechanically validated against the source by `tests/architecture-in
 
 - Every component / hook / factory mentioned in §2 must export from `src/index.ts` AND appear in this file.
 - Every CSS entry point mentioned in §2 must exist on disk.
-- Every reference file mentioned in §9 must exist (currently `examples/starter-workspace/src/catalog.tsx` + `examples/starter-workspace/src/App.tsx`).
+- Every reference file mentioned in §9 must exist (currently `examples/starter-workspace/src/catalog.tsx` + `examples/starter-workspace/src/App.tsx` + `examples/showcase/src/App.tsx`).
 - The README must reference this file by name.
 
 If you add a public symbol, mention it in §2 and add it to the `expectedExports` array in `tests/architecture-invariants.test.ts`. The unit test will fail loudly if the doc drifts from reality.

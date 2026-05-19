@@ -1,7 +1,7 @@
 # Demo issues for rebuild
 
-**Status:** INPUT for the upcoming rebuild at [`docs/roadmap-showcase.md`](./roadmap-showcase.md). Will be marked FULFILLED when `examples/showcase` ships.
-**Last updated:** 2026-05-18 (status header), 2026-05-17 (body)
+**Status:** FULFILLED by `examples/showcase/` at commits `597b33a` (initial bells-and-whistles view) + `89cdb33` (primitive-coverage gap fill). Body retained as historical reference for the deleted demos' patterns and the rebuild constraints they generated. The original 5-phase rebuild roadmap at [`docs/roadmap-showcase.md`](./roadmap-showcase.md) was SUPERSEDED — see that file's status header for the reshape rationale.
+**Last updated:** 2026-05-19 (status header), 2026-05-17 (body)
 **Authored by:** Phase 1.3 of the e2e-harness-extraction roadmap (`docs/roadmap-e2e-harness.md`), the price of deleting `examples/{ide-demo,story-workspace,db-explorer}`.
 
 This file captures every demo-shape issue, broken gesture, and UX-intent cue the three deleted demo apps left behind, so that a future "rebuild a real consumer reference" effort starts from a known-issues list rather than the same shape that just got deleted. The library surface is consumer-stable — what failed in these demos was the demo wiring, not the primitives. `examples/starter-workspace/` (the minimal canonical reference) and `tests/e2e-app/` (the test harness) survive and exercise the library; the broader "what would a polished consumer look like" question is what a rebuild would answer.

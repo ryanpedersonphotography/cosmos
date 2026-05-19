@@ -190,7 +190,7 @@ export const App = () => (
 );
 ```
 
-A minimal annotated example lives at `examples/starter-workspace/` — runnable with `pnpm --filter starter-workspace dev`. For broader per-primitive coverage, the route-per-scenario test harness at `tests/e2e-app/` exercises every seam end-to-end via Playwright.
+A minimal annotated example lives at `examples/starter-workspace/` — runnable with `pnpm --filter starter-workspace dev`. For a polished consumer reference that composes every primitive on one screen (Shell + DockSurface + appearance switcher + command palette + context menus + versioned persistence + tooltips + toasts + dialogs + mount-policy demos + Shell modes), see `examples/showcase/` — runnable with `pnpm --filter showcase dev` (port 5187). For broader per-primitive coverage, the route-per-scenario test harness at `tests/e2e-app/` exercises every seam end-to-end via Playwright.
 
 ### Nested shells
 
