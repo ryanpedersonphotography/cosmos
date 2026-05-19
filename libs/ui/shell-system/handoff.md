@@ -1,4 +1,4 @@
-**Status:** shell-system-expert skill v1 authored + tightened. Awaiting empirical validation in a fresh session — the next session uses the skill end-to-end and reports friction points for a v2 revision.
+**Status:** shell-system-expert skill v2 authored. Combines reference content + orchestrate-roadmap harness teeth (shell-system-flavored executor + critic templates, worked new-primitive skeleton, A17/A18 verbatim quotes). Awaiting empirical validation in a fresh session — the next session uses the skill end-to-end and reports friction points for a v3 revision if any.
 **Last updated:** 2026-05-18
 
 ## Goal
@@ -14,11 +14,23 @@ The skill was designed to be the brain that drives multi-phase shell-system work
 
 ### Shipped artifacts (this session)
 
-- `~/.claude/skills/shell-system-expert/SKILL.md` — 238 LOC. 14 sections (bootstrap reads, verify-before-write, 3 things, 17 modules at a glance, composition patterns, harness pattern, forbidden patterns, intentional weirdness, where things live, recent runs, how to think about new things, verification, orchestrate-roadmap Executor compat, when in doubt). NOT in repo — user-global.
-- `~/.claude/skills/shell-system-expert/references/composition-recipes.md` — 194 LOC, 7 paste-ready snippets.
-- `~/.claude/skills/shell-system-expert/references/forbidden-patterns.md` — 81 LOC.
-- `~/.claude/skills/shell-system-expert/references/primitive-cheatsheet.md` — 67 LOC.
-- **Total skill payload:** 580 LOC (under 600 budget).
+```
+~/.claude/skills/shell-system-expert/
+├── SKILL.md                              249 LOC (always loaded)
+├── templates/
+│   ├── executor.md                       129 LOC (shell-system-flavored v4 executor; 7 non-negotiables pre-baked into Step 7)
+│   └── critic.md                         159 LOC (shell-system-flavored v3 critic; ADR-0002 baselines pre-filled; A17 + harness-coverage angle for Critic-B)
+├── examples/
+│   └── new-primitive-skeleton.md         450 LOC (canonical 9-file shape for adding a new primitive — types/hook/outlet/css/index/2-vitest/harness-route+spec/App.tsx-registration)
+└── references/
+    ├── composition-recipes.md            194 LOC (7 paste-ready snippets from real shipped code)
+    ├── conventions-a17-a18.md             92 LOC (verbatim A17 + A18 + A20 + A22 quotes — self-sufficient when orchestrate-roadmap skill not loaded)
+    ├── forbidden-patterns.md              81 LOC (extracted from AGENTS.md with rationale + consequence)
+    └── primitive-cheatsheet.md            67 LOC (one-line per module, grouped by layer)
+Total: 1421 LOC (always-loaded: 249, on-demand: 1172 — progressive disclosure)
+```
+
+- NOT in repo — user-global at `~/.claude/skills/shell-system-expert/`.
 - Skill registered + loaded in the Claude Code harness (verified — appears in `available-skills` list).
 - `docs/roadmap-showcase.md` — updated so Phase 5 refreshes the skill (not authors it). Committed at `de2b8d4`, pushed to origin/master.
 
@@ -78,10 +90,10 @@ A fresh session picking this up should:
 ## Status snapshot
 
 ```
-master HEAD:                de2b8d4 (in sync with origin)
+master HEAD:                7f24f2d (in sync with origin pre-handoff-amendment commit)
 test suite (last green):    562 vitest + 20 e2e-app specs + 7 starter-workspace specs
-shell-system-expert skill:  ~/.claude/skills/shell-system-expert/ (4 files, 580 LOC)
-skill loaded in harness:    YES (verified in available-skills list)
+shell-system-expert skill:  ~/.claude/skills/shell-system-expert/ (8 files, 1421 LOC total; 249 always-loaded SKILL.md + 1172 on-demand under templates/+examples/+references/)
+skill loaded in harness:    YES (verified in available-skills list, v2 with harness teeth)
 showcase roadmap:           docs/roadmap-showcase.md (508 lines, 5 phases, awaiting kickoff)
 recent runs archived:       4 (disclosure, icons, e2e-harness, ide-behaviors)
 next planned work:          examples/showcase build via /orchestrate-roadmap
