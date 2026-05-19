@@ -1,0 +1,107 @@
+/* Showcase overrides only. The shell-system preset (imported in main.tsx)
+ * carries the full design system. */
+
+html,
+body,
+#root {
+  height: 100vh;
+  margin: 0;
+  overflow: hidden;
+}
+
+/* Command palette modal scaffold. The Dialog primitive owns
+ * backdrop/positioning; this just sizes the body and styles the rows. */
+.showcase-palette {
+  width: min(560px, 92vw);
+  max-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.showcase-palette-input {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--shell-border-subtle, rgba(255, 255, 255, 0.1));
+  background: var(--shell-bg-elevated, rgba(0, 0, 0, 0.4));
+  color: inherit;
+  font: inherit;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+.showcase-palette-list {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  overflow-y: auto;
+  flex: 1 1 auto;
+}
+
+.showcase-palette-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.5rem;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  font: inherit;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.showcase-palette-row:hover,
+.showcase-palette-row:focus-visible {
+  background: var(--shell-bg-hover, rgba(255, 255, 255, 0.08));
+}
+
+.showcase-palette-row[data-gated='true'] {
+  opacity: 0.45;
+}
+
+.showcase-palette-shortcut {
+  margin-left: auto;
+  font-size: 0.85em;
+  opacity: 0.7;
+}
+
+.showcase-palette-empty {
+  padding: 1rem;
+  opacity: 0.6;
+}
+
+/* Inline icons grid in the right rail's collapsible section. */
+.showcase-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 0.5rem;
+}
+
+.showcase-icon-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85em;
+}
+
+/* Tool placeholders — minimal, no chrome. */
+.showcase-tool {
+  padding: 0.75rem 1rem;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.showcase-notes-tool textarea {
+  width: 100%;
+  height: 100%;
+  resize: none;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  font: inherit;
+  outline: none;
+}
