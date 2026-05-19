@@ -1,80 +1,91 @@
 import * as React from 'react';
 import {
+  CommandContributor,
   addDockPanel,
   useActiveView,
   useCommandRegistry,
+  useMode,
   useToast,
+  type CommandDescriptor,
   type DockviewApi,
 } from 'shell-system';
 import { registry } from './catalog';
-import {
-  STYLES,
-  THEMES,
-  type ModeName,
-  type StyleName,
-  type ThemeName,
-} from './components/appearance-switcher';
+import { STYLES, THEMES } from './components/appearance-switcher';
+import type { AppearanceV2 } from './appearance-storage';
+import { seedLegacyV1Snapshot } from './appearance-storage';
 
 interface AppCommandsProps {
   api: DockviewApi | null;
-  theme: ThemeName;
-  mode: ModeName;
-  style: StyleName;
-  onThemeChange: (theme: ThemeName) => void;
-  onModeChange: (mode: ModeName) => void;
-  onStyleChange: (style: StyleName) => void;
+  appearance: AppearanceV2;
+  onAppearanceChange: (updater: AppearanceV2 | ((prev: AppearanceV2) => AppearanceV2)) => void;
+  onActiveModeChange: (modeId: string) => void;
+  onRefreshWelcome: () => void;
 }
 
 /**
- * Registers app-level commands inside the CommandRegistryProvider so
- * keybindings and the palette can dispatch them. The registration set
- * is fixed at mount; `run` and `when` thunks read the latest props /
- * active-view via a ref so changes don't churn the registry.
+ * Registers app-level commands inside the CommandRegistryProvider. The
+ * registration set is fixed at mount; `run` / `when` thunks read the
+ * latest props / context via refs so prop changes don't churn the
+ * registry. `toast.demo` is split out as a declarative
+ * `<CommandContributor>` to demonstrate the alternative pattern.
  */
 export function AppCommands({
   api,
-  theme,
-  mode,
-  style,
-  onThemeChange,
-  onModeChange,
-  onStyleChange,
+  appearance,
+  onAppearanceChange,
+  onActiveModeChange,
+  onRefreshWelcome,
 }: AppCommandsProps) {
   const { register } = useCommandRegistry();
   const { push } = useToast();
   const { activeViewId } = useActiveView();
+  const { activeMode } = useMode();
 
   const ctxRef = React.useRef({
     api,
-    theme,
-    mode,
-    style,
-    onThemeChange,
-    onModeChange,
-    onStyleChange,
+    appearance,
+    onAppearanceChange,
+    onActiveModeChange,
+    onRefreshWelcome,
     push,
     activeViewId,
+    activeMode,
   });
   ctxRef.current = {
     api,
-    theme,
-    mode,
-    style,
-    onThemeChange,
-    onModeChange,
-    onStyleChange,
+    appearance,
+    onAppearanceChange,
+    onActiveModeChange,
+    onRefreshWelcome,
     push,
     activeViewId,
+    activeMode,
   };
 
   const notesCounter = React.useRef(1);
+
+  // Declarative example: a single command authored as a stable
+  // descriptor + CommandContributor. Memoized so identity matches
+  // CommandContributor's stability contract.
+  const toastDemoCommand = React.useMemo<CommandDescriptor>(
+    () => ({
+      id: 'toast.demo',
+      title: 'Push a demo toast',
+      run: () => {
+        ctxRef.current.push({
+          title: 'Demo toast',
+          description: 'Pushed from a CommandContributor.',
+        });
+      },
+    }),
+    [],
+  );
 
   React.useEffect(() => {
     const cleanups = [
       register({
         id: 'notes.add',
         title: 'Add Notes panel',
-        shortcut: '+ Open Notes',
         run: () => {
           const c = ctxRef.current;
           if (!c.api) return;
@@ -91,7 +102,10 @@ export function AppCommands({
         title: 'Toggle dark / light mode',
         run: () => {
           const c = ctxRef.current;
-          c.onModeChange(c.mode === 'dark' ? 'light' : 'dark');
+          c.onAppearanceChange((prev) => ({
+            ...prev,
+            mode: prev.mode === 'dark' ? 'light' : 'dark',
+          }));
         },
       }),
       register({
@@ -99,8 +113,8 @@ export function AppCommands({
         title: 'Cycle visual style',
         run: () => {
           const c = ctxRef.current;
-          const next = STYLES[(STYLES.indexOf(c.style) + 1) % STYLES.length];
-          if (next) c.onStyleChange(next);
+          const next = STYLES[(STYLES.indexOf(c.appearance.style) + 1) % STYLES.length];
+          if (next) c.onAppearanceChange((prev) => ({ ...prev, style: next }));
         },
       }),
       register({
@@ -108,27 +122,37 @@ export function AppCommands({
         title: 'Cycle theme',
         run: () => {
           const c = ctxRef.current;
-          const next = THEMES[(THEMES.indexOf(c.theme) + 1) % THEMES.length];
-          if (next) c.onThemeChange(next);
+          const next = THEMES[(THEMES.indexOf(c.appearance.theme) + 1) % THEMES.length];
+          if (next) c.onAppearanceChange((prev) => ({ ...prev, theme: next }));
         },
       }),
       register({
-        id: 'toast.demo',
-        title: 'Push a demo toast',
+        id: 'mode.focus.toggle',
+        title: 'Toggle Shell focus mode',
         run: () => {
-          ctxRef.current.push({
-            title: 'Demo toast',
-            description: 'Pushed from the command palette.',
-          });
+          const c = ctxRef.current;
+          c.onActiveModeChange(c.activeMode === 'focus' ? 'normal' : 'focus');
+        },
+      }),
+      register({
+        id: 'panel.refreshWelcome',
+        title: 'Refresh Welcome panel (replaceDockPanel)',
+        run: () => {
+          ctxRef.current.onRefreshWelcome();
+        },
+      }),
+      register({
+        id: 'palette.seedV1',
+        title: 'Seed legacy v1 appearance snapshot + reload',
+        run: () => {
+          if (seedLegacyV1Snapshot({ theme: 'ocean', mode: 'light' })) {
+            window.location.reload();
+          }
         },
       }),
       register({
         id: 'notes.format',
         title: 'Format note (requires Notes panel active)',
-        // dockview's bridge sets activeViewId to the focused panel's id,
-        // and our Notes panels are prefixed `notes-` (see notes.add above
-        // and AddToolButton). `startsWith` lets the gate pass for any
-        // Notes tab regardless of how it was added.
         when: () => ctxRef.current.activeViewId?.startsWith('notes') ?? false,
         run: () => {
           ctxRef.current.push({
@@ -154,5 +178,5 @@ export function AppCommands({
     };
   }, [register]);
 
-  return null;
+  return <CommandContributor command={toastDemoCommand} />;
 }

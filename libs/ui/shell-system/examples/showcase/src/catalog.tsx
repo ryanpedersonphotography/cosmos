@@ -3,12 +3,45 @@ import {
   createToolRegistry,
   defineConfiguration,
   defineTool,
+  type ContextMenuItem,
   type ToolCatalog,
 } from 'shell-system';
 import { WelcomeTool, type WelcomeParams } from './tools/welcome';
 import { NotesTool, type NotesParams } from './tools/notes';
 import { InspectorTool, type InspectorParams } from './tools/inspector';
 import { OutputTool, type OutputParams } from './tools/output';
+
+// Inspector tool's right-click context menu — the items render under
+// `<Panel.ContextMenu.Default>` chrome when a Panel wires
+// `<Panel.ContextMenu registry={…} toolId="inspector">`.
+const inspectorContextMenu: ContextMenuItem<InspectorParams>[] = [
+  {
+    kind: 'action',
+    id: 'inspector.reload',
+    label: 'Reload selection',
+    run: () => undefined,
+  },
+  {
+    kind: 'action',
+    id: 'inspector.copyId',
+    label: 'Copy selected node id',
+    run: (ctx) => {
+      const id = ctx.params?.selectedNodeId;
+      if (id && typeof navigator !== 'undefined' && 'clipboard' in navigator) {
+        void navigator.clipboard.writeText(id);
+      }
+    },
+  },
+  { kind: 'separator' },
+  {
+    kind: 'submenu',
+    label: 'Group by',
+    items: [
+      { kind: 'action', id: 'inspector.groupByKind', label: 'Kind', run: () => undefined },
+      { kind: 'action', id: 'inspector.groupByName', label: 'Name', run: () => undefined },
+    ],
+  },
+];
 
 // Three per-system catalogs composed into one. In a real consumer this
 // shape lets each subsystem ship its own catalog and the host compose
@@ -49,6 +82,7 @@ const inspectorCatalog: ToolCatalog = {
       label: 'Inspector',
       group: 'inspectors',
       Component: InspectorTool,
+      contextMenu: inspectorContextMenu,
     }),
   ],
 };

@@ -4,62 +4,92 @@ import {
   CommandRegistryProvider,
   DockSurface,
   Panel,
+  Refresh,
   Shell,
   ShellRegionToggle,
   Toaster,
   Toolbar,
+  replaceDockPanel,
   useLocalStorageLayout,
+  useMode,
   type DockviewApi,
+  type ModeConfig,
   type SerializedShellLayout,
 } from 'shell-system';
 import { registry } from './catalog';
 import { CommandPalette } from './command-palette';
 import { AppCommands } from './app-commands';
-import {
-  AppearanceSwitcher,
-  appearanceClassName,
-  type ModeName,
-  type StyleName,
-  type ThemeName,
-} from './components/appearance-switcher';
+import { AppearanceSwitcher, appearanceClassName } from './components/appearance-switcher';
 import { AddToolButton } from './components/add-tool-button';
 import { NotifyButton } from './components/notify-button';
 import { ConfirmDeleteButton } from './components/confirm-delete-button';
 import { InspectorRefreshAction } from './components/inspector-refresh-action';
 import { IconsGallery } from './components/icons-gallery';
+import { MountPolicyDemo } from './components/mount-policy-demo';
+import { useAppearance } from './appearance-storage';
 
-const STORAGE_KEY = 'showcase.layout.v1';
+const LAYOUT_KEY = 'showcase.layout.v1';
 
 const DEFAULT_LAYOUT: SerializedShellLayout = {
   shell: {
-    sizes: { top: 36, left: 220, right: 280, bottom: 140, footer: 22 },
+    sizes: { top: 36, left: 220, right: 280, bottom: 200, footer: 22 },
     collapsed: { top: false, left: false, right: false, bottom: false, footer: false },
   },
 };
 
+// Shell modes — the Mode system, distinct from appearance mode.
+// `focus` collapses the side rails when entered; `normal` is the
+// default. Mode id is the record key; the body holds layout + actions.
+const FOCUS_LAYOUT: NonNullable<ModeConfig['layout']> = {
+  shell: {
+    sizes: { top: 36, left: 0, right: 0, bottom: 0, footer: 22 },
+    collapsed: { top: false, left: true, right: true, bottom: true, footer: false },
+  },
+};
+
+const MODES: Record<string, ModeConfig> = {
+  focus: { layout: FOCUS_LAYOUT },
+  normal: { layout: DEFAULT_LAYOUT },
+};
+
 export function App() {
-  const [layout, setLayout] = useLocalStorageLayout(STORAGE_KEY, DEFAULT_LAYOUT);
-  const [theme, setTheme] = React.useState<ThemeName>('default');
-  const [mode, setMode] = React.useState<ModeName>('dark');
-  const [style, setStyle] = React.useState<StyleName>('voyager');
+  const [layout, setLayout] = useLocalStorageLayout(LAYOUT_KEY, DEFAULT_LAYOUT);
+  const [appearance, setAppearance] = useAppearance();
   const [api, setApi] = React.useState<DockviewApi | null>(null);
+  const [activeMode, setActiveMode] = React.useState<string>('normal');
+
+  const handleRefreshWelcome = React.useCallback(() => {
+    if (!api) return;
+    replaceDockPanel(
+      api,
+      'welcome',
+      {
+        toolId: 'welcome',
+        title: 'Welcome',
+        params: {
+          greeting: `Welcome — refreshed at ${new Date().toLocaleTimeString()}.`,
+        },
+      },
+      { tools: registry.tools },
+    );
+  }, [api]);
 
   return (
     <CommandRegistryProvider>
       <ActiveViewProvider dockviewApi={api}>
         <AppCommands
           api={api}
-          theme={theme}
-          mode={mode}
-          style={style}
-          onThemeChange={setTheme}
-          onModeChange={setMode}
-          onStyleChange={setStyle}
+          appearance={appearance}
+          onAppearanceChange={setAppearance}
+          onActiveModeChange={setActiveMode}
+          onRefreshWelcome={handleRefreshWelcome}
         />
         <Shell
-          className={appearanceClassName(theme, mode, style)}
+          className={appearanceClassName(appearance.theme, appearance.mode, appearance.style)}
           sizes={layout?.shell?.sizes}
           collapsed={layout?.shell?.collapsed}
+          modes={MODES}
+          activeMode={activeMode}
           onSizesChange={(sizes) => {
             setLayout((prev) => ({ ...prev, shell: { ...prev?.shell, sizes } }));
           }}
@@ -72,15 +102,28 @@ export function App() {
               <Toolbar.Label>showcase</Toolbar.Label>
               <Toolbar.Spacer />
               <AppearanceSwitcher
-                theme={theme}
-                mode={mode}
-                style={style}
-                onThemeChange={setTheme}
-                onModeChange={setMode}
-                onStyleChange={setStyle}
+                theme={appearance.theme}
+                mode={appearance.mode}
+                style={appearance.style}
+                onThemeChange={(theme) => {
+                  setAppearance((prev) => ({ ...prev, theme }));
+                }}
+                onModeChange={(mode) => {
+                  setAppearance((prev) => ({ ...prev, mode }));
+                }}
+                onStyleChange={(style) => {
+                  setAppearance((prev) => ({ ...prev, style }));
+                }}
               />
               <Toolbar.Divider />
               <AddToolButton registry={registry} api={api} />
+              <Toolbar.Item
+                aria-label="Refresh Welcome panel"
+                disabled={!api}
+                onClick={handleRefreshWelcome}
+              >
+                <Refresh /> Refresh Welcome
+              </Toolbar.Item>
               <NotifyButton />
               <ConfirmDeleteButton />
             </Toolbar>
@@ -127,17 +170,17 @@ export function App() {
               <Panel.Body>
                 <IconsGallery />
               </Panel.Body>
+              <Panel.ContextMenu registry={registry} toolId="inspector" panelId="rail-inspector">
+                {(state) => <Panel.ContextMenu.Default state={state} />}
+              </Panel.ContextMenu>
             </Panel>
           </Shell.Right>
 
           <Shell.Bottom>
             <Panel>
-              <Panel.Header title="Output" />
+              <Panel.Header title="Reveal mount policies" />
               <Panel.Body>
-                <p style={{ margin: '0.5rem 1rem' }}>
-                  Logs / build output / terminal would live here. Swap this Panel for the Output
-                  tool in the dock if you want it dockable.
-                </p>
+                <MountPolicyDemo />
               </Panel.Body>
             </Panel>
           </Shell.Bottom>
@@ -146,8 +189,10 @@ export function App() {
             <Toolbar>
               <Toolbar.Label>Ready</Toolbar.Label>
               <Toolbar.Spacer />
+              <ModeReadout />
+              <Toolbar.Divider />
               <Toolbar.Label>
-                theme: {theme} · mode: {mode} · style: {style}
+                theme: {appearance.theme} · mode: {appearance.mode} · style: {appearance.style}
               </Toolbar.Label>
             </Toolbar>
           </Shell.Footer>
@@ -157,4 +202,9 @@ export function App() {
       </ActiveViewProvider>
     </CommandRegistryProvider>
   );
+}
+
+function ModeReadout() {
+  const { activeMode } = useMode();
+  return <Toolbar.Label>shell mode: {activeMode ?? 'normal'}</Toolbar.Label>;
 }

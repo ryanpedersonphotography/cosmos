@@ -16,9 +16,8 @@ export const OutputTool: DockTool<OutputParams> = ({ params }) => {
         </p>
       ) : (
         <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
-          {messages.map((m, i) => (
-            // eslint-disable-next-line react/no-array-index-key -- placeholder content, no stable ids
-            <li key={i}>{m}</li>
+          {messages.map((m) => (
+            <li key={m}>{m}</li>
           ))}
         </ul>
       )}
