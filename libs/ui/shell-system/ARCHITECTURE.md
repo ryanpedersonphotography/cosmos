@@ -538,7 +538,7 @@ This is **consumer-side glue** — the library does not provide a `RegistryConte
 
 ## 8. Common gotchas (for future agents)
 
-1. **Tools must have zero shell-system imports** — the invariant test catches this. If a tool needs shell-system types, accept them via props from the host. **Do not** import `type { DockTool }` inside a tool file.
+1. **Tools must have zero shell-system value imports** — the invariant test catches this. `import type { DockTool }` is fine (erased at compile time); `import { DockTool }` is not. If a tool needs shell-system runtime values, accept them via props from the host.
 2. **Catalogs should be stable references** — passing a fresh `{ tools: [...] }` to `createToolRegistry` on every render rebuilds the registry, which churns React tree identity. Build catalogs at module scope or `useMemo` them.
 3. **`SerializedShellLayout.splitters` / `splitSurfaces` / `docks` are ADVISORY** — the library does not auto-populate them. Use them however you like.
 4. **DockSurface dedup is structural (`JSON.stringify`)** — the `onLayoutChange={(l) => setLayout(l)}` pattern is safe even when `l` is a fresh object reference each emission.
@@ -550,20 +550,20 @@ This is **consumer-side glue** — the library does not provide a `RegistryConte
 
 The integration reference is split across three workspaces, each with a deliberate scope:
 
-- **`examples/starter-workspace/`** is the minimal-consumer reference. ~250 src-LOC. Demonstrates the canonical `preset.css` + `dockview-react/dist/styles/dockview.css` import pair, controlled layout persistence via `useLocalStorageLayout`, a flat tool registry typed with `satisfies DockSurfaceProps['tools']`, `<DockSurface>` with one initial panel, and an `addDockPanel`-based Toolbar action. Copy this as your scaffold.
-- **`examples/showcase/`** is the polished bells-and-whistles consumer reference. ~1.7k src-LOC across 16 small files. One screen exercises every primitive composed cohesively: Shell with all 6 regions, `composeRegistries`-composed catalog with `AddToolMenu`, Cmd+K command palette with `useKeybinding` + `useCommandRegistry` + `useActiveView` gating, `replaceDockPanel` toolbar action, `Panel.ContextMenu` on the right rail, `useVersionedStorage` for appearance with a v1→v2 migrator, all three `Reveal` mount policies in the bottom rail, `CommandContributor` declarative variant, `useMode` + Shell `modes` with focus-mode layout, every exported icon, three-axis appearance switcher. Read this when you want to see "what does a real consumer wire?" — every tool prop is a typed `params` seam.
+- **`examples/starter-workspace/`** is the minimal-consumer reference. ~310 src-LOC. Demonstrates the canonical `preset.css` + `dockview-react/dist/styles/dockview.css` import pair, controlled layout persistence via `useLocalStorageLayout`, a flat tool registry typed with `satisfies DockSurfaceProps['tools']`, `<DockSurface>` with one initial panel, and an `addDockPanel`-based Toolbar action. Copy this as your scaffold.
+- **`examples/showcase/`** is the polished bells-and-whistles consumer reference. ~1.2k src-LOC across 17 small files. One screen exercises every primitive composed cohesively: Shell with all 6 regions, `composeRegistries`-composed catalog with `AddToolMenu`, Cmd+K command palette with `useKeybinding` + `useCommandRegistry` + `useActiveView` gating, `replaceDockPanel` toolbar action, `Panel.ContextMenu` on the right rail, `useVersionedStorage` for appearance with a v1→v2 migrator, all three `Reveal` mount policies in the bottom rail, `CommandContributor` declarative variant, `useMode` + Shell `modes` with focus-mode layout, every exported icon, three-axis appearance switcher. Read this when you want to see "what does a real consumer wire?" — every tool prop is a typed `params` seam.
 - **`tests/e2e-app/`** is the route-per-scenario test harness. Each route mounts the minimum library surface to host one Playwright spec — DockSurface replace, Shell + panel headers, theme/style/mode toolbar, composed registry + AddToolMenu, async context-menu resolver, story-switcher with v1→v2 versioned-storage migrator, empty-panel chooser flow, mixed dockview + traditional substrates. Read this when you need to see a specific seam wired up end-to-end.
 
 Both workspaces run under `pnpm ready`. Specific files worth knowing:
 
 - **Catalog (minimal)**: `examples/starter-workspace/src/catalog.tsx`
 - **Catalog (composed)**: `tests/e2e-app/src/routes/tool-catalog.tsx` exercises `composeRegistries` + AddToolMenu
-- **Tools shape (zero shell-system imports)**: the invariant in `tests/invariants.test.ts` applies to any future `examples/<app>/src/tools/` directory; tools must work standalone
+- **Tools shape (zero shell-system value imports)**: the invariant in `tests/invariants.test.ts` applies to every `examples/<app>/src/tools/` directory; `import type` is allowed, value imports are not — tools must work standalone at runtime
 - **Modes**: harness routes mount real `ModeConfig` values where the spec needs them; `tests/e2e-app/src/routes/tool-catalog.tsx` shows the brainstorm-mode flow
 - **Persistence**: `useLocalStorageLayout` in `examples/starter-workspace/src/App.tsx`; `useVersionedStorage` v1→v2 migrator in `tests/e2e-app/src/routes/story-persistence.tsx`
 - **Theming axes**: `tests/e2e-app/src/routes/styles.tsx` exercises every style × theme × mode combination
 - **AddToolMenu**: `tests/e2e-app/src/routes/tool-catalog.tsx` and `empty-panel.tsx`
-- **E2E coverage**: `tests/e2e-app/e2e/*.spec.ts` (12 specs — one composition smoke + 11 migrated feature specs)
+- **E2E coverage**: `tests/e2e-app/e2e/*.spec.ts` (20 specs)
 
 When in doubt, copy from `starter-workspace` first; reach for the harness only when you need to see a specific seam wired up.
 

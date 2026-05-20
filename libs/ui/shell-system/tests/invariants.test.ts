@@ -60,6 +60,27 @@ function extractModuleSpecifiers(sf: ts.SourceFile): string[] {
   return out;
 }
 
+function extractValueModuleSpecifiers(sf: ts.SourceFile): string[] {
+  const out: string[] = [];
+  ts.forEachChild(sf, (node) => {
+    if (
+      ts.isImportDeclaration(node) &&
+      node.moduleSpecifier &&
+      ts.isStringLiteral(node.moduleSpecifier) &&
+      !node.importClause?.isTypeOnly
+    ) {
+      out.push(node.moduleSpecifier.text);
+    }
+  });
+  return out;
+}
+
+function getValueModuleEdges(filePath: string): string[] {
+  const source = readFileSync(filePath, 'utf8');
+  const sf = ts.createSourceFile(filePath, source, ts.ScriptTarget.Latest, true);
+  return extractValueModuleSpecifiers(sf);
+}
+
 function getStaticModuleEdges(filePath: string): string[] {
   const source = readFileSync(filePath, 'utf8');
   const sf = ts.createSourceFile(filePath, source, ts.ScriptTarget.Latest, true);
@@ -84,31 +105,44 @@ describe('library invariants', () => {
   });
 
   describe('tool zero-imports', () => {
-    it('files under example tool folders have zero shell-system imports', () => {
-      // The three demo apps (ide-demo, story-workspace, db-explorer) were deleted
-      // in Phase 1.3 of the e2e-harness-extraction run; their `src/tools/` dirs
-      // are the canonical historical example of this invariant. The starter-workspace
-      // does not ship tool-component files (its registry is inlined), and the
-      // tests/e2e-app/ harness intentionally imports `shell-system` directly because
-      // routes mount library primitives — so neither is in scope here. The invariant
-      // is preserved as executable architectural law for any future tool-shaped
-      // example that lands.
-      const toolDirs: string[] = [];
+    const toolDirs = ['examples/showcase/src/tools', 'examples/starter-workspace/src/tools'];
+
+    it('files under example tool folders have zero shell-system value imports', () => {
       const files = toolDirs.flatMap((dir) =>
         walk(resolve(REPO, dir), (p) => /\.(ts|tsx)$/.test(p)),
       );
       const violations: string[] = [];
       for (const f of files) {
-        const offending = getStaticModuleEdges(f).filter(
+        const offending = getValueModuleEdges(f).filter(
           (spec) => spec === 'shell-system' || spec.startsWith('shell-system/'),
         );
         if (offending.length > 0) {
           violations.push(`${rel(f)}: ${offending.join(', ')}`);
         }
       }
-      expect(violations, 'tools must have ZERO shell-system imports — type-only counts').toEqual(
-        [],
-      );
+      expect(
+        violations,
+        'tools must have zero shell-system value imports — type-only (import type) is OK',
+      ).toEqual([]);
+    });
+
+    it('toolDirs covers every tools/ directory under examples/', () => {
+      const discovered: string[] = [];
+      for (const example of readdirSync(resolve(REPO, 'examples'))) {
+        const toolsPath = resolve(REPO, 'examples', example, 'src', 'tools');
+        try {
+          if (statSync(toolsPath).isDirectory()) {
+            discovered.push(`examples/${example}/src/tools`);
+          }
+        } catch {
+          // no tools dir — fine
+        }
+      }
+      const missing = discovered.filter((d) => !toolDirs.includes(d));
+      expect(
+        missing,
+        'New tool directories found under examples/ — add them to toolDirs in this test',
+      ).toEqual([]);
     });
   });
 

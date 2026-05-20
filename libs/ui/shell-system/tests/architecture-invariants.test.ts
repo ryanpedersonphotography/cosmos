@@ -137,6 +137,30 @@ describe('ARCHITECTURE.md is honest about the codebase', () => {
     expect(missing).toEqual([]);
   });
 
+  it('§9 numeric claims match the live filesystem', () => {
+    const e2eSpecs = listFiles(resolve(REPO, 'tests/e2e-app/e2e'), (p) => p.endsWith('.spec.ts'));
+    const showcaseSrcFiles = listFiles(resolve(REPO, 'examples/showcase/src'), (p) =>
+      /\.(ts|tsx)$/.test(p),
+    );
+
+    const specCountMatch = ARCHITECTURE.match(/\((\d+) specs\)/);
+    expect(specCountMatch, 'ARCHITECTURE.md must contain a "(N specs)" claim').toBeTruthy();
+    expect(
+      Number(specCountMatch![1]),
+      `ARCHITECTURE.md says ${specCountMatch![1]} e2e specs but ${e2eSpecs.length} exist — update the count in §9`,
+    ).toBe(e2eSpecs.length);
+
+    const fileCountMatch = ARCHITECTURE.match(/across (\d+) small files/);
+    expect(
+      fileCountMatch,
+      'ARCHITECTURE.md must contain an "across N small files" claim',
+    ).toBeTruthy();
+    expect(
+      Number(fileCountMatch![1]),
+      `ARCHITECTURE.md says ${fileCountMatch![1]} showcase files but ${showcaseSrcFiles.length} exist — update the count in §9`,
+    ).toBe(showcaseSrcFiles.length);
+  });
+
   it('the README references ARCHITECTURE.md as the integration guide', () => {
     const readme = readFileSync(resolve(REPO, 'README.md'), 'utf8');
     expect(readme).toMatch(/ARCHITECTURE\.md/i);
