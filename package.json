@@ -36,6 +36,7 @@
     "eslint-plugin-react": "^7.35.0",
     "eslint-plugin-react-hooks": "^5.0.0",
     "nx": "22.7.2",
+    "nx-mcp": "^0.25.0",
     "prettier": "^3.8.0",
     "tslib": "^2.3.0",
     "typescript": "~5.9.2",

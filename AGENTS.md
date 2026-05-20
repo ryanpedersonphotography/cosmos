@@ -146,3 +146,13 @@ Deferred to future-phase planning:
 - Backend (Nest.js, SQLite, REST API) — see Appendix D of the execution plan
 
 When any of these become real concerns, plan an extension to this AGENTS.md alongside the relevant phase.
+
+## Phase 2 — MCP integration notes
+
+The **NX MCP server** is registered as `nx-mcp` in `~/.claude/settings.json`. It provides project-graph queries, workspace structure inspection, and NX documentation lookup as MCP tools inside Claude Code sessions.
+
+- **Package:** `nx-mcp` (npm, NOT `@nx/mcp` — the package is from the nrwl/nx-console repo, not the `@nx/` scope)
+- **Installed via:** `pnpm add -Dw nx-mcp` (dev dependency at the workspace root)
+- **Registration:** `~/.claude/settings.json` → `mcpServers.nx-mcp` → stdio transport, `npx -y nx-mcp /Users/ryanpederson/Cosmos/cosmos`
+- **Verification requires a Claude Code restart.** The MCP server will not appear in `/mcp` until Claude Code is fully restarted (not just `/reload-plugins`). This is a morning manual step.
+- **Complements, does not replace, `shell-system-expert`.** The NX MCP answers structural questions (project graph, tags, targets); the shell-system-expert MCP answers primitive-API and composition-recipe questions. They are independent servers with no overlap.
