@@ -1,0 +1,73 @@
+/* SplitSurface — N-pane resizable group (wraps react-resizable-panels v4) */
+
+/* The Group sets `display`, `flex-direction`, `flex-wrap`, `overflow`, and
+   `height: 100%` inline; do not try to override those. */
+.shell-split-surface {
+  background: var(--shell-bg-1-color);
+  color: var(--shell-fg-color);
+}
+
+/* The Pane class applies to the nested inner div the library renders inside
+   the outer data-panel root — safe to style without breaking flex layout. */
+.shell-split-surface-pane {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--shell-bg-1-color);
+}
+
+/* Separator — the library renders a div with role="separator" and exposes
+   `data-separator="hover"|"focus"` plus optional `data-disabled` attribute
+   states. Style on those rather than CSS pseudo-classes to match the
+   library's pointer-proximity hit area. The library also sets `flex-grow`
+   and `flex-shrink` inline; do not try to override those. */
+.shell-split-surface-separator {
+  position: relative;
+  flex: 0 0 var(--shell-size-handle-hit);
+  background: transparent;
+  outline: none;
+}
+
+.shell-split-surface[data-orientation='horizontal'] .shell-split-surface-separator {
+  cursor: col-resize;
+  align-self: stretch;
+}
+
+.shell-split-surface[data-orientation='vertical'] .shell-split-surface-separator {
+  cursor: row-resize;
+  justify-self: stretch;
+}
+
+.shell-split-surface-separator::after {
+  content: '';
+  position: absolute;
+  background: transparent;
+  transition: background var(--shell-dur-fast) var(--shell-ease);
+}
+
+.shell-split-surface[data-orientation='horizontal'] .shell-split-surface-separator::after {
+  width: var(--shell-size-handle);
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.shell-split-surface[data-orientation='vertical'] .shell-split-surface-separator::after {
+  height: var(--shell-size-handle);
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* Active states use data-separator (broader pointer proximity than :hover). */
+.shell-split-surface-separator[data-separator='hover']::after,
+.shell-split-surface-separator[data-separator='focus']::after {
+  background: var(--shell-accent-color);
+}
+
+.shell-split-surface-separator[data-disabled]::after {
+  background: transparent !important;
+}

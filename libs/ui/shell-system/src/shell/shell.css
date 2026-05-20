@@ -1,0 +1,136 @@
+/* Shell — CSS Grid scaffold with named regions */
+
+.shell {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--shell-bg-0-color);
+  color: var(--shell-fg-color);
+  font-family: var(--shell-font-sans);
+  font-size: var(--shell-text-md);
+  line-height: var(--shell-leading-base);
+  grid-template-areas:
+    'top top top'
+    'left center right'
+    'bottom bottom bottom'
+    'footer footer footer';
+}
+
+/* Regions */
+
+.shell-region {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--shell-bg-1-color);
+}
+
+.shell-region-top {
+  grid-area: top;
+  border-bottom: 1px solid var(--shell-border-color);
+}
+
+.shell-region-left {
+  grid-area: left;
+  border-right: 1px solid var(--shell-border-color);
+}
+
+.shell-region-right {
+  grid-area: right;
+  border-left: 1px solid var(--shell-border-color);
+}
+
+.shell-region-bottom {
+  grid-area: bottom;
+  border-top: 1px solid var(--shell-border-color);
+}
+
+.shell-region-footer {
+  grid-area: footer;
+  border-top: 1px solid var(--shell-border-color);
+}
+
+.shell-region-center {
+  grid-area: center;
+  background: var(--shell-bg-0-color);
+}
+
+/* Edge resizers — absolutely positioned on the outer edge of each region,
+   straddling the boundary with the neighboring region. */
+
+.shell-edge {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+  z-index: var(--shell-z-handle);
+}
+
+.shell-edge[data-axis='x'] {
+  width: var(--shell-size-handle-hit);
+  cursor: col-resize;
+  top: 0;
+  bottom: 0;
+}
+
+.shell-edge[data-axis='y'] {
+  height: var(--shell-size-handle-hit);
+  cursor: row-resize;
+  left: 0;
+  right: 0;
+}
+
+.shell-edge[data-region='left'] {
+  right: calc(var(--shell-size-handle-hit) * -0.5);
+}
+
+.shell-edge[data-region='right'] {
+  left: calc(var(--shell-size-handle-hit) * -0.5);
+}
+
+.shell-edge[data-region='top'] {
+  bottom: calc(var(--shell-size-handle-hit) * -0.5);
+}
+
+.shell-edge[data-region='bottom'] {
+  top: calc(var(--shell-size-handle-hit) * -0.5);
+}
+
+.shell-edge::after {
+  content: '';
+  position: absolute;
+  background: transparent;
+  transition: background var(--shell-dur-fast) var(--shell-ease);
+}
+
+.shell-edge[data-axis='x']::after {
+  width: var(--shell-size-handle);
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.shell-edge[data-axis='y']::after {
+  height: var(--shell-size-handle);
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.shell-edge:hover::after,
+.shell-edge:focus-visible::after,
+.shell-edge[data-dragging='true']::after {
+  background: var(--shell-accent-color);
+}
+
+.shell-edge:focus-visible {
+  outline: none;
+}

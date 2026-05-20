@@ -1,0 +1,24 @@
+{
+  "name": "shell-system",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/ui/shell-system/src",
+  "projectType": "library",
+  "tags": ["type:ui", "scope:shared"],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "options": {
+        "outputPath": "dist/libs/ui/shell-system",
+        "main": "libs/ui/shell-system/src/index.ts",
+        "tsConfig": "libs/ui/shell-system/tsconfig.lib.json",
+        "assets": ["libs/ui/shell-system/*.md"]
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "options": {
+        "lintFilePatterns": ["libs/ui/shell-system/**/*.{ts,tsx}"]
+      }
+    }
+  }
+}

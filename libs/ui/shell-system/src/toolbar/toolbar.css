@@ -1,0 +1,130 @@
+/* Toolbar — horizontal or vertical strip of actions */
+
+.shell-toolbar {
+  display: flex;
+  align-items: stretch;
+  background: var(--shell-bg-2-color);
+  color: var(--shell-fg-muted-color);
+  font-size: var(--shell-text-sm);
+}
+
+/* Orientation */
+
+.shell-toolbar[data-orientation='horizontal'] {
+  flex-direction: row;
+  flex: 0 0 var(--shell-size-toolbar);
+  height: var(--shell-size-toolbar);
+  padding: 0 var(--shell-space-6);
+}
+
+.shell-toolbar[data-orientation='vertical'] {
+  flex-direction: column;
+  flex: 0 0 var(--shell-size-toolbar);
+  width: var(--shell-size-toolbar);
+  padding: var(--shell-space-6) 0;
+}
+
+.shell-toolbar[data-size='thin'][data-orientation='horizontal'] {
+  flex-basis: var(--shell-size-toolbar-thin);
+  height: var(--shell-size-toolbar-thin);
+}
+
+.shell-toolbar[data-size='thin'][data-orientation='vertical'] {
+  flex-basis: var(--shell-size-toolbar-thin);
+  width: var(--shell-size-toolbar-thin);
+}
+
+/* Tones */
+
+.shell-toolbar[data-tone='elevated'] {
+  background: var(--shell-bg-3-color);
+}
+
+.shell-toolbar[data-tone='accent'] {
+  background: var(--shell-tone-accent-bg);
+  color: var(--shell-tone-accent-fg);
+}
+
+/* Item */
+
+.shell-toolbar-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--shell-space-4);
+  height: 100%;
+  padding: 0 var(--shell-pad-toolbar-item);
+  background: transparent;
+  border: 0;
+  border-radius: var(--shell-radius-input);
+  color: var(--shell-fg-muted-color);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    color var(--shell-dur-fast) var(--shell-ease),
+    background var(--shell-dur-fast) var(--shell-ease);
+}
+
+.shell-toolbar[data-orientation='vertical'] .shell-toolbar-item {
+  width: 100%;
+  height: var(--shell-size-toolbar-item);
+}
+
+.shell-toolbar-item:hover {
+  color: var(--shell-fg-color);
+  background: var(--shell-bg-3-color);
+}
+
+.shell-toolbar-item[data-active='true'] {
+  color: var(--shell-accent-color);
+  background: var(--shell-accent-soft);
+}
+
+.shell-toolbar-item[data-icon='true'] {
+  width: var(--shell-size-toolbar-icon);
+  padding: 0;
+}
+
+.shell-toolbar-item:focus-visible {
+  outline: 1px solid var(--shell-accent-color);
+  outline-offset: -1px;
+}
+
+.shell-toolbar-item:disabled {
+  opacity: var(--shell-opacity-disabled);
+  cursor: not-allowed;
+}
+
+/* Spacer — flex-grow gap */
+
+.shell-toolbar-spacer {
+  flex: 1 1 auto;
+}
+
+/* Divider — 1px separator between groups */
+
+.shell-toolbar-divider {
+  flex: 0 0 var(--shell-divider-size);
+  align-self: stretch;
+  margin: var(--shell-space-6) var(--shell-space-6);
+  background: var(--shell-border-strong-color);
+}
+
+.shell-toolbar[data-orientation='vertical'] .shell-toolbar-divider {
+  width: auto;
+  height: var(--shell-divider-size);
+  margin: var(--shell-space-6) var(--shell-pad-divider-cross);
+  flex-basis: var(--shell-divider-size);
+}
+
+/* Label — uppercase caption text */
+
+.shell-toolbar-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--shell-space-6);
+  color: var(--shell-fg-dim-color);
+  font-size: var(--shell-text-xs);
+  letter-spacing: var(--shell-letter-spacing-label);
+  text-transform: uppercase;
+}
