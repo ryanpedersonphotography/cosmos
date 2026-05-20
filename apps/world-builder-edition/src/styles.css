@@ -1,0 +1,17 @@
+/* Global styles for the World Builder Edition app */
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--shell-font-sans, system-ui, sans-serif);
+}
+
+/* Ensure the Shell fills the viewport */
+.shell {
+  width: 100%;
+  height: 100%;
+}

@@ -1,0 +1,9 @@
+{
+  "name": "world-builder-edition",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/world-builder-edition/src",
+  "projectType": "application",
+  "tags": ["type:app", "scope:world-builder"],
+  "// targets": "to see all targets run: nx show project world-builder-edition --web",
+  "targets": {}
+}

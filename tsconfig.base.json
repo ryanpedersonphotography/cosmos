@@ -22,7 +22,8 @@
     "isolatedModules": true,
     "jsx": "react-jsx",
     "paths": {
-      "@cosmos/shell-system": ["libs/ui/shell-system/src/index.ts"]
+      "@cosmos/shell-system": ["libs/ui/shell-system/src/index.ts"],
+      "@cosmos/shell-system/*": ["libs/ui/shell-system/src/*"]
     }
   },
   "exclude": ["node_modules", "tmp", ".nx", "dist"]

@@ -32,8 +32,9 @@ export default [
       '**/.obsidian-vault/**',
       '**/playwright-report/**',
       '**/test-results/**',
-      // Generated token CSS — Style Dictionary owns these
       'libs/ui/shell-system/src/tokens/**',
+      '**/vite.config.*.timestamp*',
+      '**/vitest.config.*.timestamp*',
     ],
   },
 
@@ -66,7 +67,10 @@ export default [
       // Using TypeScript for prop types
       'react/prop-types': 'off',
       // Allow unused vars prefixed with _
-      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
+      ],
     },
   },
 
@@ -84,17 +88,33 @@ export default [
             // Apps can compose feature/tool/ui/util libs — never reach into domain or data-access directly.
             {
               sourceTag: 'type:app',
-              onlyDependOnLibsWithTags: ['type:feature', 'type:tool', 'type:ui', 'type:util'],
+              onlyDependOnLibsWithTags: [
+                'type:feature',
+                'type:tool',
+                'type:ui',
+                'type:util',
+              ],
             },
             // Features can compose tools + data-access + domain + ui + util — never reach into other features.
             {
               sourceTag: 'type:feature',
-              onlyDependOnLibsWithTags: ['type:tool', 'type:ui', 'type:data-access', 'type:domain', 'type:util'],
+              onlyDependOnLibsWithTags: [
+                'type:tool',
+                'type:ui',
+                'type:data-access',
+                'type:domain',
+                'type:util',
+              ],
             },
             // Tools can use UI, domain, util, and data-access SCHEMA — never another tool, never a feature, never an adapter implementation directly.
             {
               sourceTag: 'type:tool',
-              onlyDependOnLibsWithTags: ['type:ui', 'type:domain', 'type:util', 'type:data-access'],
+              onlyDependOnLibsWithTags: [
+                'type:ui',
+                'type:domain',
+                'type:util',
+                'type:data-access',
+              ],
             },
             // UI primitives are leaves except for utils — strictly no business logic dependencies.
             {
@@ -104,7 +124,11 @@ export default [
             // Data-access composes other data-access + domain + util — never reaches into UI.
             {
               sourceTag: 'type:data-access',
-              onlyDependOnLibsWithTags: ['type:data-access', 'type:domain', 'type:util'],
+              onlyDependOnLibsWithTags: [
+                'type:data-access',
+                'type:domain',
+                'type:util',
+              ],
             },
             // Domain is pure logic — only depends on more domain or utils.
             {
@@ -135,7 +159,8 @@ export default [
           patterns: [
             {
               group: ['@cosmos/tool-*'],
-              message: 'Tool libs MUST NOT import other tool libs. If coordination is needed, lift to a type:feature lib (deferred to future phases). See AGENTS.md.',
+              message:
+                'Tool libs MUST NOT import other tool libs. If coordination is needed, lift to a type:feature lib (deferred to future phases). See AGENTS.md.',
             },
           ],
         },
@@ -152,8 +177,9 @@ export default [
       'no-restricted-syntax': [
         'warn',
         {
-          selector: "TSInterfaceDeclaration[id.name=/.*Schema$/]",
-          message: 'Schema interfaces belong in libs/data-access/schema (deferred to future phases). Not in apps/.',
+          selector: 'TSInterfaceDeclaration[id.name=/.*Schema$/]',
+          message:
+            'Schema interfaces belong in libs/data-access/schema (deferred to future phases). Not in apps/.',
         },
       ],
     },
