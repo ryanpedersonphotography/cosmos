@@ -338,3 +338,148 @@ test.describe('Phase 5 — Node Map tool', () => {
     expect(storageKeys.length).toBe(2);
   });
 });
+
+test.describe('Phase 6 — Tool ecosystem polish', () => {
+  test('All three tools appear in AddToolMenu', async ({ page }) => {
+    const consoleErrors: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text());
+    });
+
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+
+    // Open the tool menu
+    const openButton = page.locator('[data-testid="open-tool-menu"]');
+    await openButton.click();
+
+    const menu = page.locator('.shell-add-tool-menu');
+    await expect(menu).toBeVisible();
+
+    // All three tools present
+    await expect(menu.locator('.shell-add-tool-menu-item', { hasText: 'Notes Scratchpad' })).toBeVisible();
+    await expect(menu.locator('.shell-add-tool-menu-item', { hasText: 'Node Map' })).toBeVisible();
+    await expect(menu.locator('.shell-add-tool-menu-item', { hasText: 'Markdown Preview' })).toBeVisible();
+
+    // No console errors
+    expect(consoleErrors).toEqual([]);
+  });
+
+  test('Markdown Preview opens and renders', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+
+    // Open Markdown Preview
+    const openButton = page.locator('[data-testid="open-tool-menu"]');
+    await openButton.click();
+    const mdItem = page.locator('.shell-add-tool-menu-item', { hasText: 'Markdown Preview' });
+    await mdItem.click();
+
+    // Verify the textarea and preview areas appear
+    const textarea = page.locator('[data-testid="markdown-preview-textarea"]');
+    await expect(textarea).toBeVisible({ timeout: 5000 });
+
+    const preview = page.locator('[data-testid="markdown-preview-output"]');
+    await expect(preview).toBeVisible();
+
+    // Type markdown and verify preview renders
+    await textarea.fill('# Hello World');
+    await expect(textarea).toHaveValue('# Hello World');
+
+    // Preview should contain an h1
+    await expect(preview.locator('h1')).toContainText('Hello World');
+  });
+
+  test('Markdown Preview per-instance isolation (Category E)', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => {
+      const keys = Object.keys(localStorage).filter(k => k.startsWith('cosmos.tool.markdown-preview.'));
+      keys.forEach(k => localStorage.removeItem(k));
+    });
+    await page.reload();
+    await page.waitForLoadState('networkidle');
+
+    const openButton = page.locator('[data-testid="open-tool-menu"]');
+
+    // Open first Markdown Preview
+    await openButton.click();
+    let mdItem = page.locator('.shell-add-tool-menu-item', { hasText: 'Markdown Preview' });
+    await mdItem.click();
+
+    const firstTextarea = page.locator('[data-testid="markdown-preview-textarea"]').first();
+    await expect(firstTextarea).toBeVisible({ timeout: 5000 });
+    await firstTextarea.fill('# First');
+    await expect(firstTextarea).toHaveValue('# First');
+
+    // Open second Markdown Preview
+    await openButton.click();
+    mdItem = page.locator('.shell-add-tool-menu-item', { hasText: 'Markdown Preview' });
+    await mdItem.click();
+
+    await page.waitForTimeout(500);
+    const allTextareas = page.locator('[data-testid="markdown-preview-textarea"]');
+    await expect(allTextareas).toHaveCount(2);
+
+    // Second instance should be empty
+    const secondTextarea = allTextareas.nth(1);
+    await expect(secondTextarea).toHaveValue('');
+
+    // Type in second
+    await secondTextarea.fill('# Second');
+    await expect(secondTextarea).toHaveValue('# Second');
+
+    // First still has its text
+    await expect(allTextareas.nth(0)).toHaveValue('# First');
+
+    // Verify localStorage has two separate keys
+    const storageKeys = await page.evaluate(() =>
+      Object.keys(localStorage).filter(k => k.startsWith('cosmos.tool.markdown-preview.'))
+    );
+    expect(storageKeys.length).toBe(2);
+  });
+
+  test('Dock layout persists across reload (4 panels)', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    await page.waitForLoadState('networkidle');
+
+    const openButton = page.locator('[data-testid="open-tool-menu"]');
+
+    // Open one of each tool + a second Node Map (4 panels total)
+    // 1. Notes Scratchpad
+    await openButton.click();
+    await page.locator('.shell-add-tool-menu-item', { hasText: 'Notes Scratchpad' }).click();
+    await page.locator('[data-testid="notes-scratchpad-textarea"]').first().waitFor({ state: 'visible', timeout: 5000 });
+
+    // 2. Node Map
+    await openButton.click();
+    await page.locator('.shell-add-tool-menu-item', { hasText: 'Node Map' }).click();
+    await page.locator('.react-flow').first().waitFor({ state: 'visible', timeout: 5000 });
+
+    // 3. Markdown Preview
+    await openButton.click();
+    await page.locator('.shell-add-tool-menu-item', { hasText: 'Markdown Preview' }).click();
+    await page.locator('[data-testid="markdown-preview-textarea"]').first().waitFor({ state: 'visible', timeout: 5000 });
+
+    // 4. Second Node Map
+    await openButton.click();
+    await page.locator('.shell-add-tool-menu-item', { hasText: 'Node Map' }).click();
+    await page.waitForTimeout(500);
+
+    // Verify 4 dockview panels exist
+    const tabsBefore = page.locator('.dv-tab');
+    const tabCountBefore = await tabsBefore.count();
+    expect(tabCountBefore).toBe(4);
+
+    // Reload the page
+    await page.reload();
+    await page.waitForLoadState('networkidle');
+
+    // Verify panels are restored
+    await page.waitForTimeout(1000);
+    const tabsAfter = page.locator('.dv-tab');
+    const tabCountAfter = await tabsAfter.count();
+    expect(tabCountAfter).toBe(4);
+  });
+});

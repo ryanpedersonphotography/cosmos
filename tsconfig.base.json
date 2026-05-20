@@ -27,7 +27,8 @@
       "@cosmos/tool-notes-scratchpad": [
         "libs/tool/notes-scratchpad/src/index.ts"
       ],
-      "@cosmos/tool-node-map": ["libs/tool/node-map/src/index.ts"]
+      "@cosmos/tool-node-map": ["libs/tool/node-map/src/index.ts"],
+      "@cosmos/tool-markdown-preview": ["libs/tool/markdown-preview/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp", ".nx", "dist"]

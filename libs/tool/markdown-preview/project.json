@@ -1,0 +1,9 @@
+{
+  "name": "markdown-preview",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/tool/markdown-preview/src",
+  "projectType": "library",
+  "tags": ["type:tool", "scope:markdown-preview"],
+  "// targets": "to see all targets run: nx show project markdown-preview --web",
+  "targets": {}
+}

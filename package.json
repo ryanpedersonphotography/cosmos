@@ -16,6 +16,7 @@
     "dockview-react": "^6.3.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "react-markdown": "^10.1.0",
     "react-resizable-layout": "^0.7.3",
     "react-resizable-panels": "^4.11.1",
     "react-router-dom": "6.30.3"

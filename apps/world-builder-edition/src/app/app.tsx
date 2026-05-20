@@ -29,6 +29,8 @@ export function App() {
   const [dockApi, setDockApi] = useState<DockviewApi | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
 
+  const dockLayout = layout?.docks?.['main'];
+
   return (
     <Shell
       className="shell-theme-default shell-mode-dark shell-style-voyager"
@@ -84,7 +86,14 @@ export function App() {
       <Shell.Center>
         <DockSurface
           tools={tools.tools}
+          layout={dockLayout}
           initialLayout={[]}
+          onLayoutChange={(dock) =>
+            setLayout((p) => ({
+              ...p,
+              docks: { ...p?.docks, main: dock },
+            }))
+          }
           onReady={setDockApi}
         />
       </Shell.Center>
