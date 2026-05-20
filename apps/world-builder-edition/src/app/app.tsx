@@ -59,10 +59,19 @@ export function App() {
               setMenuOpen(false);
               if (!dockApi) return;
               const id = `panel-${Date.now()}-${nextPanelId++}`;
+              const existingPanels = dockApi.panels;
+              const lastPanel =
+                existingPanels.length > 0
+                  ? existingPanels[existingPanels.length - 1]
+                  : undefined;
               const spec = makePanelSpecFromToolPick({
                 registry: tools,
                 pick,
                 id,
+                params: { instanceId: id },
+                position: lastPanel
+                  ? { referencePanel: lastPanel.id, direction: 'right' }
+                  : undefined,
               });
               addDockPanel(dockApi, spec, { tools: tools.tools });
             }}

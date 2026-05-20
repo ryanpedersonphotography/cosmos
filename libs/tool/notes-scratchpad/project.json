@@ -1,0 +1,9 @@
+{
+  "name": "notes-scratchpad",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/tool/notes-scratchpad/src",
+  "projectType": "library",
+  "tags": ["type:tool", "scope:notes-scratchpad"],
+  "// targets": "to see all targets run: nx show project notes-scratchpad --web",
+  "targets": {}
+}
