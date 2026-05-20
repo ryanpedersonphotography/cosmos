@@ -12,6 +12,7 @@
     "graph": "nx graph"
   },
   "dependencies": {
+    "@xyflow/react": "^12.10.2",
     "dockview-react": "^6.3.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

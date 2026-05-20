@@ -174,3 +174,167 @@ test.describe('Phase 4 — Notes Scratchpad tool', () => {
     // the smoke-test script's grep for instanceId in the component source.
   });
 });
+
+test.describe('Phase 5 — Node Map tool', () => {
+  test('Node Map appears in AddToolMenu and opens a panel with React Flow canvas', async ({ page }) => {
+    const consoleErrors: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text());
+    });
+
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+
+    // Open the tool menu
+    const openButton = page.locator('[data-testid="open-tool-menu"]');
+    await openButton.click();
+
+    // Verify "Node Map" is in the menu
+    const menu = page.locator('.shell-add-tool-menu');
+    await expect(menu).toBeVisible();
+    const nodeMapItem = menu.locator('.shell-add-tool-menu-item', { hasText: 'Node Map' });
+    await expect(nodeMapItem).toBeVisible();
+
+    // Click it to open a Node Map panel
+    await nodeMapItem.click();
+
+    // Verify the React Flow canvas renders
+    const reactFlow = page.locator('.react-flow');
+    await expect(reactFlow).toBeVisible({ timeout: 5000 });
+
+    // Verify "+ Node" button is visible
+    const addNodeBtn = page.locator('[data-testid="add-node-btn"]');
+    await expect(addNodeBtn).toBeVisible();
+
+    // No console errors (filter out React Flow internal warnings if any)
+    const realErrors = consoleErrors.filter(e => !e.includes('React Flow'));
+    expect(realErrors).toEqual([]);
+  });
+
+  test('"+ Node" button adds a node to the canvas', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+
+    // Open Node Map
+    const openButton = page.locator('[data-testid="open-tool-menu"]');
+    await openButton.click();
+    const nodeMapItem = page.locator('.shell-add-tool-menu-item', { hasText: 'Node Map' });
+    await nodeMapItem.click();
+
+    const reactFlow = page.locator('.react-flow');
+    await expect(reactFlow).toBeVisible({ timeout: 5000 });
+
+    // Initially no nodes
+    let nodes = reactFlow.locator('.react-flow__node');
+    await expect(nodes).toHaveCount(0);
+
+    // Click "+ Node"
+    const addNodeBtn = page.locator('[data-testid="add-node-btn"]');
+    await addNodeBtn.click();
+
+    // Now one node should exist
+    nodes = reactFlow.locator('.react-flow__node');
+    await expect(nodes).toHaveCount(1, { timeout: 3000 });
+
+    // Add another node
+    await addNodeBtn.click();
+    await expect(reactFlow.locator('.react-flow__node')).toHaveCount(2, { timeout: 3000 });
+  });
+
+  test('Graph state persists across reload (Category E)', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => {
+      // Clear any previous node-map storage
+      const keys = Object.keys(localStorage).filter(k => k.startsWith('cosmos.tool.node-map.'));
+      keys.forEach(k => localStorage.removeItem(k));
+    });
+    await page.reload();
+    await page.waitForLoadState('networkidle');
+
+    // Open Node Map
+    const openButton = page.locator('[data-testid="open-tool-menu"]');
+    await openButton.click();
+    const nodeMapItem = page.locator('.shell-add-tool-menu-item', { hasText: 'Node Map' });
+    await nodeMapItem.click();
+
+    const reactFlow = page.locator('.react-flow');
+    await expect(reactFlow).toBeVisible({ timeout: 5000 });
+
+    // Add 3 nodes
+    const addNodeBtn = page.locator('[data-testid="add-node-btn"]');
+    await addNodeBtn.click();
+    await addNodeBtn.click();
+    await addNodeBtn.click();
+    await expect(reactFlow.locator('.react-flow__node')).toHaveCount(3, { timeout: 3000 });
+
+    // Verify localStorage was written
+    const storageKeys = await page.evaluate(() =>
+      Object.keys(localStorage).filter(k => k.startsWith('cosmos.tool.node-map.'))
+    );
+    expect(storageKeys.length).toBeGreaterThan(0);
+
+    // Get the storage key to check state after reload
+    const storedState = await page.evaluate(() => {
+      const key = Object.keys(localStorage).find(k => k.startsWith('cosmos.tool.node-map.'));
+      return key ? JSON.parse(localStorage.getItem(key)!) : null;
+    });
+    expect(storedState).toBeTruthy();
+    expect(storedState.data.nodes.length).toBe(3);
+  });
+
+  test('Two Node Map instances have isolated state (Category E)', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => {
+      // Clear any previous node-map storage
+      const keys = Object.keys(localStorage).filter(k => k.startsWith('cosmos.tool.node-map.'));
+      keys.forEach(k => localStorage.removeItem(k));
+    });
+    await page.reload();
+    await page.waitForLoadState('networkidle');
+
+    // Open first Node Map
+    const openButton = page.locator('[data-testid="open-tool-menu"]');
+    await openButton.click();
+    let nodeMapItem = page.locator('.shell-add-tool-menu-item', { hasText: 'Node Map' });
+    await nodeMapItem.click();
+
+    // Wait for first React Flow canvas
+    const firstReactFlow = page.locator('.react-flow').first();
+    await expect(firstReactFlow).toBeVisible({ timeout: 5000 });
+
+    // Add 3 nodes to first instance
+    const firstAddBtn = page.locator('[data-testid="add-node-btn"]').first();
+    await firstAddBtn.click();
+    await firstAddBtn.click();
+    await firstAddBtn.click();
+    await expect(firstReactFlow.locator('.react-flow__node')).toHaveCount(3, { timeout: 3000 });
+
+    // Open second Node Map
+    await openButton.click();
+    nodeMapItem = page.locator('.shell-add-tool-menu-item', { hasText: 'Node Map' });
+    await nodeMapItem.click();
+
+    // Wait for second canvas
+    await page.waitForTimeout(500);
+    const allCanvases = page.locator('.react-flow');
+    await expect(allCanvases).toHaveCount(2);
+
+    // Second instance should have zero nodes (isolated)
+    const secondReactFlow = allCanvases.nth(1);
+    await expect(secondReactFlow.locator('.react-flow__node')).toHaveCount(0);
+
+    // Add 1 node to second instance
+    const secondAddBtn = page.locator('[data-testid="add-node-btn"]').nth(1);
+    await secondAddBtn.click();
+    await expect(secondReactFlow.locator('.react-flow__node')).toHaveCount(1, { timeout: 3000 });
+
+    // First instance still has 3 nodes
+    await expect(firstReactFlow.locator('.react-flow__node')).toHaveCount(3);
+
+    // Verify localStorage has two separate keys
+    const storageKeys = await page.evaluate(() =>
+      Object.keys(localStorage).filter(k => k.startsWith('cosmos.tool.node-map.'))
+    );
+    expect(storageKeys.length).toBe(2);
+  });
+});

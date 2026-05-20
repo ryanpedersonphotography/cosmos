@@ -24,7 +24,10 @@
     "paths": {
       "@cosmos/shell-system": ["libs/ui/shell-system/src/index.ts"],
       "@cosmos/shell-system/*": ["libs/ui/shell-system/src/*"],
-      "@cosmos/tool-notes-scratchpad": ["libs/tool/notes-scratchpad/src/index.ts"]
+      "@cosmos/tool-notes-scratchpad": [
+        "libs/tool/notes-scratchpad/src/index.ts"
+      ],
+      "@cosmos/tool-node-map": ["libs/tool/node-map/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp", ".nx", "dist"]
