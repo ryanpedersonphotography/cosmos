@@ -12,7 +12,7 @@ Document the current shipped state of the repo for a fresh-context agent so they
 | Artifact | Commit | Description |
 |---|---|---|
 | `examples/showcase/` (initial) | `597b33a` | Single bells-and-whistles view exercising every primitive cohesively. Every tool prop is a typed `params` seam. See ARCHITECTURE.md §9 for current stats. |
-| `examples/showcase/` (gap-fill) | `89cdb33` | Filled primitive-coverage gaps from harness audit: `replaceDockPanel`, `Panel.ContextMenu`, `useVersionedStorage` (v1→v2), all 3 `Reveal` mount policies, `CommandContributor` declarative variant, `useMode` + Shell modes. E2e grew to 13 specs. |
+| `examples/showcase/` (gap-fill) | `89cdb33` | Filled primitive-coverage gaps from harness audit: `replaceDockPanel`, `Panel.ContextMenu`, `useVersionedStorage` (v1→v2), all 3 `Reveal` mount policies, `CommandContributor` declarative variant, `useMode` + Shell modes. See ARCHITECTURE.md §9 for current stats. |
 | Doc staleness sweep | (this commit) | Status headers updated on all shipped roadmaps; `docs/roadmap-showcase.md` marked SUPERSEDED; `docs/demo-issues-for-rebuild.md` marked FULFILLED; README + ARCHITECTURE add `examples/showcase/` as the third reference workspace; `architecture-invariants.test.ts` extended to assert showcase/App.tsx exists. |
 
 ### Repo state

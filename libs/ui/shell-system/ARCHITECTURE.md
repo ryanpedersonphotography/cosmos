@@ -259,7 +259,7 @@ Consumers may rely on these landmarks when wiring `aria-labelledby`, skip-links,
 
 These DO NOT bend without flipping the test:
 
-1. **Zero shell-system imports in tools** — any tool-component files in a consumer example (e.g. under `examples/<app>/src/tools/`) must have no `shell-system` imports (type-only counts). Tools must work standalone. (The historical reference was `examples/ide-demo/src/tools/`, deleted in the e2e-harness-extraction run; the invariant is preserved in `tests/invariants.test.ts` for any future tool-shaped example that lands.)
+1. **Zero shell-system value imports in tools** — any tool-component files in a consumer example (e.g. under `examples/<app>/src/tools/`) must have no `shell-system` value imports. `import type` is allowed (erased at compile time); value imports are not — tools must work standalone at runtime. The invariant is enforced by `tests/invariants.test.ts` with a discovery meta-test that auto-detects new tool directories.
 2. **No cross-primitive imports** — `src/{shell,panel,toolbar,splitter,split-surface,dock-surface}` cannot import from a sibling primitive. Shared code lives in `src/internal/`.
 3. **No `src/internal/` leakage** — `src/index.ts` does not import from `src/internal/`. Internals stay internal.
 4. **No bare hex / px outside tokens** — primitive CSS uses `var(--shell-*)` only. The 1px outline idiom is the single exception.
