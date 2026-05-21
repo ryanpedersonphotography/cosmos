@@ -1,0 +1,27 @@
+.starter-notes-tool {
+  padding: var(--shell-space-2);
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.starter-notes-tool-textarea {
+  width: 100%;
+  height: 100%;
+  resize: none;
+  background: var(--shell-bg-3-color);
+  color: var(--shell-fg-color);
+  border: 1px solid var(--shell-border-color);
+  border-radius: var(--shell-radius-input);
+  padding: var(--shell-space-2);
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.starter-notes-tool-textarea::placeholder {
+  color: var(--shell-fg-muted-color);
+}
+
+.starter-notes-tool-textarea:focus-visible {
+  outline: none;
+  border-color: var(--shell-accent-line);
+}

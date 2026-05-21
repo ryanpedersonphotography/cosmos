@@ -1,0 +1,54 @@
+/* Splitter — single accessible resizable divider */
+
+.shell-splitter-handle {
+  flex: 0 0 var(--shell-size-handle-hit);
+  align-self: stretch;
+  position: relative;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  z-index: var(--shell-z-handle);
+}
+
+.shell-splitter-handle[data-axis='x'] {
+  cursor: col-resize;
+}
+
+.shell-splitter-handle[data-axis='y'] {
+  cursor: row-resize;
+}
+
+.shell-splitter-handle::after {
+  content: '';
+  position: absolute;
+  background: transparent;
+  transition: background var(--shell-dur-fast) var(--shell-ease);
+}
+
+.shell-splitter-handle[data-axis='x']::after {
+  width: var(--shell-size-handle);
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.shell-splitter-handle[data-axis='y']::after {
+  height: var(--shell-size-handle);
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.shell-splitter-handle:hover::after,
+.shell-splitter-handle[data-dragging='true']::after,
+.shell-splitter-handle:focus-visible::after {
+  background: var(--shell-accent-color);
+}
+
+.shell-splitter-handle:focus-visible {
+  outline: none;
+}

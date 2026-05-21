@@ -1,0 +1,63 @@
+{
+  "space-0":  { "value": "0",   "type": "dimension" },
+  "space-1":  { "value": "1px", "type": "dimension" },
+  "space-2":  { "value": "2px", "type": "dimension" },
+  "space-4":  { "value": "4px", "type": "dimension" },
+  "space-6":  { "value": "6px", "type": "dimension" },
+  "space-8":  { "value": "8px", "type": "dimension" },
+  "space-10": { "value": "10px", "type": "dimension" },
+  "space-12": { "value": "12px", "type": "dimension" },
+  "space-14": { "value": "14px", "type": "dimension" },
+  "space-16": { "value": "16px", "type": "dimension" },
+  "space-20": { "value": "20px", "type": "dimension" },
+  "space-24": { "value": "24px", "type": "dimension" },
+  "space-28": { "value": "28px", "type": "dimension" },
+  "space-32": { "value": "32px", "type": "dimension" },
+  "space-40": { "value": "40px", "type": "dimension" },
+  "space-48": { "value": "48px", "type": "dimension" },
+  "space-56": { "value": "56px", "type": "dimension" },
+  "space-64": { "value": "64px", "type": "dimension" },
+  "space-80": { "value": "80px", "type": "dimension" },
+  "space-96": { "value": "96px", "type": "dimension" },
+
+  "radius-pill": { "value": "9999px", "type": "dimension", "comment": "Pill shape — primitive, not a style-axis choice" },
+
+  "font-sans": {
+    "value": "ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Helvetica Neue\", Arial, sans-serif",
+    "type": "fontFamily"
+  },
+  "font-mono": {
+    "value": "ui-monospace, SFMono-Regular, \"SF Mono\", Menlo, Consolas, \"Liberation Mono\", monospace",
+    "type": "fontFamily"
+  },
+
+  "leading-tight": { "value": "1.25", "type": "number" },
+  "leading-base":  { "value": "1.4",  "type": "number" },
+
+  "dur-fast": { "value": "0.12s", "type": "duration" },
+  "dur-med":  { "value": "0.18s", "type": "duration" },
+  "ease":     { "value": "cubic-bezier(0.2, 0.7, 0.3, 1)", "type": "cubicBezier" },
+
+  "z-tab":    { "value": "10",   "type": "number" },
+  "z-handle": { "value": "20",   "type": "number" },
+  "z-popup":  { "value": "100",  "type": "number" },
+  "z-modal":  { "value": "1000", "type": "number" },
+
+  "toast-width":          { "value": "320px", "type": "dimension", "comment": "Phase 1.4 — Toaster container width. Layout token (geometry), not a style-axis choice." },
+  "toast-gap":            { "value": "8px",   "type": "dimension", "comment": "Phase 1.4 — vertical gap between stacked toasts." },
+  "toast-slide-distance": { "value": "16px",  "type": "dimension", "comment": "Phase 1.4 — slide-in offset for enter/exit transform (Y axis)." },
+  "toast-stack-max":      { "value": "3",     "type": "number",    "comment": "Phase 1.4 — A18 default queue cap (chose 3 over 5: keeps stack within a typical viewport's screen-reader announcement window and visually unobtrusive in IDE shells)." },
+  "toast-duration":       { "value": "5000ms","type": "duration",  "comment": "Phase 1.4 — A18 default auto-dismiss timeout (chose 5000ms: WCAG 2.1 timing-adjustable threshold and the midpoint of the 4000–6000ms range suggested in the roadmap)." },
+
+  "dialog-backdrop-alpha": { "value": "0.5",   "type": "number",    "comment": "Phase 1.5 — Dialog backdrop dimming alpha (0–1). Chosen 0.5: midpoint between 'barely there' (0.3) and 'opaque-feeling' (0.7), legible against both light and dark themes." },
+  "dialog-max-width":      { "value": "480px", "type": "dimension", "comment": "Phase 1.5 — Dialog container max-width. Sized for typical confirm/alert content; consumers override via the style prop for wide-content dialogs." },
+  "dialog-padding":        { "value": "24px",  "type": "dimension", "comment": "Phase 1.5 — Dialog container inner padding (matches space-24)." },
+  "dialog-elevation":      { "value": "0 16px 48px rgba(0, 0, 0, 0.32)", "type": "shadow", "comment": "Phase 1.5 — Dialog drop-shadow. Stronger than toast (0 4px 12px) since the dialog floats further above its backdrop." },
+
+  "tooltip-offset":      { "value": "8px",   "type": "dimension", "comment": "Phase 1.6 — gap between the trigger and the tooltip along the placement axis. Matches space-8 — the same gap used elsewhere for adjacent-but-separated UI." },
+  "tooltip-max-width":   { "value": "240px", "type": "dimension", "comment": "Phase 1.6 — tooltip container max-width. Sized for short helper text (≈ 30 characters per line). Consumers override via the style prop for long-form content." },
+  "tooltip-padding":     { "value": "6px 8px", "type": "dimension", "comment": "Phase 1.6 — tooltip container inner padding (vertical 6 / horizontal 8). Tighter than dialog/toast since tooltip content is single-line by convention." },
+  "tooltip-elevation":   { "value": "0 2px 8px rgba(0, 0, 0, 0.24)", "type": "shadow", "comment": "Phase 1.6 — tooltip drop-shadow. Lighter than dialog (0 16px 48px) and toast (0 4px 12px) — tooltip floats just above its trigger, not over a backdrop." },
+  "tooltip-show-delay":  { "value": "400ms", "type": "duration", "comment": "Phase 1.6 — hover show-delay default. 400ms dampens accidental-hover flicker without feeling sluggish. Focus is always immediate." },
+  "tooltip-hide-delay":  { "value": "100ms", "type": "duration", "comment": "Phase 1.6 — hover hide-delay default. 100ms gives the user a small window to slide the cursor across a sub-gap (e.g. trigger → tooltip-anchored chevron) without re-triggering hover." }
+}

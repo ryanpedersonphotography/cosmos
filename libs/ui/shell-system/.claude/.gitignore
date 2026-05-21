@@ -1,0 +1,5 @@
+# Session-local state — never tracked.
+worktrees/
+phase-orchestrator/
+
+# Skills directory IS tracked (project-scoped infrastructure).

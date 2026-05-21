@@ -1,0 +1,273 @@
+{
+  "schema_version": 3,
+  "started_at": "2026-05-17T02:18:29-05:00",
+  "last_updated": "2026-05-17T02:51:00-05:00",
+
+  "template_versions": {
+    "executor": "v2",
+    "critic": "v2",
+    "troubleshooter": "v1",
+    "integrator": "v2",
+    "reflection": "v2",
+    "probe": "v1",
+    "amender": "v1",
+    "drift-auditor": "v2",
+    "phase-0-scaffolder": "v1"
+  },
+
+  "failure_patterns": [],
+
+  "phases": {
+    "1.1": {
+      "status": "completed",
+      "title": "Harness scaffold + composition smoke",
+      "section_heading": "Phase 1.1 — Harness scaffold + composition smoke",
+      "branch": "phase/1.1-harness-scaffold",
+      "worktree": ".claude/worktrees/phase-1.1-harness-scaffold",
+      "deps": [],
+      "probes": [],
+      "summary": "Stand up tests/e2e-app/ (Vite + React + Playwright) mirroring examples/starter-workspace patterns; wire into pnpm-workspace.yaml and root package.json `ready`; author 9 routes each mounting the minimum library surface required by Phase 1.2 specs; author tests/e2e-app/e2e/harness-composition.spec.ts (~15 LOC) closing the six-regions + separator-count coverage gap left by Phase 1.3's ide-demo/smoke.spec.ts deletion. LOC bar: ~250–400 src-LOC (starter-workspace measured at 252 src-LOC); > 500 src-LOC = re-decomposition trigger.",
+      "notes": "GREEN at 07aea9e; Critic FAIL on CHECK_4c (undefined --shell-fg-3-color); Troubleshooter Path A swapped to --shell-border-color (commit 03a5685); Critic re-check PASS 4/4; Integrator MERGED at 03a5685 with A10 final_commit_stats captured; Reflection: phase-issue, friction-note added for Phase 1.2 (LOC trigger effectively obsolete, expect further growth). A3 first-use validated (Executor committed before GREEN, observed; Critic Step 1b PRECONDITION-OK; Integrator Step 1 found expected state). A10 first-use validated.",
+      "commit": "03a5685",
+      "started_at": "2026-05-17T02:18:29-05:00",
+      "merged_at": "2026-05-17T02:50:00-05:00",
+      "final_commit_stats": {
+        "files": 27,
+        "insertions": 1769,
+        "deletions": 6
+      },
+      "troubleshooter_cycles": 1,
+      "critic_invocations": 2,
+      "probe_finding": null,
+      "reflection": {
+        "classification": "phase-issue",
+        "root_cause_key": "spec-loc-budget-contradicts-per-route-requirements",
+        "friction_note_added": true,
+        "skill_friction_added": false
+      }
+    },
+
+    "1.2": {
+      "status": "completed",
+      "title": "Migrate 11 specs into harness routes",
+      "section_heading": "Phase 1.2 — Migrate 11 specs into harness routes",
+      "branch": "phase/1.2-migrate-specs",
+      "worktree": ".claude/worktrees/phase-1.2-migrate-specs",
+      "deps": ["1.1"],
+      "probes": [],
+      "summary": "Copy each of the 11 MIGRATE specs from examples/{ide-demo,story-workspace}/e2e/ into tests/e2e-app/e2e/, swap page.goto('/') for the per-route URL, and grow each harness route to host the route-specific DOM/event wiring the spec asserts on. Spec assertions stay byte-identical (config non-negotiable #6). The 1/1 composition smoke from 1.1 grows into 12/12. Recursive decomposition (max_recursion_depth: 1) allowed if Executor judges per-spec split cleaner.",
+      "notes": "GREEN first pass at 6eb014b — no troubleshooter, CRITIC-PASS 8/8 first try. Notable: 0 route growth needed (1.1 routes were sufficient). byte-identity 11/11 verified. All 12 e2e specs pass + full pnpm ready green.",
+      "commit": "6eb014b",
+      "started_at": "2026-05-17T02:52:00-05:00",
+      "merged_at": "2026-05-17T03:01:00-05:00",
+      "final_commit_stats": {
+        "files": 11,
+        "insertions": 1618,
+        "deletions": 0
+      },
+      "troubleshooter_cycles": 0,
+      "critic_invocations": 1,
+      "probe_finding": null,
+      "reflection": {
+        "classification": "non-issue",
+        "root_cause_key": "n/a",
+        "friction_note_added": false,
+        "skill_friction_added": false
+      }
+    },
+
+    "1.3": {
+      "status": "completed",
+      "title": "Capture demo issues + delete the three demos",
+      "section_heading": "Phase 1.3 — Capture demo issues + delete the three demos",
+      "branch": "phase/1.3-delete-demos",
+      "worktree": ".claude/worktrees/phase-1.3-delete-demos",
+      "deps": ["1.2"],
+      "probes": [],
+      "summary": "Author docs/demo-issues-for-rebuild.md FIRST as the rebuild punch-list (user-flagged broken gestures + demo-shape issues + UX cues from authoring intent). Then delete examples/{ide-demo,story-workspace,db-explorer}/. Then prune every config / docs reference repo-wide: root package.json `ready` drops `pnpm --filter ide-demo e2e`; .claude/orchestrate-roadmap/config.json command_recovery_hints drops the three dead invocations; AGENTS.md / README.md / ARCHITECTURE.md / ROADMAP.md / docs/TESTING.md / docs/feature-map.md grep-audit and rewrite. GREEN gate: pnpm ready passes + git grep -E 'ide-demo|story-workspace|db-explorer' returns only allowlisted historical/punch-list matches.",
+      "notes": "Two commits: d9cb0c3 (punch-list FIRST per non-negotiable #9) + d9fd179 (HEAD; deletions + prunes). CRITIC-PASS 12/12 with 3 SOFT-OBSERVATIONS (files_cap deletion-phase exception; 2 tests/ files updated outside strict allowlist for scope-necessary path swaps; ARCHITECTURE/ROADMAP retain deliberate historical-context). 408/408 vitest tests pass + 12/12 e2e-app + 5/5 starter-workspace + full pnpm ready green.",
+      "commit": "d9fd179",
+      "started_at": "2026-05-17T03:01:30-05:00",
+      "merged_at": "2026-05-17T03:14:00-05:00",
+      "final_commit_stats": {
+        "files": 105,
+        "insertions": 191,
+        "deletions": 8310
+      },
+      "troubleshooter_cycles": 0,
+      "critic_invocations": 1,
+      "probe_finding": null,
+      "reflection": {
+        "classification": "non-issue",
+        "root_cause_key": "deletion-phase-missing-pre-grep-of-test-paths",
+        "friction_note_added": false,
+        "skill_friction_added": false
+      }
+    }
+  },
+
+  "log": [
+    {
+      "ts": "2026-05-17T02:08:52-05:00",
+      "phase": "*",
+      "event": "phase_0_scaffold_complete",
+      "result": "templates/phase-0-scaffolder.md v1 first real use; 3 sub-phases emitted (1.1, 1.2, 1.3); 0 design-grounds drops; 0 source-doc drift findings (audit verified at master eac635c); minor LOC discrepancy on starter-workspace bar logged to skill-friction.md as a non-blocking observation"
+    },
+    {
+      "ts": "2026-05-17T02:18:29-05:00",
+      "phase": "*",
+      "event": "orchestrator_started",
+      "result": "v3.1 orchestrator bootstrapped (CWD=repo_path verified, master clean, gemini ✓, watchdog spawned, template versions match state); beginning main loop"
+    },
+    {
+      "ts": "2026-05-17T02:18:29-05:00",
+      "phase": "1.1",
+      "event": "picked_next_phase",
+      "result": "1.1 selected (status pending, deps empty); marked in_progress; no probes declared"
+    },
+    {
+      "ts": "2026-05-17T02:41:00-05:00",
+      "phase": "1.1",
+      "event": "executor_green",
+      "result": "GREEN — commit 07aea9e, 27 files, +1769/-6, branch phase/1.1-harness-scaffold; self-verify: 1 new biome-ignore (autofocus, mirrors demo justification), deps-changed=yes (new tests/e2e-app workspace per spec); LOC overshoot flagged: 1538 src-LOC vs spec's 500 hard re-decomposition trigger; A3 first-use successful (committed-before-GREEN observed)"
+    },
+    {
+      "ts": "2026-05-17T02:45:00-05:00",
+      "phase": "1.1",
+      "event": "critic_fail",
+      "result": "CRITIC-FAIL — 1 hard CONCERN (CHECK_4c: var(--shell-fg-3-color) in empty-panel-shared.tsx:75 does not resolve in src/tokens/, no fallback); 3 SOFT-OBSERVATIONS (CHECK_6+CHECK_8 spec contradiction LOC vs Files-to-edit, CHECK_1 file-list extras functionally justified, CHECK_2 biome-ignore mirrors demo justification verbatim)"
+    },
+    {
+      "ts": "2026-05-17T02:47:00-05:00",
+      "phase": "1.1",
+      "event": "troubleshooter_fixed",
+      "result": "FIXED — Path A; swapped undefined --shell-fg-3-color to --shell-border-color matching demo source examples/story-workspace/src/tools/empty-panel.css:72"
+    },
+    {
+      "ts": "2026-05-17T02:48:30-05:00",
+      "phase": "1.1",
+      "event": "critic_recheck_pass",
+      "result": "CRITIC-PASS — 4/4 re-check passed; token resolves, no scope creep in Troubleshooter commit, pnpm ready green, SOFT-OBSERVATIONS deferred to Reflection"
+    },
+    {
+      "ts": "2026-05-17T02:50:00-05:00",
+      "phase": "1.1",
+      "event": "integrator_merged",
+      "result": "MERGED — commit 03a5685, branch phase/1.1-harness-scaffold, final-stats {files=27, insertions=1769, deletions=6}; A10 first-use successful"
+    },
+    {
+      "ts": "2026-05-17T02:51:00-05:00",
+      "phase": "1.1",
+      "event": "reflection_logged",
+      "result": "REFLECTION-LOGGED — classification phase-issue, friction-note YES, root-cause-key 'spec-loc-budget-contradicts-per-route-requirements'; lesson appended to lessons.md; friction-note guides Phase 1.2 (LOC trigger effectively obsolete after 1.1's 3.08× overshoot, expect 2500–4000 src-LOC range)"
+    },
+    {
+      "ts": "2026-05-17T02:51:00-05:00",
+      "phase": "1.1",
+      "event": "phase_completed",
+      "result": "1.1 status → completed; no auto-amend (classification was phase-issue not template-issue); proceeding to 1.2"
+    },
+    {
+      "ts": "2026-05-17T02:52:00-05:00",
+      "phase": "1.2",
+      "event": "picked_next_phase",
+      "result": "1.2 selected (deps=[1.1] met); marked in_progress; no probes declared; master HEAD 41e3da9 (orchestrator state committed)"
+    },
+    {
+      "ts": "2026-05-17T02:59:00-05:00",
+      "phase": "1.2",
+      "event": "executor_green",
+      "result": "GREEN first pass — commit 6eb014b, 11 files, +1618/-0; no troubleshooter; byte-identity 11/11; 0 source/route changes (1.1 routes sufficient); deps-changed=no; disables=0 new"
+    },
+    {
+      "ts": "2026-05-17T03:00:00-05:00",
+      "phase": "1.2",
+      "event": "critic_pass",
+      "result": "CRITIC-PASS 8/8 first try — file-list 11 matches allowlist, no disables, no deps, no token leaks, ADR baselines unchanged, byte-identity spot-check 3/3 confirmed"
+    },
+    {
+      "ts": "2026-05-17T03:01:00-05:00",
+      "phase": "1.2",
+      "event": "integrator_merged",
+      "result": "MERGED — commit 6eb014b, final-stats {files=11, insertions=1618, deletions=0}; A10 captured cleanly"
+    },
+    {
+      "ts": "2026-05-17T03:01:00-05:00",
+      "phase": "1.2",
+      "event": "reflection_logged",
+      "result": "REFLECTION-LOGGED — classification non-issue, friction-note no; lesson appended (consumer-stable library design paid off; 0 route growth needed)"
+    },
+    {
+      "ts": "2026-05-17T03:01:00-05:00",
+      "phase": "1.2",
+      "event": "phase_completed",
+      "result": "1.2 status → completed; no auto-amend (non-issue); proceeding to 1.3"
+    },
+    {
+      "ts": "2026-05-17T03:01:30-05:00",
+      "phase": "1.3",
+      "event": "picked_next_phase",
+      "result": "1.3 selected (deps=[1.2] met); marked in_progress; no probes declared"
+    },
+    {
+      "ts": "2026-05-17T03:12:00-05:00",
+      "phase": "1.3",
+      "event": "executor_green",
+      "result": "GREEN first pass — two commits (d9cb0c3 punch-list FIRST per non-negotiable #9, then d9fd179 deletions+prunes); 105 files +191/-8310; grep-prune clean; 0 new disables/deps"
+    },
+    {
+      "ts": "2026-05-17T03:13:30-05:00",
+      "phase": "1.3",
+      "event": "critic_pass",
+      "result": "CRITIC-PASS 12/12 with 3 SOFT-OBSERVATIONS (files_cap deletion-phase exception, tests/ files scope-necessary updates, ARCHITECTURE/ROADMAP retain deliberate historical-context); pnpm ready re-verified green"
+    },
+    {
+      "ts": "2026-05-17T03:14:00-05:00",
+      "phase": "1.3",
+      "event": "integrator_merged",
+      "result": "MERGED — commit d9fd179, final-stats {files=105, insertions=191, deletions=8310}; A10 captured cleanly"
+    },
+    {
+      "ts": "2026-05-17T03:14:30-05:00",
+      "phase": "1.3",
+      "event": "reflection_logged",
+      "result": "REFLECTION-LOGGED — classification non-issue, friction-note no; lesson about pre-grepping tests/ for deletion-target paths in future deletion phases"
+    },
+    {
+      "ts": "2026-05-17T03:14:30-05:00",
+      "phase": "1.3",
+      "event": "phase_completed",
+      "result": "1.3 status → completed; ALL PHASES COMPLETE; main loop exit; proceeding to Step 2 (drift audit + final report)"
+    },
+    {
+      "ts": "2026-05-17T03:25:00-05:00",
+      "phase": "*",
+      "event": "drift_audit_complete",
+      "result": "DRIFT-AUDIT — status DRIFT-DETECTED; 12/13 passed; CHECK_K (lint) failed: (a) pnpm-lock.yaml has 102 stale entries for deleted demo workspaces, (b) biome rejects nested biome.json in preserved worktrees. Remediation of (a) dispatched; (b) surfaced as non-blocking meta-orchestrator caveat for v3.2 beta loop"
+    },
+    {
+      "ts": "2026-05-17T03:27:00-05:00",
+      "phase": "*",
+      "event": "remediation_lockfile_complete",
+      "result": "REMEDIATION-COMPLETE — new master HEAD 0b00bcd; pnpm-lock.yaml regenerated (102 stale lines removed); 0 stale entries verified post-fix"
+    },
+    {
+      "ts": "2026-05-17T03:28:00-05:00",
+      "phase": "*",
+      "event": "skill_friction_updated",
+      "result": "Appended 2 v3.2 amendment proposals to skill-friction.md: #BIOME-WT-1 (R2 — biome should ignore .claude/worktrees/**) and #LOCK-WT-1 (A13-or-later — deletion phases must enumerate generated artifacts). Total 8 candidate v3.2 amendments queued."
+    },
+    {
+      "ts": "2026-05-17T03:28:30-05:00",
+      "phase": "*",
+      "event": "watchdog_stopped",
+      "result": "TaskStop bo2je9qmr — stall watchdog terminated for final report"
+    },
+    {
+      "ts": "2026-05-17T03:29:00-05:00",
+      "phase": "*",
+      "event": "run_complete",
+      "result": "RUN-COMPLETE.md written; all 3 phases shipped + verified; 1 drift remediated post-run; 1 non-blocking caveat surfaced; v3.1 amendments A3/A10/A12/A7 all validated in first real use"
+    }
+  ]
+}

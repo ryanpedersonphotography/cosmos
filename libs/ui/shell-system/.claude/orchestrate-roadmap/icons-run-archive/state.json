@@ -1,0 +1,201 @@
+{
+  "schema_version": 3,
+  "started_at": "2026-05-16T17:08:34-05:00",
+  "last_updated": "2026-05-16T18:11:16-05:00",
+
+  "template_versions": {
+    "executor": "v2",
+    "critic": "v2",
+    "troubleshooter": "v1",
+    "integrator": "v2",
+    "reflection": "v2",
+    "probe": "v1",
+    "amender": "v1",
+    "drift-auditor": "v2",
+    "phase-0-scaffolder": "v1"
+  },
+
+  "failure_patterns": [],
+
+  "phases": {
+    "1.1": {
+      "status": "completed",
+      "title": "Icon primitives + tests",
+      "section_heading": "Phase 1.1 — Icon primitives + tests",
+      "branch": "phase/1.1-icon-primitives",
+      "worktree": ".claude/worktrees/phase-1.1-icon-primitives",
+      "deps": [],
+      "probes": [],
+      "summary": "Ship the starter set of inline-SVG icon primitives (Gear, Kebab, ChevronDown, ChevronRight, Close, Plus, Refresh, DragHandle, Folder, Info, Play) in a new src/icons/ directory with token-driven sizing via --shell-icon-size, currentColor color inheritance, forwardRef + IconProps. Unit tests cover render, size wiring, currentColor wiring, class merge, ref forwarding, aria-hidden default. Extend tests/architecture-invariants.test.ts expectedExports + update ARCHITECTURE.md + README.md + regenerate docs.",
+      "notes": "Critic 8/8 PASS; tsup.config.ts + .claude/orchestrate-roadmap/config.json out-of-spec but justified (SOFT-OBSERVATIONS); 1 justified biome-ignore on IconShell (decorative-by-default a11y contract). Reflection: template-issue, root-cause-key 'new-primitive-css-not-in-bundle-manifest', friction-note appended for cross-phase value.",
+      "commit": "3e9f4aa",
+      "started_at": "2026-05-16T17:08:34-05:00",
+      "merged_at": "2026-05-16T17:36:55-05:00",
+      "troubleshooter_cycles": 0,
+      "critic_invocations": 1,
+      "probe_finding": null,
+      "reflection": {
+        "classification": "template-issue",
+        "root_cause_key": "new-primitive-css-not-in-bundle-manifest",
+        "friction_note_added": true,
+        "skill_friction_added": true
+      }
+    },
+    "1.3": {
+      "status": "completed",
+      "title": "Example-app migration + e2e smoke",
+      "section_heading": "Phase 1.3 — Example-app migration + e2e smoke",
+      "branch": "phase/1.3-icons-migration",
+      "worktree": ".claude/worktrees/phase-1.3-icons-migration",
+      "deps": ["1.1"],
+      "probes": [],
+      "summary": "Replace Unicode/emoji placeholders (📁 ⓘ ≡ ▶ ⟳ ⌫ 📚 ⛬ ⛁ ▤) in examples/ide-demo, examples/story-workspace, examples/db-explorer with the Phase 1.1 icon primitives. Add a new Playwright e2e at examples/ide-demo/e2e/icons.spec.ts asserting token-driven size + currentColor inheritance + no layout shift. All three example-app e2e suites green; pnpm ready repo-level green.",
+      "notes": "Critic 11/11 PASS; biome pre-existing failure on orchestrator-state files validated as out-of-spec; spec-staleness logged (App.tsx vs workspaces/*.tsx post Phase 5d refactor). e2e: ide-demo 37/37 incl. 3 new icons.spec.ts; story-workspace 28/28; db-explorer 5/5. Reflection: template-issue, root-cause-key 'derivative-spec-stale-vs-current-example-shape', friction-note added.",
+      "commit": "61302d5",
+      "started_at": "2026-05-16T17:39:20-05:00",
+      "merged_at": "2026-05-16T18:00:00-05:00",
+      "troubleshooter_cycles": 0,
+      "critic_invocations": 1,
+      "probe_finding": null,
+      "reflection": {
+        "classification": "template-issue",
+        "root_cause_key": "derivative-spec-stale-vs-current-example-shape",
+        "friction_note_added": true,
+        "skill_friction_added": true
+      }
+    }
+  },
+
+  "log": [
+    {
+      "ts": "2026-05-16T17:08:34-05:00",
+      "event": "bootstrap",
+      "detail": "orchestrate-roadmap v3 main loop started; beta_mode=true; gemini available at /opt/homebrew/bin/gemini"
+    },
+    {
+      "ts": "2026-05-16T17:08:34-05:00",
+      "event": "phase_in_progress",
+      "phase": "1.1",
+      "detail": "Executor dispatch starting"
+    },
+    {
+      "ts": "2026-05-16T17:31:17-05:00",
+      "event": "executor_green",
+      "phase": "1.1",
+      "detail": "12 files / +584/-14; 1 justified disable (biome-ignore IconShell); 2 out-of-spec but justified (tsup wiring, config.json whitespace); deps-changed=no"
+    },
+    {
+      "ts": "2026-05-16T17:31:17-05:00",
+      "event": "critic_dispatch",
+      "phase": "1.1",
+      "detail": "first critic invocation"
+    },
+    {
+      "ts": "2026-05-16T17:34:00-05:00",
+      "event": "critic_pass",
+      "phase": "1.1",
+      "detail": "8/8 checks; tsup + config.json whitespace = SOFT-OBSERVATIONS"
+    },
+    {
+      "ts": "2026-05-16T17:34:00-05:00",
+      "event": "integrator_dispatch",
+      "phase": "1.1",
+      "detail": "ff-only merge with rebase fallback"
+    },
+    {
+      "ts": "2026-05-16T17:36:55-05:00",
+      "event": "merged",
+      "phase": "1.1",
+      "commit": "3e9f4aa",
+      "detail": "ff-only merge succeeded; orchestrator-state files left dirty in master working tree as expected"
+    },
+    {
+      "ts": "2026-05-16T17:36:55-05:00",
+      "event": "reflection_dispatch",
+      "phase": "1.1",
+      "detail": ""
+    },
+    {
+      "ts": "2026-05-16T17:39:20-05:00",
+      "event": "reflection_logged",
+      "phase": "1.1",
+      "detail": "template-issue / 'new-primitive-css-not-in-bundle-manifest'; friction-note added; auto-amend not triggered (no troubleshooter cycle)"
+    },
+    {
+      "ts": "2026-05-16T17:39:20-05:00",
+      "event": "preflight_commit",
+      "commit": "4cf7bc1",
+      "detail": "orchestrator state cleanup before Phase 1.3 worktree creation"
+    },
+    {
+      "ts": "2026-05-16T17:39:20-05:00",
+      "event": "phase_in_progress",
+      "phase": "1.3",
+      "detail": "deps 1.1 met; Executor dispatch starting"
+    },
+    {
+      "ts": "2026-05-16T17:53:35-05:00",
+      "event": "executor_green",
+      "phase": "1.3",
+      "detail": "6 files / +153/-17; all e2e green; CAVEAT: pre-existing biome failure on orchestrator-state files at master HEAD 4cf7bc1 blocked pnpm ready; Executor judged out-of-scope and reported GREEN"
+    },
+    {
+      "ts": "2026-05-16T17:53:35-05:00",
+      "event": "critic_dispatch",
+      "phase": "1.3",
+      "detail": "must validate scope-out judgment on biome blocker"
+    },
+    {
+      "ts": "2026-05-16T17:58:45-05:00",
+      "event": "critic_pass",
+      "phase": "1.3",
+      "detail": "11/11 checks; biome pre-existing failure on orchestrator-state files validated as out-of-scope; spec-staleness logged"
+    },
+    {
+      "ts": "2026-05-16T17:58:45-05:00",
+      "event": "integrator_dispatch",
+      "phase": "1.3",
+      "detail": "dirty-file allowlist expanded to all .claude/orchestrate-roadmap/* per integrator-1.1 skill-friction observation"
+    },
+    {
+      "ts": "2026-05-16T18:00:00-05:00",
+      "event": "merged",
+      "phase": "1.3",
+      "commit": "61302d5",
+      "detail": "ff-only merge from 4cf7bc1 to 61302d5; allowlist held"
+    },
+    {
+      "ts": "2026-05-16T18:00:00-05:00",
+      "event": "reflection_dispatch",
+      "phase": "1.3",
+      "detail": "background"
+    },
+    {
+      "ts": "2026-05-16T18:04:01-05:00",
+      "event": "reflection_logged",
+      "phase": "1.3",
+      "detail": "template-issue / 'derivative-spec-stale-vs-current-example-shape'; friction-note added; orchestrator-state biome pattern now 3 independent observations"
+    },
+    {
+      "ts": "2026-05-16T18:04:01-05:00",
+      "event": "preflight_commit",
+      "commit": "5d72ead",
+      "detail": "orchestrator state cleanup + biome format --write on .claude/orchestrate-roadmap/"
+    },
+    {
+      "ts": "2026-05-16T18:08:00-05:00",
+      "event": "drift_audit",
+      "detail": "CLEAN 13/13; report at .claude/orchestrate-roadmap/drift-audit.md"
+    },
+    {
+      "ts": "2026-05-16T18:11:16-05:00",
+      "event": "run_complete",
+      "detail": "RUN-COMPLETE.md written; watchdog stopped; master ahead 6 of origin (not pushed)"
+    },
+    {
+      "ts": "2026-05-16T19:52:47-05:00",
+      "event": "skill_amendments_applied",
+      "detail": "v3 → v3.1; 12 of 13 amendments applied (A1–A12), A13 deferred to v3.2 per user; R1 biome.json ignore applied as separate repo commit; template-history.md updated with per-amendment records; template_versions bumped (executor/critic/integrator/reflection/drift-auditor v1→v2, new phase-0-scaffolder v1)"
+    }
+  ]
+}

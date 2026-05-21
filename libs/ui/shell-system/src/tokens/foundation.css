@@ -1,0 +1,57 @@
+/**
+ * shell-system tokens — generated from tokens/*.json by style-dictionary.
+ * Do NOT hand-edit. Run `pnpm tokens` to regenerate after changing JSON sources.
+ * 
+ * Foundation — raw design scales at :root. Required.
+ * A theme×mode file and a style file are also required to render a Shell.
+ */
+
+:root {
+  --shell-space-0: 0;
+  --shell-space-1: 1px;
+  --shell-space-2: 2px;
+  --shell-space-4: 4px;
+  --shell-space-6: 6px;
+  --shell-space-8: 8px;
+  --shell-space-10: 10px;
+  --shell-space-12: 12px;
+  --shell-space-14: 14px;
+  --shell-space-16: 16px;
+  --shell-space-20: 20px;
+  --shell-space-24: 24px;
+  --shell-space-28: 28px;
+  --shell-space-32: 32px;
+  --shell-space-40: 40px;
+  --shell-space-48: 48px;
+  --shell-space-56: 56px;
+  --shell-space-64: 64px;
+  --shell-space-80: 80px;
+  --shell-space-96: 96px;
+  --shell-radius-pill: 9999px; /** Pill shape — primitive, not a style-axis choice */
+  --shell-font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --shell-font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --shell-leading-tight: 1.25;
+  --shell-leading-base: 1.4;
+  --shell-dur-fast: 0.12s;
+  --shell-dur-med: 0.18s;
+  --shell-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --shell-z-tab: 10;
+  --shell-z-handle: 20;
+  --shell-z-popup: 100;
+  --shell-z-modal: 1000;
+  --shell-toast-width: 320px; /** Phase 1.4 — Toaster container width. Layout token (geometry), not a style-axis choice. */
+  --shell-toast-gap: 8px; /** Phase 1.4 — vertical gap between stacked toasts. */
+  --shell-toast-slide-distance: 16px; /** Phase 1.4 — slide-in offset for enter/exit transform (Y axis). */
+  --shell-toast-stack-max: 3; /** Phase 1.4 — A18 default queue cap (chose 3 over 5: keeps stack within a typical viewport's screen-reader announcement window and visually unobtrusive in IDE shells). */
+  --shell-toast-duration: 5000ms; /** Phase 1.4 — A18 default auto-dismiss timeout (chose 5000ms: WCAG 2.1 timing-adjustable threshold and the midpoint of the 4000–6000ms range suggested in the roadmap). */
+  --shell-dialog-backdrop-alpha: 0.5; /** Phase 1.5 — Dialog backdrop dimming alpha (0–1). Chosen 0.5: midpoint between 'barely there' (0.3) and 'opaque-feeling' (0.7), legible against both light and dark themes. */
+  --shell-dialog-max-width: 480px; /** Phase 1.5 — Dialog container max-width. Sized for typical confirm/alert content; consumers override via the style prop for wide-content dialogs. */
+  --shell-dialog-padding: 24px; /** Phase 1.5 — Dialog container inner padding (matches space-24). */
+  --shell-dialog-elevation: 0 16px 48px rgba(0, 0, 0, 0.32); /** Phase 1.5 — Dialog drop-shadow. Stronger than toast (0 4px 12px) since the dialog floats further above its backdrop. */
+  --shell-tooltip-offset: 8px; /** Phase 1.6 — gap between the trigger and the tooltip along the placement axis. Matches space-8 — the same gap used elsewhere for adjacent-but-separated UI. */
+  --shell-tooltip-max-width: 240px; /** Phase 1.6 — tooltip container max-width. Sized for short helper text (≈ 30 characters per line). Consumers override via the style prop for long-form content. */
+  --shell-tooltip-padding: 6px 8px; /** Phase 1.6 — tooltip container inner padding (vertical 6 / horizontal 8). Tighter than dialog/toast since tooltip content is single-line by convention. */
+  --shell-tooltip-elevation: 0 2px 8px rgba(0, 0, 0, 0.24); /** Phase 1.6 — tooltip drop-shadow. Lighter than dialog (0 16px 48px) and toast (0 4px 12px) — tooltip floats just above its trigger, not over a backdrop. */
+  --shell-tooltip-show-delay: 400ms; /** Phase 1.6 — hover show-delay default. 400ms dampens accidental-hover flicker without feeling sluggish. Focus is always immediate. */
+  --shell-tooltip-hide-delay: 100ms; /** Phase 1.6 — hover hide-delay default. 100ms gives the user a small window to slide the cursor across a sub-gap (e.g. trigger → tooltip-anchored chevron) without re-triggering hover. */
+}

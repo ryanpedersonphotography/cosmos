@@ -1,0 +1,46 @@
+/**
+ * shell-system tokens — generated from tokens/*.json by style-dictionary.
+ * Do NOT hand-edit. Run `pnpm tokens` to regenerate after changing JSON sources.
+ * 
+ * Observatory — scientific, gridded, data-focused. Sharp + airy.
+ */
+
+.shell-style-observatory {
+  --shell-radius-surface: 0; /** Outer surfaces — Shell + Region edges stay sharp */
+  --shell-radius-input: 0; /** Sharp inputs/buttons — instrument-precise */
+  --shell-radius-chip: 0; /** Sharp chips */
+  --shell-pad-chip: 2px 8px; /** Tab-group chip padding (composite) */
+  --shell-size-handle: 1px;
+  --shell-size-handle-hit: 7px;
+  --shell-divider-size: 1px; /** Toolbar/menu divider cross-axis dimension */
+  --shell-size-toolbar: 36px; /** Off-scale — between space-32 and space-40, matches Meadow */
+  --shell-size-toolbar-thin: 24px;
+  --shell-size-toolbar-item: 30px; /** Off-scale — between space-28 and space-32 */
+  --shell-size-toolbar-icon: 26px;
+  --shell-size-tab-height: 26px;
+  --shell-size-status: 22px;
+  --shell-size-icon: 14px;
+  --shell-size-icon-sm: 12px;
+  --shell-size-menu-min: 220px; /** AddToolMenu (and future menu primitives) minimum width */
+  --shell-text-xs: 10.5px;
+  --shell-text-sm: 11.5px;
+  --shell-text-md: 12.5px;
+  --shell-text-lg: 13.5px;
+  --shell-weight-header: 600; /** Precise headers */
+  --shell-weight-label: 600; /** Toolbar/menu label font-weight */
+  --shell-letter-spacing-header: 0.06em; /** Wide tracking — readable at small data-table scales */
+  --shell-letter-spacing-label: 0.10em; /** Most prominent label tracking of the five styles */
+  --shell-opacity-muted: 0.85; /** Idle icon opacity */
+  --shell-opacity-disabled: 0.4; /** Disabled state opacity */
+  --shell-pad-2xs: var(--shell-space-2); /** Backward-compat alias; prefer --shell-space-2 (deprecated in v0.2) */
+  --shell-pad-xs: var(--shell-space-4); /** Backward-compat alias; prefer --shell-space-4 */
+  --shell-pad-sm: var(--shell-space-6); /** Backward-compat alias; prefer --shell-space-6 */
+  --shell-pad-md: var(--shell-space-10); /** Backward-compat alias; prefer --shell-space-10 */
+  --shell-pad-lg: var(--shell-space-14); /** Backward-compat alias; prefer --shell-space-14 */
+  --shell-pad-xl: var(--shell-space-20); /** Backward-compat alias; prefer --shell-space-20 */
+  --shell-pad-divider-cross: var(--shell-space-8); /** Cross-axis margin of a 1px divider */
+  --shell-pad-panel-header: var(--shell-space-14);
+  --shell-pad-toolbar-item: var(--shell-space-8);
+  --shell-size-header: var(--shell-space-32);
+  --shell-size-action: var(--shell-space-24);
+}

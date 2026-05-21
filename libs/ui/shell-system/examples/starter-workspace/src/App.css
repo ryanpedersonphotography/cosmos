@@ -1,0 +1,10 @@
+/* Starter overrides only. The shell-system preset (imported in main.tsx)
+ * carries the full design system. Add app-specific overrides here. */
+
+html,
+body,
+#root {
+  height: 100vh;
+  margin: 0;
+  overflow: hidden;
+}

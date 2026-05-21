@@ -1,0 +1,108 @@
+/*
+ * shell-system dockview theme
+ *
+ * Apply the `.shell-dockview-theme` class to the dockview container (the
+ * <DockSurface /> wrapper does this automatically). The class maps Dockview's
+ * --dv-* CSS variables onto the shell's --shell-* tokens so the docked surface
+ * picks up the shell's palette, spacing, sizing, motion, and accent
+ * automatically. Every --dv-* value resolves to a --shell-* token (or to a
+ * 1px border, the well-established CSS idiom) — no raw literals remain.
+ *
+ * Selector NOTE: Dockview-react bakes a `dockview-theme-abyss` class onto its
+ * internal `.dv-shell` element (you cannot opt out via a prop in v6.x). That
+ * class sets `--dv-*` to hardcoded dark colors at a closer scope than our
+ * wrapper, which would shadow our mapping by inheritance. The compound
+ * selector below re-asserts the same mapping at any `dockview-theme-*`
+ * descendant — class+class specificity (0,2,0) beats Dockview's (0,1,0).
+ *
+ * Re-theming the shell (by overriding --shell-* tokens) re-themes Dockview
+ * with no extra wiring required.
+ */
+
+.shell-dockview-theme,
+.shell-dockview-theme [class*='dockview-theme-'] {
+  /* Outline + tabs */
+  --dv-paneview-active-outline-color: var(--shell-accent-color);
+  --dv-tabs-and-actions-container-font-size: var(--shell-text-sm);
+  --dv-tabs-and-actions-container-height: var(--shell-size-tab-height);
+  --dv-tab-font-size: var(--shell-text-sm);
+  --dv-tab-close-icon-size: var(--shell-size-icon-sm);
+
+  /* Radii (flat IDE look) */
+  --dv-tab-border-radius: 0;
+  --dv-border-radius: 0;
+  --dv-sash-border-radius: 0;
+
+  /* Backgrounds */
+  --dv-tab-divider-color: var(--shell-border-color);
+  --dv-group-view-background-color: var(--shell-bg-1-color);
+  --dv-tabs-and-actions-container-background-color: var(--shell-bg-2-color);
+
+  /* Active group, visible panel */
+  --dv-activegroup-visiblepanel-tab-background-color: var(--shell-bg-1-color);
+  --dv-activegroup-visiblepanel-tab-color: var(--shell-fg-color);
+
+  /* Active group, hidden panel */
+  --dv-activegroup-hiddenpanel-tab-background-color: var(--shell-bg-2-color);
+  --dv-activegroup-hiddenpanel-tab-color: var(--shell-fg-muted-color);
+
+  /* Inactive group, visible panel */
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--shell-bg-1-color);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--shell-fg-muted-color);
+
+  /* Inactive group, hidden panel */
+  --dv-inactivegroup-hiddenpanel-tab-background-color: var(--shell-bg-2-color);
+  --dv-inactivegroup-hiddenpanel-tab-color: var(--shell-fg-dim-color);
+
+  /* Separators, sashes, hovers */
+  --dv-separator-border: var(--shell-border-color);
+  --dv-paneview-header-border-color: var(--shell-border-color);
+  --dv-sash-color: transparent;
+  --dv-active-sash-color: var(--shell-accent-color);
+  --dv-active-sash-transition-duration: var(--shell-dur-fast);
+  --dv-active-sash-transition-delay: 0s;
+  --dv-transition-duration: var(--shell-dur-fast);
+  --dv-icon-hover-background-color: var(--shell-bg-3-color);
+
+  /* Drag-over targets */
+  --dv-drag-over-background-color: var(--shell-accent-soft);
+  --dv-drag-over-border-color: var(--shell-accent-color);
+  --dv-drag-over-border: 1px solid var(--shell-accent-color);
+
+  /* Floating groups */
+  --dv-floating-box-shadow: var(--shell-shadow-float);
+  --dv-floating-border: 1px solid var(--shell-border-strong-color);
+  --dv-floating-group-border: 1px solid var(--shell-border-strong-color);
+  --dv-floating-group-dragging-opacity: 0.7;
+
+  /* Scrollbars, context menus, overlay */
+  --dv-scrollbar-background-color: var(--shell-border-strong-color);
+  --dv-tabs-container-scrollbar-color: var(--shell-border-strong-color);
+  --dv-context-menu-background-color: var(--shell-bg-2-color);
+  --dv-context-menu-color: var(--shell-fg-color);
+  --dv-spacing-padding: var(--shell-space-6);
+  --dv-tab-margin: 0;
+  --dv-overlay-z-index: 999;
+
+  /* Dropdowns / popouts */
+  --dv-dropdown-border-radius: var(--shell-radius-input);
+
+  /* Tab-group chips (Dockview 6.2.x accent feature) */
+  --dv-tab-group-color: var(--shell-accent-color);
+  --dv-tab-group-chip-border-radius: var(--shell-radius-chip);
+  --dv-tab-group-chip-font-size: var(--shell-text-xs);
+  --dv-tab-group-chip-padding: var(--shell-pad-chip);
+  --dv-tab-group-line-opacity: 1; /* crisp active-group indicator */
+
+  /* Tab-group color palette — used when tabGroupAccent: 'palette' (default). */
+  /* Mapped to shell status hues where one exists; dedicated tokens otherwise. */
+  --dv-tab-group-color-grey: var(--shell-fg-dim-color);
+  --dv-tab-group-color-blue: var(--shell-status-info-color);
+  --dv-tab-group-color-red: var(--shell-status-err-color);
+  --dv-tab-group-color-yellow: var(--shell-status-warn-color);
+  --dv-tab-group-color-green: var(--shell-status-ok-color);
+  --dv-tab-group-color-pink: var(--shell-tab-group-pink-color);
+  --dv-tab-group-color-purple: var(--shell-tab-group-purple-color);
+  --dv-tab-group-color-cyan: var(--shell-tab-group-cyan-color);
+  --dv-tab-group-color-orange: var(--shell-accent-color);
+}

@@ -1,0 +1,96 @@
+{
+  "name": "shell-system",
+  "version": "0.1.0",
+  "description": "Composable React primitives for building IDE-style application shells.",
+  "license": "UNLICENSED",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ryanpedersonphotography/shell-system.git"
+  },
+  "type": "module",
+  "files": [
+    "dist",
+    "src"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./preset.css": "./dist/preset.css",
+    "./foundation.css": "./dist/foundation.css",
+    "./components.css": "./dist/components.css",
+    "./dockview-theme.css": "./dist/dockview-theme.css",
+    "./themes/default-dark.css": "./dist/themes/default-dark.css",
+    "./themes/default-light.css": "./dist/themes/default-light.css",
+    "./themes/ocean-dark.css": "./dist/themes/ocean-dark.css",
+    "./themes/ocean-light.css": "./dist/themes/ocean-light.css",
+    "./styles/voyager.css": "./dist/styles/voyager.css",
+    "./styles/nautilus.css": "./dist/styles/nautilus.css",
+    "./styles/meadow.css": "./dist/styles/meadow.css",
+    "./styles/observatory.css": "./dist/styles/observatory.css",
+    "./styles/lantern.css": "./dist/styles/lantern.css"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "scripts": {
+    "ready": "pnpm tokens && pnpm typecheck && pnpm check && pnpm lint && pnpm build && pnpm test && pnpm -r --filter \"./examples/*\" typecheck && pnpm -r --filter \"./tests/*\" typecheck && pnpm --filter e2e-app e2e && pnpm --filter starter-workspace e2e && pnpm --filter showcase e2e",
+    "tokens": "node scripts/build-tokens.mjs",
+    "docs": "node scripts/build-docs.mjs",
+    "prebuild": "pnpm tokens",
+    "predev": "pnpm tokens",
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "check": "biome check .",
+    "check:fix": "biome check --write .",
+    "clean": "rm -rf dist"
+  },
+  "peerDependencies": {
+    "react": "^18 || ^19",
+    "react-dom": "^18 || ^19"
+  },
+  "dependencies": {
+    "dockview-react": "^6.2.2",
+    "react-resizable-layout": "^0.7.3",
+    "react-resizable-panels": "^4.11.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.4.15",
+    "@eslint/js": "^10.0.1",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "eslint": "^10.3.0",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-compiler": "19.1.0-rc.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.2",
+    "globals": "^17.6.0",
+    "jsdom": "^26.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "style-dictionary": "^5.4.0",
+    "tsup": "^8.5.1",
+    "typescript": "^5.7.0",
+    "typescript-eslint": "^8.59.3",
+    "vitest": "^3.2.0"
+  }
+}

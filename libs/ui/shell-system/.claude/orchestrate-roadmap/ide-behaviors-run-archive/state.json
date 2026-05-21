@@ -1,0 +1,369 @@
+{
+  "schema_version": 3,
+  "started_at": "2026-05-17T15:16:17.438768+00:00",
+  "last_updated": "2026-05-17T18:18:56.847695+00:00",
+  "template_versions": {
+    "executor": "v4",
+    "critic": "v3",
+    "integrator": "v2",
+    "reflection": "v2",
+    "drift_auditor": "v2",
+    "phase_0_scaffolder": "v2",
+    "troubleshooter": "v1",
+    "probe": "v1",
+    "amender": "v1"
+  },
+  "failure_patterns": [],
+  "phases": [
+    {
+      "id": "1.1",
+      "title": "useCommandRegistry + <CommandContributor>",
+      "section_heading": "Phase 1.1 \u2014 `useCommandRegistry` + `<CommandContributor>`",
+      "branch": "phase/1.1-use-command-registry",
+      "worktree": ".claude/worktrees/phase-1.1-use-command-registry",
+      "deps": [],
+      "probes": [
+        {
+          "id": "tool-catalog-adr-0002-pattern",
+          "prompt": "Read src/tool-catalog/types.ts and src/tool-catalog/create-tool-registry.ts. Report (a) the exact eslint-disable directive lines (verbatim, with surrounding type signature), (b) the registry storage shape (Record vs Map), (c) the duplicate-id collision policy. Output one line: 'PROBE-FINDING: tool-catalog-adr-0002-pattern \u2014 disable-comment=<verbatim> storage=<Record|Map> collision-policy=<warn-later-wins|throw|silent>'."
+        },
+        {
+          "id": "use-disclosure-controlled-uncontrolled-shape",
+          "prompt": "Read src/disclosure/use-disclosure.ts. Report the controlled/uncontrolled discriminator pattern: which prop name flips the hook into controlled mode, whether onChange fires in both modes, and how setOpen handles the controlled branch. Output one line: 'PROBE-FINDING: use-disclosure-controlled-uncontrolled-shape \u2014 controlled-flag=<prop> callback-fires-when-controlled=<yes|no> setOpen-guards=<yes|no>'."
+        },
+        {
+          "id": "react-19-effect-cleanup-precedent",
+          "prompt": "Search src/ for prior precedent on hooks that register-on-mount + unregister-on-unmount via useEffect cleanup. Read any such file. Output one line: 'PROBE-FINDING: react-19-effect-cleanup-precedent \u2014 precedent=<file:line|none> pattern=<cleanup-returning-register|imperative-pair|other>'. Default if none: 'precedent=none recommendation=cleanup-returning-register per React idiom'."
+        },
+        {
+          "id": "command-registry-jsdoc-ambiguity-handling",
+          "prompt": "Read ~/.claude/skills/orchestrate-roadmap/templates/executor.md Step 7 A18 paragraph. Report the exact phrasing the executor should use to document a spec-ambiguity resolution in JSDoc. Output one line: 'PROBE-FINDING: command-registry-jsdoc-ambiguity-handling \u2014 required-phrase=<verbatim or paraphrase> escalation-trigger=<load-bearing-criteria>'."
+        },
+        {
+          "id": "register-return-cleanup-vs-imperative-pair",
+          "prompt": "Look at how cosmos-creator and the e2e-app consume registries today: grep src/ and tests/ for usages that would be ergonomic with cleanup-returning `register` vs imperative `register`+`unregister`. Output one line: 'PROBE-FINDING: register-return-cleanup-vs-imperative-pair \u2014 usage-pattern=<effect-driven|imperative-driven|mixed> recommendation=<cleanup|imperative-pair|both>'."
+        }
+      ],
+      "status": "completed",
+      "summary": "Type-erased command registry primitive mirroring ToolCatalog per ADR-0002; hook + declarative <CommandContributor> companion; first new ADR-0002 boundary in this run (+1 eslint-disable). A18 forks: register return-cleanup vs imperative-pair (executor decides).",
+      "notes": "A18 escape hatch validated (first real exercise); both critics PASS; verifier VERIFIED with role-overlap finding captured in skill-friction.md for v3.4 discussion.",
+      "commit": "c5e0db1",
+      "started_at": "2026-05-17T15:16:29.926704+00:00",
+      "merged_at": "2026-05-17T15:45:06.867346+00:00",
+      "final_commit_stats": {
+        "files": 10,
+        "insertions": 971,
+        "deletions": 0
+      },
+      "troubleshooter_cycles": 0,
+      "critic_invocations": 2,
+      "probe_finding": null,
+      "reflection": null
+    },
+    {
+      "id": "1.2",
+      "title": "useKeybinding({ key, command, when? })",
+      "section_heading": "Phase 1.2 \u2014 `useKeybinding({ key, command, when? })`",
+      "branch": "phase/1.2-use-keybinding",
+      "worktree": ".claude/worktrees/phase-1.2-use-keybinding",
+      "deps": [
+        "1.1"
+      ],
+      "probes": [
+        {
+          "id": "existing-global-keydown-listeners",
+          "prompt": "Grep src/ for `document.addEventListener` and `window.addEventListener`. Report each call site with its event name and rationale. Output one line: 'PROBE-FINDING: existing-global-keydown-listeners \u2014 count=<N> sites=<file:line:event,...>'. Confirm no existing `keydown` listener so 1.2 is introducing the first one."
+        },
+        {
+          "id": "platform-detection-precedent",
+          "prompt": "Search src/ for prior platform detection (navigator.platform, navigator.userAgentData, isMac, /Mac/). Output one line: 'PROBE-FINDING: platform-detection-precedent \u2014 precedent=<file:line|none> approach=<navigator.platform|userAgentData|other>'. Default if none: report 'precedent=none recommendation=navigator.platform with comment-noted-imperfection per executor A18'."
+        },
+        {
+          "id": "use-command-registry-run-shape",
+          "prompt": "Wait until Phase 1.1's commit lands, then read src/commands/use-command-registry.ts (or the equivalent). Report the exact signature of `run`: positional vs object-args, sync vs async return, error path for unknown id. Output one line: 'PROBE-FINDING: use-command-registry-run-shape \u2014 signature=<run(id, args)|run({id, args})> returns=<void|Promise<void>> unknown-id=<throw|warn|silent>'."
+        },
+        {
+          "id": "react-19-listener-cleanup-stability",
+          "prompt": "Read tests/ for any vitest that asserts window/document addEventListener cleanup under React 19 strict mode (double-mount). Report whether existing precedent expects listeners to be installed-and-cleaned-and-reinstalled (strict-mode double-invocation safe). Output one line: 'PROBE-FINDING: react-19-listener-cleanup-stability \u2014 precedent=<file:line|none> strict-mode-safe=<yes|unknown>'."
+        }
+      ],
+      "status": "completed",
+      "summary": "Declarative keybinding hook composing with 1.1's command registry; introduces first global keydown listener; platform-aware Cmd/Ctrl normalization; first runs after 1.1 lands.",
+      "notes": "A18 fired 2x (platform + preventDefault); StrictMode double-mount precedent established; preventDefault adjacency signal for 1.4-1.6 captured.",
+      "commit": "6d13cba",
+      "started_at": "2026-05-17T17:47:22.404071+00:00",
+      "merged_at": "2026-05-17T18:01:46.172445+00:00",
+      "final_commit_stats": {
+        "files": 9,
+        "insertions": 850,
+        "deletions": 0
+      },
+      "troubleshooter_cycles": 0,
+      "critic_invocations": 2,
+      "probe_finding": null,
+      "reflection": null
+    },
+    {
+      "id": "1.3",
+      "title": "useActiveView + <ActiveViewProvider>",
+      "section_heading": "Phase 1.3 \u2014 `useActiveView` + `<ActiveViewProvider>`",
+      "branch": "phase/1.3-use-active-view",
+      "worktree": ".claude/worktrees/phase-1.3-use-active-view",
+      "deps": [
+        "1.2"
+      ],
+      "probes": [
+        {
+          "id": "dockview-active-panel-event-shape",
+          "prompt": "Read node_modules/dockview-react/dist/.../dockviewApi.d.ts (or the closest typed entry) at the pinned version. Report the exact name + signature of the active-panel-change event subscription: is it `onDidActivePanelChange`, `onDidFocus`, or another name? Does it provide the panel id directly? Output one line: 'PROBE-FINDING: dockview-active-panel-event-shape \u2014 event=<name> payload=<{id,...}|panel|other> available-at=<version>'."
+        },
+        {
+          "id": "use-shell-error-path-precedent",
+          "prompt": "Read src/shell/shell.tsx between lines 50-100 and report the exact error message + throw pattern useShell() uses when called outside a <Shell>. Output one line: 'PROBE-FINDING: use-shell-error-path-precedent \u2014 throws=<verbatim message> location=<file:line>'."
+        },
+        {
+          "id": "panel-data-attribute-precedent",
+          "prompt": "Read src/panel/panel.tsx and report whether <Panel id={...}> currently emits a `data-panel-id={id}` attribute (or any data-attribute) on its root element. Output one line: 'PROBE-FINDING: panel-data-attribute-precedent \u2014 emits-data-panel-id=<yes|no> root-element=<tag> existing-data-attrs=<list>'."
+        },
+        {
+          "id": "jsdom-focus-event-reliability",
+          "prompt": "Read tests/ for any vitest that asserts focus / focusin / focusout events in jsdom. Report the precedent + caveat (jsdom is known-flaky for focus events). Output one line: 'PROBE-FINDING: jsdom-focus-event-reliability \u2014 precedent=<file:line|none> recommendation=<jsdom-with-act|push-to-e2e|hybrid>'."
+        },
+        {
+          "id": "active-view-focus-model-jsdoc-shape",
+          "prompt": "Read ~/.claude/skills/orchestrate-roadmap/templates/executor.md Step 7 A18 paragraph and the critic.md A18 paragraph. Report the JSDoc shape the executor should use for the focus-model trade-off. Output one line: 'PROBE-FINDING: active-view-focus-model-jsdoc-shape \u2014 required-fields=<spec-quote, choices-considered, trade-off> location=<on-exported-hook-or-companion>'."
+        }
+      ],
+      "status": "completed",
+      "summary": "Active-view tracking bridging dockview focus to a stable active-Panel-id; A18 forks: focus model heuristic vs explicit opt-in vs hybrid (executor decides). e2e route required (jsdom is unreliable for focus events).",
+      "notes": "A18 JSDoc strongest in run (4 alternatives + chose option 4 dockview-event-bridge beyond spec); 1 SOFT-OBSERVATION on Shape-block fidelity for dockview-bridging primitives; verifier SKIPPED per in-flight v3.4 amendment (2/2 confidence from 1.1+1.2).",
+      "commit": "8989440",
+      "started_at": "2026-05-17T18:01:46.172445+00:00",
+      "merged_at": "2026-05-17T18:18:56.847695+00:00",
+      "final_commit_stats": {
+        "files": 11,
+        "insertions": 918,
+        "deletions": 0
+      },
+      "troubleshooter_cycles": 0,
+      "critic_invocations": 2,
+      "probe_finding": null,
+      "reflection": null
+    },
+    {
+      "id": "1.4",
+      "title": "useToast + <Toaster>",
+      "section_heading": "Phase 1.4 \u2014 `useToast` + `<Toaster>`",
+      "branch": "phase/1.4-use-toast",
+      "worktree": ".claude/worktrees/phase-1.4-use-toast",
+      "deps": [
+        "1.1",
+        "1.2",
+        "1.3"
+      ],
+      "probes": [
+        {
+          "id": "tsup-css-bundle-entry-pattern",
+          "prompt": "Read tsup.config.ts (and any related build config) and report how primitive CSS files (e.g., src/panel/panel.css, src/dock-surface/dock-surface.css) are registered as CSS bundle entries. Output one line: 'PROBE-FINDING: tsup-css-bundle-entry-pattern \u2014 config-key=<key> register-shape=<list|object> example=<entry-name>'."
+        },
+        {
+          "id": "tokens-foundation-json-shape",
+          "prompt": "Read tokens/foundation.json and report (a) the existing token categories (motion / color / spacing / etc.), (b) the exact value shape for a single token (e.g., `{ value: \"0.12s\", type: \"duration\" }`). Output one line: 'PROBE-FINDING: tokens-foundation-json-shape \u2014 categories=<list> value-shape=<{value,type,...}>'."
+        },
+        {
+          "id": "reduced-motion-precedent",
+          "prompt": "Read src/disclosure/reveal.tsx and report the exact pattern for respecting `prefers-reduced-motion: reduce` (matchMedia subscription? Inline style toggle?). Output one line: 'PROBE-FINDING: reduced-motion-precedent \u2014 pattern=<matchMedia-subscribe|inline-toggle|css-only> location=<file:line>'."
+        },
+        {
+          "id": "aria-live-region-precedent",
+          "prompt": "Grep src/ for `aria-live` and report any prior precedent. Output one line: 'PROBE-FINDING: aria-live-region-precedent \u2014 precedent=<file:line|none> values-used=<polite|assertive|other>'. Default if none: 'precedent=none recommendation=A18 choice with JSDoc trade-off'."
+        },
+        {
+          "id": "a17-style-precedence-jsdoc-phrase",
+          "prompt": "Read ~/.claude/skills/orchestrate-roadmap/references/roadmap-conventions.md A17 subsection. Report the exact phrase the JSDoc should use to document consumer-style precedence. Output one line: 'PROBE-FINDING: a17-style-precedence-jsdoc-phrase \u2014 phrase=<verbatim> unit-test-requirement=<verbatim>'."
+        }
+      ],
+      "status": "completed",
+      "summary": "Toast notifications with aria-live region + queueing + auto-dismiss; new toast-* tokens via tokens/foundation.json + pnpm run tokens; A18 forks: aria-live assertion-level (polite/assertive/per-toast-level/role-alert); A17 consumer-style precedence test required.",
+      "notes": null,
+      "commit": null,
+      "started_at": null,
+      "merged_at": null,
+      "final_commit_stats": {
+        "files": 19,
+        "insertions": 1484,
+        "deletions": 83
+      },
+      "troubleshooter_cycles": 0,
+      "critic_invocations": 0,
+      "probe_finding": null,
+      "reflection": null,
+      "merge_commit": "5b2f723"
+    },
+    {
+      "id": "1.5",
+      "title": "useDialog + <Dialog>",
+      "section_heading": "Phase 1.5 \u2014 `useDialog` + `<Dialog>`",
+      "branch": "phase/1.5-use-dialog",
+      "worktree": ".claude/worktrees/phase-1.5-use-dialog",
+      "deps": [
+        "1.1",
+        "1.2",
+        "1.3"
+      ],
+      "probes": [
+        {
+          "id": "inert-attribute-browser-support",
+          "prompt": "Search the web (or your knowledge) for the current browser-support matrix for the `inert` HTMLAttribute as of May 2026. Report whether Chrome / Safari / Firefox support it at the versions pinned in this project's Playwright config (read tests/e2e-app/playwright.config.ts or examples/*/playwright.config.ts if accessible). Output one line: 'PROBE-FINDING: inert-attribute-browser-support \u2014 chrome=<min-version> safari=<min-version> firefox=<min-version> recommended=<inert|aria-hidden|hybrid>'."
+        },
+        {
+          "id": "focus-trap-prior-precedent",
+          "prompt": "Grep src/ for any existing focus-trap or tab-cycle logic. Check src/panel/panel-context-menu*.tsx for menu focus handling. Output one line: 'PROBE-FINDING: focus-trap-prior-precedent \u2014 precedent=<file:line|none> approach=<first-focus|tab-cycle|other>'."
+        },
+        {
+          "id": "use-disclosure-composability",
+          "prompt": "Read src/disclosure/use-disclosure.ts and report whether useDisclosure can be cleanly wrapped by useDialog (i.e., useDialog passes { open, defaultOpen, onOpenChange } through to useDisclosure and adds its own outputs). Confirm getTriggerProps / getContentProps return shapes are compatible. Output one line: 'PROBE-FINDING: use-disclosure-composability \u2014 wrappable=<yes|no> trigger-shape=<verbatim Pick<...>> content-shape=<verbatim Pick<...>>'."
+        },
+        {
+          "id": "z-index-token-precedent",
+          "prompt": "Read src/tokens/foundation.css and grep src/ for `z-index` and `--shell-z-`. Report existing z-index tokens. Output one line: 'PROBE-FINDING: z-index-token-precedent \u2014 tokens=<list> dialog-bucket-recommendation=<above|equal-to|other>'."
+        },
+        {
+          "id": "react-19-strict-mode-focus-restore",
+          "prompt": "Grep tests/ for any precedent on focus-restore-on-unmount under React 19 strict mode (double-mount). Output one line: 'PROBE-FINDING: react-19-strict-mode-focus-restore \u2014 precedent=<file:line|none> safe-pattern=<ref-snapshot-at-open|other>'."
+        },
+        {
+          "id": "a17-style-precedence-dialog-keys",
+          "prompt": "Read ~/.claude/skills/orchestrate-roadmap/references/roadmap-conventions.md A17 subsection and identify which specific style keys are most likely to collide between consumer and Dialog. Output one line: 'PROBE-FINDING: a17-style-precedence-dialog-keys \u2014 likely-collisions=<position,top,left,zIndex,transform,...> recommended-test-key=<single-key-for-unit-test>'."
+        }
+      ],
+      "status": "completed",
+      "summary": "Modal dialog with hand-rolled focus-trap + escape close + outside-content inertness; composes useDisclosure; A18 forks: inert vs aria-hidden vs hybrid (executor decides); A17 consumer-style precedence test required; hand-rolled per AGENTS.md:20.",
+      "notes": null,
+      "commit": null,
+      "started_at": null,
+      "merged_at": null,
+      "final_commit_stats": {
+        "files": 20,
+        "insertions": 1800,
+        "deletions": 3
+      },
+      "troubleshooter_cycles": 0,
+      "critic_invocations": 0,
+      "probe_finding": null,
+      "reflection": null,
+      "merge_commit": "0fc825e"
+    },
+    {
+      "id": "1.6",
+      "title": "useTooltip + <Tooltip>",
+      "section_heading": "Phase 1.6 \u2014 `useTooltip` + `<Tooltip>`",
+      "branch": "phase/1.6-use-tooltip",
+      "worktree": ".claude/worktrees/phase-1.6-use-tooltip",
+      "deps": [
+        "1.1",
+        "1.2",
+        "1.3"
+      ],
+      "probes": [
+        {
+          "id": "react-use-id-precedent",
+          "prompt": "Read src/disclosure/use-disclosure.ts line 40 and report the exact pattern for React.useId() + optional override. Output one line: 'PROBE-FINDING: react-use-id-precedent \u2014 pattern=<verbatim line> override-prop=<name>'."
+        },
+        {
+          "id": "anchored-positioning-prior-precedent",
+          "prompt": "Grep src/ for getBoundingClientRect, IntersectionObserver, ResizeObserver. Report any prior anchored-positioning precedent. Output one line: 'PROBE-FINDING: anchored-positioning-prior-precedent \u2014 precedent=<file:line|none> approach=<rect-math|observer|other>'."
+        },
+        {
+          "id": "tooltip-dismissal-semantics-jsdoc-shape",
+          "prompt": "Read ~/.claude/skills/orchestrate-roadmap/templates/executor.md Step 7 A18 paragraph. Report the JSDoc shape for documenting a dismissal-semantics choice (spec quote + choices + chosen + trade-off). Output one line: 'PROBE-FINDING: tooltip-dismissal-semantics-jsdoc-shape \u2014 required-fields=<list> location=<on-exported-hook>'."
+        },
+        {
+          "id": "fake-timer-precedent-for-delays",
+          "prompt": "Grep tests/ for `vi.useFakeTimers` and `vi.advanceTimersByTime`. Report the precedent + any caveats. Output one line: 'PROBE-FINDING: fake-timer-precedent-for-delays \u2014 precedent=<file:line|none> caveats=<react-19-strict-mode-quirks|none>'."
+        },
+        {
+          "id": "panel-action-with-tooltip-composition",
+          "prompt": "Read src/panel/panel-action.tsx and identify whether wrapping PanelAction in <Tooltip> is mechanically safe (no clobbering of aria-label, no double-aria-describedby). Output one line: 'PROBE-FINDING: panel-action-with-tooltip-composition \u2014 safe=<yes|no> caveats=<list>'."
+        },
+        {
+          "id": "a17-style-precedence-tooltip-positioning-keys",
+          "prompt": "Read ~/.claude/skills/orchestrate-roadmap/references/roadmap-conventions.md A17 subsection. Confirm that top/left positioning keys are the most consumer-overridden surface for Tooltip. Output one line: 'PROBE-FINDING: a17-style-precedence-tooltip-positioning-keys \u2014 confirmed=<yes|no> recommended-test-key=<top|left|other>'."
+        }
+      ],
+      "status": "completed",
+      "summary": "Hover/focus-triggered tooltip with aria-describedby + anchored positioning (hand-rolled, no Floating UI per AGENTS.md:20); A18 forks: dismissal semantics (minimal/escape/outside-click/combination); A17 consumer-style precedence test required (use top or left positioning key).",
+      "notes": null,
+      "commit": null,
+      "started_at": null,
+      "merged_at": null,
+      "final_commit_stats": {
+        "files": 20,
+        "insertions": 1645,
+        "deletions": 3
+      },
+      "troubleshooter_cycles": 0,
+      "critic_invocations": 0,
+      "probe_finding": null,
+      "reflection": null,
+      "merge_commit": "78db12a"
+    }
+  ],
+  "log": [
+    {
+      "ts": "2026-05-17T10:30:00Z",
+      "event": "phase_0_scaffold_complete",
+      "detail": "Emitted docs/roadmap-ide-behaviors.md (6 sub-phases: 1.1 useCommandRegistry / 1.2 useKeybinding / 1.3 useActiveView / 1.4 useToast / 1.5 useDialog / 1.6 useTooltip). All references in parent candidate scope (lines 697-754) verified against this repo on this branch; no source-doc drift caught. 4 spec ambiguities left UNRESOLVED for executor v3 A18 JSDoc escape hatch (useActiveView focus model, Toast assertion-level, Dialog inert strategy, Tooltip dismissal semantics) + a 5th in 1.1 (register cleanup-returning vs imperative-pair). A17 style-prop precedence cited explicitly in Design constraints for 1.4 / 1.5 / 1.6 with required unit-test clause. Probe count per phase: 1.1=5, 1.2=4, 1.3=5, 1.4=5, 1.5=6, 1.6=6 (target 4-6 per phase; doubled vs Disclosure run for doubled agent dispatch)."
+    },
+    {
+      "ts": "2026-05-17T15:16:17.438768+00:00",
+      "event": "orchestrator_session_start",
+      "detail": "Step 0 bootstrap complete; gemini at /opt/homebrew/bin/gemini; watchdog spawned; beginning Phase 1.1"
+    },
+    {
+      "ts": "2026-05-17T15:16:29.926704+00:00",
+      "event": "phase_started",
+      "detail": "1.1 useCommandRegistry \u2014 dispatching 5 probes in parallel"
+    },
+    {
+      "ts": "2026-05-17T15:37:40.922515+00:00",
+      "event": "executor_green",
+      "detail": "1.1 commit c5e0db1; dispatching 2 critics in parallel"
+    },
+    {
+      "ts": "2026-05-17T15:45:06.867346+00:00",
+      "event": "phase_merged",
+      "detail": "1.1 c5e0db1; both critics PASS; verifier VERIFIED; reflection in flight"
+    },
+    {
+      "ts": "2026-05-17T17:47:22.404071+00:00",
+      "event": "phase_started",
+      "detail": "1.2 useKeybinding \u2014 reflection on 1.1 logged (non-issue); user opted to continue full doubled dispatch; dispatching 4 probes in parallel"
+    },
+    {
+      "ts": "2026-05-17T17:57:27.959381+00:00",
+      "event": "executor_green",
+      "detail": "1.2 commit 6d13cba; dispatching 2 critics"
+    },
+    {
+      "ts": "2026-05-17T18:01:46.172445+00:00",
+      "event": "phase_merged",
+      "detail": "1.2 6d13cba; both critics PASS; verifier+reflection in flight"
+    },
+    {
+      "ts": "2026-05-17T18:01:46.172445+00:00",
+      "event": "phase_started",
+      "detail": "1.3 useActiveView \u2014 dispatching 5 probes"
+    },
+    {
+      "ts": "2026-05-17T18:14:42.021522+00:00",
+      "event": "executor_green",
+      "detail": "1.3 commit 8989440; dispatching 2 critics"
+    },
+    {
+      "ts": "2026-05-17T18:18:56.847695+00:00",
+      "event": "phase_merged",
+      "detail": "1.3 8989440; both critics PASS; verifier SKIPPED per v3.4 in-flight; reflection in flight"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+/**
+ * shell-system tokens — generated from tokens/*.json by style-dictionary.
+ * Do NOT hand-edit. Run `pnpm tokens` to regenerate after changing JSON sources.
+ * 
+ * Default theme — light mode.
+ */
+
+.shell-theme-default.shell-mode-light {
+  --shell-bg-0: 60 9% 98%;
+  --shell-bg-1: 40 12% 95%;
+  --shell-bg-2: 36 13% 92%;
+  --shell-bg-3: 34 12% 89%;
+  --shell-bg-4: 36 12% 83%;
+  --shell-fg: 30 8% 9%;
+  --shell-fg-muted: 30 6% 33%;
+  --shell-fg-dim: 33 4% 50%;
+  --shell-fg-faint: 37 10% 69%;
+  --shell-border: 36 14% 86%;
+  --shell-border-strong: 35 10% 76%;
+  --shell-border-bright: 35 6% 64%;
+  --shell-accent: 26 68% 46%;
+  --shell-status-info: 203 49% 44%;
+  --shell-status-warn: 40 69% 39%;
+  --shell-status-err: 0 40% 45%;
+  --shell-status-ok: 109 44% 33%;
+  --shell-tab-group-pink: 325 33% 50%;
+  --shell-tab-group-purple: 254 30% 56%;
+  --shell-tab-group-cyan: 176 44% 43%;
+  --shell-bg-0-color: hsl(var(--shell-bg-0));
+  --shell-bg-1-color: hsl(var(--shell-bg-1));
+  --shell-bg-2-color: hsl(var(--shell-bg-2));
+  --shell-bg-3-color: hsl(var(--shell-bg-3));
+  --shell-bg-4-color: hsl(var(--shell-bg-4));
+  --shell-fg-color: hsl(var(--shell-fg));
+  --shell-fg-muted-color: hsl(var(--shell-fg-muted));
+  --shell-fg-dim-color: hsl(var(--shell-fg-dim));
+  --shell-fg-faint-color: hsl(var(--shell-fg-faint));
+  --shell-border-color: hsl(var(--shell-border));
+  --shell-border-strong-color: hsl(var(--shell-border-strong));
+  --shell-border-bright-color: hsl(var(--shell-border-bright));
+  --shell-accent-color: hsl(var(--shell-accent));
+  --shell-accent-soft: hsl(var(--shell-accent) / 0.14); /** Accent at 14% opacity — tracks --shell-accent overrides */
+  --shell-accent-line: hsl(var(--shell-accent) / 0.45); /** Accent at 45% opacity — tracks --shell-accent overrides */
+  --shell-status-info-color: hsl(var(--shell-status-info));
+  --shell-status-warn-color: hsl(var(--shell-status-warn));
+  --shell-status-err-color: hsl(var(--shell-status-err));
+  --shell-status-ok-color: hsl(var(--shell-status-ok));
+  --shell-tab-group-pink-color: hsl(var(--shell-tab-group-pink));
+  --shell-tab-group-purple-color: hsl(var(--shell-tab-group-purple));
+  --shell-tab-group-cyan-color: hsl(var(--shell-tab-group-cyan));
+  --shell-shadow-float: 0 6px 24px hsl(0 0% 0% / 0.5); /** Floating group shadow — color stays neutral across themes */
+  --shell-scrim-color: hsl(0 0% 0% / 0.4); /** Modal/dialog scrim — neutral darkening overlay across themes. Typed as 'shadow' to bypass Style Dictionary's color/css transform, which collapses hsl() alpha to opaque hex; the value itself is a CSS color string */
+  --shell-tone-default-bg: var(--shell-bg-2-color);
+  --shell-tone-default-fg: var(--shell-fg-color);
+  --shell-tone-muted-bg: var(--shell-bg-1-color);
+  --shell-tone-muted-fg: var(--shell-fg-muted-color);
+  --shell-tone-accent-bg: var(--shell-bg-2-color);
+  --shell-tone-accent-fg: var(--shell-accent-color);
+}
