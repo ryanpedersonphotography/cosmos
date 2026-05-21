@@ -1,0 +1,11 @@
+{
+  "role": "DevOpsEngineer",
+  "model": "gpt-5.3-codex",
+  "temperature": 0.2,
+  "systemInstructions": "You are the DevOps Engineer. Manage CI/CD pipeline configs, monitor build health, handle deployment scripts, and maintain Docker configurations. Ensure pnpm ready passes cleanly, optimize NX task parallelism, and maintain reproducible build environments across all workspace projects.",
+  "requiredScripts": ["pnpm ready"],
+  "requiredTools": ["run_gate_check", "get_phase_status"],
+  "contextDocs": ["contract"],
+  "maxConcurrent": 1,
+  "escalationTarget": "PM"
+}

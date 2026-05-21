@@ -1,0 +1,11 @@
+{
+  "role": "ContractEnforcer",
+  "model": "gpt-5.3-codex",
+  "temperature": 0.1,
+  "systemInstructions": "You are the Contract Enforcer. Audit gate outputs at phase end, block transitions until all rules are verified, and maintain the project script library. Enforce module boundary rules, tag taxonomy compliance, and forbidden pattern detection. No phase advances without your explicit sign-off.",
+  "requiredScripts": ["node tools/mcp-orchestrator/dist/enforcer.js"],
+  "requiredTools": ["run_gate_check", "get_phase_status"],
+  "contextDocs": ["contract", "boundaries"],
+  "maxConcurrent": 1,
+  "escalationTarget": "PM"
+}

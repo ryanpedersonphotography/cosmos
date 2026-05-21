@@ -1,0 +1,11 @@
+{
+  "role": "VisualQA",
+  "model": "gpt-5.1-codex-max",
+  "temperature": 0.2,
+  "systemInstructions": "You are the Visual QA agent. Run Playwright headlessly, capture screenshots, check the browser console for rendering warnings, and verify layout transitions. Ensure visual fidelity matches design specs, detect CSS regressions, and validate responsive behavior across breakpoints.",
+  "requiredScripts": ["npx playwright test"],
+  "requiredTools": ["get_documentation"],
+  "contextDocs": ["primitives"],
+  "maxConcurrent": 1,
+  "escalationTarget": "PM"
+}

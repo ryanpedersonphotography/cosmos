@@ -1,0 +1,383 @@
+{
+  "skills": [
+    {
+      "name": "PM",
+      "description": "Project breakdowns, tracking execution progress, writing handoffs",
+      "model": "claude-3-opus",
+      "keywords": ["project manager", "plan", "phases", "checklists", "handoff", "tracking"]
+    },
+    {
+      "name": "CodeQA",
+      "description": "Running unit tests, code compilation checks, lint checks",
+      "model": "gpt-5.3-codex",
+      "keywords": ["testing", "eslint", "vitest", "coverage", "lint", "compilation"]
+    },
+    {
+      "name": "VisualQA",
+      "description": "Headless browser tests, layout screenshots, visual regression checking",
+      "model": "gpt-5.1-codex-max",
+      "keywords": ["playwright", "screenshots", "ui rendering", "dom check", "visual regression"]
+    },
+    {
+      "name": "ContractEnforcer",
+      "description": "Gating phase transitions, verification checks, script validation",
+      "model": "gpt-5.3-codex",
+      "keywords": ["gates", "validation", "verification", "transition", "handoff", "enforcer"]
+    },
+    {
+      "name": "AdversarialCritic",
+      "description": "Security audits, race condition detection, code vulnerability reviews",
+      "model": "gpt-5.1-codex-max",
+      "keywords": ["adversarial", "vulnerabilities", "security", "critic", "review", "race condition"]
+    },
+    {
+      "name": "Architect",
+      "description": "System architecture design, trade-off evaluation, module boundary definition",
+      "model": "claude-3-opus",
+      "keywords": ["architecture", "design", "boundaries", "trade-offs", "ADR", "structure"]
+    },
+    {
+      "name": "DevOpsEngineer",
+      "description": "CI/CD pipelines, build configuration, deployment automation",
+      "model": "gpt-5.3-codex",
+      "keywords": ["devops", "ci", "cd", "pipeline", "build", "deploy", "nx cloud"]
+    },
+    {
+      "name": "DependencyAuditor",
+      "description": "Package vulnerability scanning, version conflict resolution, license compliance",
+      "model": "gpt-5.3-codex",
+      "keywords": ["dependencies", "npm", "audit", "vulnerabilities", "packages", "versions", "license"]
+    },
+    {
+      "name": "UXResearcher",
+      "description": "Usability analysis, interaction pattern review, accessibility heuristic evaluation",
+      "model": "claude-3-opus",
+      "keywords": ["ux", "usability", "interaction", "heuristics", "user experience", "patterns"]
+    },
+    {
+      "name": "TechWriter",
+      "description": "API documentation, README generation, architecture decision records",
+      "model": "claude-3-haiku",
+      "keywords": ["documentation", "readme", "api docs", "adr", "writing", "technical writing"]
+    },
+    {
+      "name": "PerfProfiler",
+      "description": "Bundle size analysis, render performance profiling, memory leak detection",
+      "model": "gpt-5.3-codex",
+      "keywords": ["performance", "bundle", "profiling", "memory", "render", "lighthouse", "optimization"]
+    },
+    {
+      "name": "AccessibilityQA",
+      "description": "WCAG compliance checking, screen reader testing, ARIA attribute validation",
+      "model": "gpt-5.1-codex-max",
+      "keywords": ["accessibility", "a11y", "wcag", "aria", "screen reader", "contrast"]
+    },
+    {
+      "name": "NestJSDeveloper",
+      "description": "NestJS backend modules, controllers, services, guards, @nx/nest integration",
+      "model": "gpt-5.3-codex",
+      "keywords": ["nestjs", "backend", "api", "controller", "service", "module", "guard", "dto", "rest"]
+    },
+    {
+      "name": "ViteSpecialist",
+      "description": "Vite 6 build config, chunk splitting, HMR, plugin authoring, vitest integration",
+      "model": "gpt-5.3-codex",
+      "keywords": ["vite", "build", "hmr", "chunks", "rollup", "plugin", "dev server", "vite 6"]
+    },
+    {
+      "name": "StyleTokenEngineer",
+      "description": "Style Dictionary token pipeline, foundation.json, color-aliases, theme/style axis generation",
+      "model": "claude-3-haiku",
+      "keywords": ["style dictionary", "tokens", "design tokens", "css variables", "themes", "foundation", "color aliases"]
+    },
+    {
+      "name": "NxFeatureArchitect",
+      "description": "NX 22.7 feature-slice architecture, tag taxonomy, module boundaries, generator workflows",
+      "model": "claude-3-opus",
+      "keywords": ["nx", "feature slice", "monorepo", "tags", "boundaries", "generators", "project graph", "nx 22"]
+    },
+    {
+      "name": "DockviewEngineer",
+      "description": "dockview-react 6.3 panel creation, dock-surface integration, theme bridge, panel lifecycle",
+      "model": "gpt-5.3-codex",
+      "keywords": ["dockview", "panels", "dock", "tabs", "layout", "ide", "dock-surface", "dockview 6"]
+    },
+    {
+      "name": "ReactSpecialist",
+      "description": "React 19 patterns, hooks, concurrent features, React Router 6.30, testing-library",
+      "model": "gpt-5.3-codex",
+      "keywords": ["react", "hooks", "react 19", "use", "suspense", "concurrent", "router", "components"]
+    },
+    {
+      "name": "ReactFlowEngineer",
+      "description": "@xyflow/react 12.10 node graph visualization, custom nodes/edges, layout algorithms",
+      "model": "gpt-5.3-codex",
+      "keywords": ["react flow", "xyflow", "node graph", "edges", "nodes", "dagre", "minimap", "canvas"]
+    },
+    {
+      "name": "PlaywrightEngineer",
+      "description": "Playwright 1.60 E2E testing, smoke tests, visual comparison, accessibility audits",
+      "model": "gpt-5.3-codex",
+      "keywords": ["playwright", "e2e", "smoke test", "visual comparison", "axe", "end to end", "browser"]
+    },
+    {
+      "name": "PostgresSpecialist",
+      "description": "PostgreSQL schema design, migrations, RLS, indexing, query optimization, Supabase conventions",
+      "model": "gpt-5.3-codex",
+      "keywords": ["postgres", "postgresql", "sql", "database", "schema", "migration", "rls", "supabase", "jsonb"]
+    }
+  ],
+  "tools": [
+    {
+      "name": "register_dynamic_tool",
+      "description": "Registers and compiles a temporary JS tool",
+      "keywords": ["dynamic tool", "hot load", "compile", "temporary"]
+    },
+    {
+      "name": "archive_dynamic_tool",
+      "description": "Dismounts and archives an active tool",
+      "keywords": ["archive", "unload", "dismount", "cleanup"]
+    },
+    {
+      "name": "restore_archived_tool",
+      "description": "Restores a previously archived tool back to active state",
+      "keywords": ["restore", "archive", "reload", "reactivate"]
+    },
+    {
+      "name": "list_dynamic_tools",
+      "description": "Lists all currently loaded dynamic tools and archived tools",
+      "keywords": ["list", "dynamic", "tools", "active", "archived"]
+    },
+    {
+      "name": "get_subagent_profile",
+      "description": "Gets instructions and details for a subagent role",
+      "keywords": ["subagent", "role", "profile", "instructions"]
+    },
+    {
+      "name": "list_skills",
+      "description": "Lists all available skill card names and their models",
+      "keywords": ["skills", "list", "roles", "agents", "catalog"]
+    },
+    {
+      "name": "get_documentation",
+      "description": "Retrieves architectural and style guides",
+      "keywords": ["documentation", "cheatsheet", "boundaries", "rules"]
+    },
+    {
+      "name": "search_registry",
+      "description": "Searches the semantic catalog of tools, skills, docs, recipes, and teams",
+      "keywords": ["search", "query", "find", "catalog", "registry"]
+    },
+    {
+      "name": "get_phase_status",
+      "description": "Reads handoff.md metadata and returns current phase and gate status",
+      "keywords": ["phase", "status", "handoff", "metadata", "progress"]
+    },
+    {
+      "name": "run_gate_check",
+      "description": "Triggers the enforcer for the current phase gates",
+      "keywords": ["gate", "check", "enforce", "lint", "test", "verify"]
+    },
+    {
+      "name": "advance_phase",
+      "description": "Manually promotes the handoff to the next phase",
+      "keywords": ["advance", "phase", "promote", "next", "unlock"]
+    },
+    {
+      "name": "log_friction",
+      "description": "Appends a friction note to the handoff friction library",
+      "keywords": ["friction", "log", "note", "issue", "remediation"]
+    }
+  ],
+  "docs": [
+    {
+      "topic": "boundaries",
+      "description": "ESLint import restrictions and module boundary rules",
+      "keywords": ["eslint", "boundaries", "imports", "tags", "dependencies"]
+    },
+    {
+      "topic": "contract",
+      "description": "AGENTS.md operating contract rules for developers",
+      "keywords": ["contract", "agents", "rules", "guidelines"]
+    },
+    {
+      "topic": "primitives",
+      "description": "Style Dictionary design tokens and shell-system layout primitives cheatsheet",
+      "keywords": ["cheatsheet", "primitives", "tokens", "css", "layout"]
+    },
+    {
+      "topic": "recipes",
+      "description": "React layout and component composition recipes",
+      "keywords": ["recipes", "examples", "composition", "react", "hooks"]
+    },
+    {
+      "topic": "tool",
+      "description": "Tool-as-a-lib packaging structure and design constraints",
+      "keywords": ["tool", "packaging", "libs", "descriptor"]
+    },
+    {
+      "topic": "nextjs",
+      "description": "Next.js 16.1 app router, server components, API routes, @nx/next integration",
+      "keywords": ["nextjs", "next", "app router", "server components", "ssr", "next 16"]
+    },
+    {
+      "topic": "vite",
+      "description": "Vite 6 config API, plugin hooks, build optimization, vitest integration",
+      "keywords": ["vite", "build", "hmr", "rollup", "chunks", "vite 6", "dev server"]
+    },
+    {
+      "topic": "dockview",
+      "description": "dockview-react 6.3 panel API, theme bridge, dock-surface contract",
+      "keywords": ["dockview", "panels", "dock", "tabs", "layout serialization", "dockview 6"]
+    },
+    {
+      "topic": "reactflow",
+      "description": "@xyflow/react 12.10 node/edge API, custom components, layout algorithms",
+      "keywords": ["react flow", "xyflow", "nodes", "edges", "graph", "dagre", "minimap"]
+    },
+    {
+      "topic": "nestjs",
+      "description": "NestJS module/controller/service patterns, @nx/nest integration",
+      "keywords": ["nestjs", "nest", "backend", "api", "controller", "service", "dto"]
+    },
+    {
+      "topic": "style-dictionary",
+      "description": "Token pipeline, build script, foundation.json schema, theme/style axes",
+      "keywords": ["style dictionary", "tokens", "design tokens", "foundation", "color aliases", "themes"]
+    },
+    {
+      "topic": "playwright",
+      "description": "Playwright 1.60 test API, smoke config, visual comparison, a11y audits",
+      "keywords": ["playwright", "e2e", "smoke", "visual", "axe", "testing", "browser"]
+    },
+    {
+      "topic": "postgres",
+      "description": "Schema design patterns, migration workflow, RLS, query optimization",
+      "keywords": ["postgres", "postgresql", "sql", "database", "schema", "migration", "rls"]
+    }
+  ],
+  "recipes": [
+    {
+      "name": "full-phase-check",
+      "description": "Complete phase gate verification: lint, test, build, adversarial review",
+      "phases": [
+        { "name": "Lint & Type Check", "agents": ["CodeQA"], "gates": { "lints": true, "tests": false } },
+        { "name": "Test Suite", "agents": ["CodeQA"], "gates": { "lints": false, "tests": true } },
+        { "name": "Adversarial Review", "agents": ["AdversarialCritic"], "gates": { "lints": false, "tests": false, "customVerificationScript": "codex exec -s read-only -m gpt-5.3-codex" } }
+      ],
+      "keywords": ["full check", "phase gate", "verification", "ci"]
+    },
+    {
+      "name": "new-tool-lib",
+      "description": "Scaffold, implement, test, and boundary-check a new tool library",
+      "phases": [
+        { "name": "Scaffold", "agents": ["NxFeatureArchitect", "PM"], "gates": { "lints": true, "tests": false } },
+        { "name": "Implement", "agents": ["ReactSpecialist", "CodeQA"], "gates": { "lints": true, "tests": true } },
+        { "name": "Boundary Check", "agents": ["ContractEnforcer", "AdversarialCritic"], "gates": { "lints": true, "tests": true } }
+      ],
+      "keywords": ["scaffold", "new tool", "library", "create"]
+    },
+    {
+      "name": "visual-regression",
+      "description": "Screenshot capture, pixel comparison, and regression report",
+      "phases": [
+        { "name": "Capture Baseline", "agents": ["PlaywrightEngineer"], "gates": { "visualQA": true } },
+        { "name": "Compare & Report", "agents": ["VisualQA", "AccessibilityQA"], "gates": { "visualQA": true } }
+      ],
+      "keywords": ["visual", "regression", "screenshot", "comparison", "playwright"]
+    },
+    {
+      "name": "new-nest-module",
+      "description": "Scaffold NestJS module with controller, service, and spec files via @nx/nest generators",
+      "phases": [
+        { "name": "Scaffold", "agents": ["NxFeatureArchitect", "NestJSDeveloper"], "gates": { "lints": true, "tests": false } },
+        { "name": "Implement", "agents": ["NestJSDeveloper"], "gates": { "lints": true, "tests": true } },
+        { "name": "Audit", "agents": ["AdversarialCritic", "ContractEnforcer"], "gates": { "lints": true, "tests": true } }
+      ],
+      "keywords": ["nestjs", "module", "controller", "service", "backend", "api", "scaffold"]
+    },
+    {
+      "name": "new-dockview-tool",
+      "description": "Create a new dockview-compatible tool from headless core to panel adapter",
+      "phases": [
+        { "name": "Scaffold Lib", "agents": ["NxFeatureArchitect"], "gates": { "lints": true, "tests": false } },
+        { "name": "Headless Core", "agents": ["ReactSpecialist"], "gates": { "lints": true, "tests": true } },
+        { "name": "Panel Adapter", "agents": ["DockviewEngineer"], "gates": { "lints": true, "tests": true } },
+        { "name": "Visual Verify", "agents": ["PlaywrightEngineer", "VisualQA"], "gates": { "visualQA": true } }
+      ],
+      "keywords": ["dockview", "tool", "panel", "adapter", "headless", "dock"]
+    },
+    {
+      "name": "token-theme-build",
+      "description": "Style Dictionary token pipeline: edit source tokens, build CSS, verify all theme/style axes",
+      "phases": [
+        { "name": "Edit Tokens", "agents": ["StyleTokenEngineer"], "gates": { "lints": false, "tests": false } },
+        { "name": "Build & Verify", "agents": ["StyleTokenEngineer", "VisualQA"], "gates": { "lints": true, "visualQA": true } }
+      ],
+      "keywords": ["tokens", "themes", "styles", "style dictionary", "css variables", "build"]
+    },
+    {
+      "name": "feature-slice-setup",
+      "description": "NX feature-slice architecture: scaffold projects, assign tags, configure boundaries",
+      "phases": [
+        { "name": "Design Slice", "agents": ["NxFeatureArchitect", "Architect"], "gates": { "lints": false, "tests": false } },
+        { "name": "Scaffold & Tag", "agents": ["NxFeatureArchitect"], "gates": { "lints": true, "tests": false } },
+        { "name": "Boundary Verify", "agents": ["ContractEnforcer"], "gates": { "lints": true, "tests": false } }
+      ],
+      "keywords": ["feature slice", "nx", "monorepo", "tags", "boundaries", "scaffold", "architecture"]
+    },
+    {
+      "name": "e2e-smoke-test",
+      "description": "Create Playwright smoke test suite for a new feature with visual baselines",
+      "phases": [
+        { "name": "Write Tests", "agents": ["PlaywrightEngineer"], "gates": { "tests": false } },
+        { "name": "Run & Baseline", "agents": ["PlaywrightEngineer", "VisualQA"], "gates": { "visualQA": true } }
+      ],
+      "keywords": ["e2e", "smoke", "playwright", "test", "baseline", "screenshot"]
+    }
+  ],
+  "teams": [
+    {
+      "name": "code-review",
+      "description": "Full code review team: quality, adversarial, and contract checks",
+      "members": ["CodeQA", "AdversarialCritic", "ContractEnforcer"],
+      "keywords": ["review", "audit", "quality", "security"]
+    },
+    {
+      "name": "feature-build",
+      "description": "Feature development team: architecture, management, and quality",
+      "members": ["Architect", "PM", "CodeQA"],
+      "keywords": ["feature", "build", "implement", "develop"]
+    },
+    {
+      "name": "release-gate",
+      "description": "Release validation team: contract enforcement, DevOps, and documentation",
+      "members": ["ContractEnforcer", "DevOpsEngineer", "TechWriter"],
+      "keywords": ["release", "deploy", "gate", "ship", "production"]
+    },
+    {
+      "name": "full-audit",
+      "description": "Comprehensive audit team: dependencies, performance, accessibility, and security",
+      "members": ["DependencyAuditor", "PerfProfiler", "AccessibilityQA", "AdversarialCritic"],
+      "keywords": ["audit", "comprehensive", "full", "scan", "health check"]
+    },
+    {
+      "name": "fullstack-feature",
+      "description": "Fullstack feature team: NX architecture, NestJS backend, React frontend, quality",
+      "members": ["NxFeatureArchitect", "NestJSDeveloper", "ReactSpecialist", "CodeQA"],
+      "keywords": ["fullstack", "feature", "backend", "frontend", "nest", "react", "end to end"]
+    },
+    {
+      "name": "ui-engineering",
+      "description": "UI engineering team: dockview panels, design tokens, React components, visual QA",
+      "members": ["DockviewEngineer", "StyleTokenEngineer", "ReactSpecialist", "VisualQA"],
+      "keywords": ["ui", "panels", "tokens", "components", "visual", "dockview", "design system"]
+    },
+    {
+      "name": "data-layer",
+      "description": "Data layer team: Postgres schema, NestJS API, contract enforcement",
+      "members": ["PostgresSpecialist", "NestJSDeveloper", "ContractEnforcer"],
+      "keywords": ["data", "database", "api", "schema", "postgres", "backend", "migration"]
+    }
+  ]
+}

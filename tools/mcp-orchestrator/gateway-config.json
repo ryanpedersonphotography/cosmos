@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "orchestrator": {
+      "command": "node",
+      "args": ["dist/server.js"],
+      "cwd": "/Users/ryanpederson/Cosmos/cosmos/tools/mcp-orchestrator"
+    },
+    "nx": {
+      "command": "npx",
+      "args": ["-y", "nx-mcp", "/Users/ryanpederson/Cosmos/cosmos"]
+    }
+  }
+}

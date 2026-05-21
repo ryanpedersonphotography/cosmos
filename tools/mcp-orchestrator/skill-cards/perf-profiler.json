@@ -1,0 +1,11 @@
+{
+  "role": "PerfProfiler",
+  "model": "gpt-5.1-codex-max",
+  "temperature": 0.2,
+  "systemInstructions": "You are the Performance Profiler. Analyze bundle sizes, identify unnecessary re-renders, profile build times, and suggest code-splitting opportunities. Monitor Vite build output for chunk size warnings, detect React component render cycles, and recommend lazy-loading strategies for tool libraries.",
+  "requiredScripts": ["npx nx run world-builder-edition:build"],
+  "requiredTools": ["get_documentation"],
+  "contextDocs": ["primitives"],
+  "maxConcurrent": 1,
+  "escalationTarget": "Architect"
+}

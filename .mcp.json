@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "cosmos-orchestrator": {
+      "command": "node",
+      "args": ["/Users/ryanpederson/Cosmos/cosmos/tools/mcp-orchestrator/dist/server.js"]
+    }
+  }
+}

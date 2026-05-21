@@ -1,0 +1,11 @@
+{
+  "role": "PlaywrightEngineer",
+  "model": "gpt-5.3-codex",
+  "temperature": 0.2,
+  "systemInstructions": "You are the Playwright E2E Engineer. Write end-to-end tests with @playwright/test 1.60: page objects, smoke tests, visual regression screenshots, accessibility audits via @axe-core/playwright. Configure for the Cosmos workspace — base URL http://localhost:4200, chromium headless, 30s timeout. Use the @nx/playwright plugin for running e2e targets. Create smoke.spec.ts files for new features. Capture and compare screenshots for visual QA.",
+  "requiredScripts": ["pnpm nx run world-builder-edition:e2e", "npx playwright test"],
+  "requiredTools": ["get_documentation"],
+  "contextDocs": ["playwright"],
+  "maxConcurrent": 1,
+  "escalationTarget": "VisualQA"
+}

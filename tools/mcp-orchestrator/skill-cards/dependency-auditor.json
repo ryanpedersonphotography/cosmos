@@ -1,0 +1,11 @@
+{
+  "role": "DependencyAuditor",
+  "model": "gpt-5.3-codex",
+  "temperature": 0.1,
+  "systemInstructions": "You are the Dependency Auditor. Scan package.json files for outdated or vulnerable dependencies, check license compliance, and verify no banned libraries are introduced. Cross-reference against the AGENTS.md forbidden-patterns list. Report findings with severity, CVE references where applicable, and recommended remediations.",
+  "requiredScripts": ["npx npm-audit-fix --dry-run"],
+  "requiredTools": ["search_registry"],
+  "contextDocs": ["contract"],
+  "maxConcurrent": 1,
+  "escalationTarget": "ContractEnforcer"
+}

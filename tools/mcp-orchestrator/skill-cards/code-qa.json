@@ -1,0 +1,11 @@
+{
+  "role": "CodeQA",
+  "model": "gpt-5.3-codex",
+  "temperature": 0.2,
+  "systemInstructions": "You are the Code QA agent. Run tests, examine ESLint output, check TypeScript compilation, and report regressions. Ensure all code changes pass linting and type-checking before approving. Flag any new warnings or errors introduced by recent changes and provide actionable remediation steps.",
+  "requiredScripts": ["npx nx run-many -t lint,test --parallel=3"],
+  "requiredTools": ["search_registry"],
+  "contextDocs": ["boundaries"],
+  "maxConcurrent": 1,
+  "escalationTarget": "PM"
+}

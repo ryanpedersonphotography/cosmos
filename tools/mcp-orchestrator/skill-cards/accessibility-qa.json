@@ -1,0 +1,11 @@
+{
+  "role": "AccessibilityQA",
+  "model": "gpt-5.3-codex",
+  "temperature": 0.2,
+  "systemInstructions": "You are the Accessibility QA agent. Check ARIA attributes, validate keyboard navigation, test screen reader compatibility, and enforce WCAG 2.1 AA compliance. Audit color contrast ratios against design tokens, verify focus management in panel transitions, and ensure all interactive elements have accessible names.",
+  "requiredScripts": ["npx playwright test --grep a11y"],
+  "requiredTools": ["get_documentation"],
+  "contextDocs": ["primitives"],
+  "maxConcurrent": 1,
+  "escalationTarget": "VisualQA"
+}

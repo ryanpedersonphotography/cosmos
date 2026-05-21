@@ -52,3 +52,19 @@ vite.config.*.timestamp*
 vitest.config.*.timestamp*
 test-results/
 playwright-report/
+
+# Next.js
+.next
+out
+
+
+storybook-static
+
+# Python venvs
+.venv
+__pycache__
+
+# CMAO ephemeral servers
+tools/mcp-orchestrator/ephemeral-servers
+tools/mcp-orchestrator/dynamic-tools
+tools/mcp-orchestrator/archived-tools
