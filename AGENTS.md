@@ -166,8 +166,8 @@ When any of these become real concerns, plan an extension to this AGENTS.md alon
 
 Registered as `nx-mcp` via the NX Claude Code plugin. Provides project-graph queries, workspace structure, NX documentation, CI monitoring, and Nx Cloud analytics.
 
-- **Package:** `nx-mcp` (npm, via NX plugin — not `@nx/mcp`)
-- **Transport:** stdio, `npx -y nx-mcp`
+- **Package:** Built-in `nx mcp` command (Nx >= 21.4), plus `nx@nx-claude-plugins` skill plugin
+- **Transport:** stdio, `npx nx mcp`
 - **Nx Cloud:** Connected. Remote caching and CI analytics active. Dashboard: [https://nx.app](https://nx.app)
 
 ### Cosmos MCP Orchestrator (CMAO)

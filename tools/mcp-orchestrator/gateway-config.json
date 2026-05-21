@@ -7,7 +7,7 @@
     },
     "nx": {
       "command": "npx",
-      "args": ["-y", "nx-mcp", "/Users/ryanpederson/Cosmos/cosmos"]
+      "args": ["nx", "mcp"]
     }
   }
 }

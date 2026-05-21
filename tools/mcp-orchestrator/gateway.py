@@ -55,7 +55,7 @@ mcp.mount(
             "mcpServers": {
                 "default": {
                     "command": "npx",
-                    "args": ["-y", "nx-mcp", str(WORKSPACE_ROOT)],
+                    "args": ["nx", "mcp"],
                 }
             }
         }
