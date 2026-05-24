@@ -146,6 +146,17 @@ export default [
     },
   },
 
+  // ─── 3b. Storybook config files: exempt from module boundaries ──────
+  // .storybook/ files are Storybook infrastructure that legitimately
+  // imports CSS and components across project boundaries.
+  {
+    files: ['**/.storybook/**/*.{ts,tsx,js,jsx}'],
+    plugins: { '@nx': nx },
+    rules: {
+      '@nx/enforce-module-boundaries': 'off',
+    },
+  },
+
   // ─── 4. Tool libs: extra rules ───────────────────────────────────────
   {
     files: ['libs/tool/**/*.{ts,tsx}'],

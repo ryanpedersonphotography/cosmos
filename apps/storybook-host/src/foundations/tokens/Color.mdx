@@ -1,0 +1,101 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Foundations/Tokens/Color" />
+
+# Color
+
+Semantic color tokens are **theme-axis** tokens defined per theme-mode combination
+(e.g. `default-dark.css`, `ocean-light.css`). The swatches below render the **current**
+theme and mode selected in the Storybook toolbar. Switch themes/modes to see how values change.
+
+Raw HSL channel tokens (e.g. `--shell-bg-0`) are composed into `hsl()` colors via
+derived `-color` tokens (e.g. `--shell-bg-0-color`). Always use the `-color` suffix
+variant in component styles.
+
+export const Swatch = ({ token, label }) => (
+  <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
+    <div
+      style={{
+        width: 40,
+        height: 24,
+        backgroundColor: `var(${token})`,
+        border: '1px solid var(--shell-border-strong-color, #333)',
+        borderRadius: 3,
+        flexShrink: 0,
+      }}
+    />
+    <code style={{ width: 220, flexShrink: 0, fontSize: 12, fontFamily: 'var(--shell-font-mono, monospace)' }}>
+      {token}
+    </code>
+    <span style={{ fontSize: 12, color: 'var(--shell-fg-muted-color, #999)' }}>
+      {label}
+    </span>
+  </div>
+);
+
+## Surface Hierarchy
+
+Background surfaces form a five-level elevation stack from outermost (0) to highest (4).
+
+<div style={{ padding: 16 }}>
+  <Swatch token="--shell-bg-0-color" label="App background -- outermost surface" />
+  <Swatch token="--shell-bg-1-color" label="Recessed surface -- region background" />
+  <Swatch token="--shell-bg-2-color" label="Default surface -- panel body" />
+  <Swatch token="--shell-bg-3-color" label="Raised surface -- panel header, hover" />
+  <Swatch token="--shell-bg-4-color" label="Elevated surface -- active, focus" />
+</div>
+
+## Text Hierarchy
+
+<div style={{ padding: 16 }}>
+  <Swatch token="--shell-fg-color" label="Primary text" />
+  <Swatch token="--shell-fg-muted-color" label="Secondary text" />
+  <Swatch token="--shell-fg-dim-color" label="Tertiary text" />
+  <Swatch token="--shell-fg-faint-color" label="Disabled / barely-there text" />
+</div>
+
+## Border
+
+<div style={{ padding: 16 }}>
+  <Swatch token="--shell-border-color" label="Default border / separator" />
+  <Swatch token="--shell-border-strong-color" label="Emphasized border" />
+  <Swatch token="--shell-border-bright-color" label="Hover / active border" />
+</div>
+
+## Accent and Status
+
+<div style={{ padding: 16 }}>
+  <Swatch token="--shell-accent-color" label="Primary accent" />
+  <Swatch token="--shell-accent-soft" label="Accent at 14% opacity -- selection backgrounds" />
+  <Swatch token="--shell-accent-line" label="Accent at 45% opacity -- borders, underlines" />
+  <Swatch token="--shell-status-info-color" label="Informational status" />
+  <Swatch token="--shell-status-ok-color" label="Success status" />
+  <Swatch token="--shell-status-warn-color" label="Warning status" />
+  <Swatch token="--shell-status-err-color" label="Danger / error status" />
+</div>
+
+## Token Architecture
+
+Color tokens use a two-layer system:
+
+1. **Channel tokens** store raw HSL channels (e.g. `--shell-accent: 25 71% 58%`)
+2. **Color tokens** compose them into usable CSS colors (e.g. `--shell-accent-color: hsl(var(--shell-accent))`)
+
+This allows alpha variants without duplicating the base hue:
+
+```css
+/* The accent-soft token composes the channel token with alpha */
+--shell-accent-soft: hsl(var(--shell-accent) / 0.14);
+
+/* In your component styles, use the -color variants */
+background: var(--shell-bg-2-color);
+color: var(--shell-fg-color);
+border-color: var(--shell-border-color);
+```
+
+## Available Themes
+
+| Theme | Modes |
+|---|---|
+| `default` | dark, light |
+| `ocean` | dark, light |

@@ -1,0 +1,52 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Primitives vNext/Shell System/Dialog/Docs" />
+
+# Dialog
+
+Blocking modal surface with focus management.
+
+## What problem does it solve?
+
+Dialogs present decisions or focused workflows that require user attention before continuing. The component manages focus trapping (content outside is inert), focus restoration (returns to the trigger on close), Escape key dismissal, and optional backdrop click-to-close — all of which are easy to implement incorrectly.
+
+## When and how to use it
+
+Use the `useDialog` hook for state management and the `Dialog` component as the outlet.
+
+```tsx
+const dialog = useDialog();
+
+<button {...dialog.getTriggerProps()}>Open</button>
+{dialog.open && (
+  <Dialog
+    {...dialog.getDialogProps()}
+    backdropProps={dialog.getBackdropProps()}
+    aria-label="Confirm action"
+  >
+    <h2>Confirm</h2>
+    <p>Are you sure?</p>
+    <button onClick={dialog.hide}>Cancel</button>
+    <button onClick={() => { onConfirm(); dialog.hide(); }}>Confirm</button>
+  </Dialog>
+)}
+```
+
+**Options:** `closeOnEscape` (default true), `closeOnBackdropClick` (default true).
+
+**ARIA:** Always provide `aria-label` or `aria-labelledby`. The dialog manages `inert` on surrounding content automatically.
+
+## Known gap
+
+DockSurface corrupt layout recovery is not handled — see the CorruptLayoutFallback story for details. Dialog itself handles its own lifecycle correctly.
+
+## Current usage
+
+Used for confirm/cancel flows, beat detail editing (BeatBoard), and card detail views (KanbanBoard card compositions).
+
+## Related components
+
+- **useDialog** — hook that manages open/close state and prop getters
+- **Tooltip** — non-blocking hover/focus overlay (use instead of Dialog for help text)
+- **Toast** — async feedback (use instead of Dialog for success/error notifications)
+- **Disclosure** — show/hide inline content (use instead of Dialog for collapsible regions)

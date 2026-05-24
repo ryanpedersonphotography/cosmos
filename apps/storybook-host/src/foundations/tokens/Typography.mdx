@@ -1,0 +1,130 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Foundations/Tokens/Typography" />
+
+# Typography
+
+Typography tokens split across two layers. Font families and line heights are **foundation** tokens
+(`:root` in `foundation.css`). Text sizes, weights, and letter spacing are **style-axis** tokens
+(set per style file, e.g. `voyager.css`). The values shown here reflect the active style selected
+in the Storybook toolbar.
+
+export const TypeSample = ({ label, style }) => (
+  <div style={{ display: 'flex', alignItems: 'baseline', gap: 16, marginBottom: 12 }}>
+    <code style={{ width: 240, flexShrink: 0, fontSize: 12, fontFamily: 'var(--shell-font-mono, monospace)' }}>
+      {label}
+    </code>
+    <span style={style}>
+      The quick brown fox jumps over the lazy dog
+    </span>
+  </div>
+);
+
+## Font Families
+
+<div style={{ padding: 16 }}>
+  <TypeSample
+    label="--shell-font-sans"
+    style={{ fontFamily: 'var(--shell-font-sans)', fontSize: 14 }}
+  />
+  <TypeSample
+    label="--shell-font-mono"
+    style={{ fontFamily: 'var(--shell-font-mono)', fontSize: 14 }}
+  />
+</div>
+
+| Token | Value |
+|---|---|
+| `--shell-font-sans` | `ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif` |
+| `--shell-font-mono` | `ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace` |
+
+## Line Heights
+
+| Token | Value | Description |
+|---|---|---|
+| `--shell-leading-tight` | `1.25` | Compact lines -- headers, labels |
+| `--shell-leading-base` | `1.4` | Body text default |
+
+## Text Sizes
+
+Sizes are style-axis tokens. The values below are the **voyager** baseline; other styles may override them.
+
+<div style={{ padding: 16 }}>
+  <TypeSample
+    label="--shell-text-xs (10.5px)"
+    style={{ fontSize: 'var(--shell-text-xs)', fontFamily: 'var(--shell-font-sans)' }}
+  />
+  <TypeSample
+    label="--shell-text-sm (11.5px)"
+    style={{ fontSize: 'var(--shell-text-sm)', fontFamily: 'var(--shell-font-sans)' }}
+  />
+  <TypeSample
+    label="--shell-text-md (12.5px)"
+    style={{ fontSize: 'var(--shell-text-md)', fontFamily: 'var(--shell-font-sans)' }}
+  />
+  <TypeSample
+    label="--shell-text-lg (13.5px)"
+    style={{ fontSize: 'var(--shell-text-lg)', fontFamily: 'var(--shell-font-sans)' }}
+  />
+</div>
+
+| Token | Voyager | Description |
+|---|---|---|
+| `--shell-text-xs` | `10.5px` | Smallest text -- badges, status indicators |
+| `--shell-text-sm` | `11.5px` | Secondary labels, tab text |
+| `--shell-text-md` | `12.5px` | Default body text |
+| `--shell-text-lg` | `13.5px` | Section headers, emphasis |
+
+## Weights
+
+| Token | Value | Usage |
+|---|---|---|
+| `--shell-weight-header` | `500` | Panel/menu headers (voyager baseline) |
+| `--shell-weight-label` | `600` | Toolbar/menu labels |
+
+<div style={{ padding: 16 }}>
+  <TypeSample
+    label="--shell-weight-header (500)"
+    style={{ fontWeight: 'var(--shell-weight-header)', fontSize: 'var(--shell-text-lg)', fontFamily: 'var(--shell-font-sans)' }}
+  />
+  <TypeSample
+    label="--shell-weight-label (600)"
+    style={{ fontWeight: 'var(--shell-weight-label)', fontSize: 'var(--shell-text-sm)', fontFamily: 'var(--shell-font-sans)', letterSpacing: 'var(--shell-letter-spacing-label)', textTransform: 'uppercase' }}
+  />
+</div>
+
+## Letter Spacing
+
+| Token | Value | Usage |
+|---|---|---|
+| `--shell-letter-spacing-header` | `0.02em` | Panel header tracking |
+| `--shell-letter-spacing-label` | `0.06em` | Toolbar/menu label tracking |
+
+<div style={{ padding: 16 }}>
+  <TypeSample
+    label="--shell-letter-spacing-header"
+    style={{ letterSpacing: 'var(--shell-letter-spacing-header)', fontSize: 'var(--shell-text-lg)', fontWeight: 'var(--shell-weight-header)', fontFamily: 'var(--shell-font-sans)' }}
+  />
+  <TypeSample
+    label="--shell-letter-spacing-label"
+    style={{ letterSpacing: 'var(--shell-letter-spacing-label)', fontSize: 'var(--shell-text-sm)', fontWeight: 'var(--shell-weight-label)', fontFamily: 'var(--shell-font-sans)', textTransform: 'uppercase' }}
+  />
+</div>
+
+## Usage
+
+```css
+/* Typical panel header */
+font-family: var(--shell-font-sans);
+font-size: var(--shell-text-lg);
+font-weight: var(--shell-weight-header);
+letter-spacing: var(--shell-letter-spacing-header);
+line-height: var(--shell-leading-tight);
+
+/* Toolbar label */
+font-family: var(--shell-font-sans);
+font-size: var(--shell-text-sm);
+font-weight: var(--shell-weight-label);
+letter-spacing: var(--shell-letter-spacing-label);
+text-transform: uppercase;
+```

@@ -1,0 +1,9 @@
+{
+  "name": "drop-slot",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/ui/drop-slot/src",
+  "projectType": "library",
+  "tags": ["type:ui", "scope:shared"],
+  "// targets": "to see all targets run: nx show project drop-slot --web",
+  "targets": {}
+}

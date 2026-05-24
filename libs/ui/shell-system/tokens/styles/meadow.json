@@ -3,6 +3,7 @@
 
   "radius-input": { "value": "6px", "type": "dimension", "comment": "Softer inputs/buttons" },
   "radius-chip":  { "value": "8px", "type": "dimension", "comment": "Softer chips" },
+  "radius-popup": { "value": "8px", "type": "dimension", "comment": "Soft popup surfaces" },
 
   "size-header":       { "value": "{space-32}", "type": "dimension" },
   "size-toolbar":      { "value": "36px",       "type": "dimension", "comment": "Off-scale — between space-32 and space-40" },

@@ -193,6 +193,17 @@ export type {
   DialogProps,
 } from './dialog';
 
+export { useSheet, Sheet } from './sheet';
+export type {
+  UseSheetOptions,
+  UseSheetResult,
+  UseSheetTriggerProps,
+  UseSheetProps,
+  UseSheetBackdropProps,
+  SheetProps,
+  SheetPlacement,
+} from './sheet';
+
 export { useTooltip, Tooltip } from './tooltip';
 export type {
   UseTooltipOptions,

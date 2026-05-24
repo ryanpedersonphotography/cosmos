@@ -1,0 +1,28 @@
+{
+  "bg-0":  { "value": "44 87% 94%",  "type": "dimension", "comment": "base3 — outermost surface" },
+  "bg-1":  { "value": "44 44% 88%",  "type": "dimension", "comment": "base2 vicinity — recessed surface" },
+  "bg-2":  { "value": "44 30% 83%",  "type": "dimension", "comment": "Default surface — panel body" },
+  "bg-3":  { "value": "44 22% 78%",  "type": "dimension", "comment": "Raised surface — panel header, hover" },
+  "bg-4":  { "value": "44 16% 72%",  "type": "dimension", "comment": "Elevated surface — active, focus" },
+
+  "fg":       { "value": "194 14% 40%", "type": "dimension", "comment": "base01 — primary text" },
+  "fg-muted": { "value": "195 12% 46%", "type": "dimension", "comment": "base00 — secondary text" },
+  "fg-dim":   { "value": "186 8% 55%",  "type": "dimension", "comment": "base0 — tertiary text" },
+  "fg-faint": { "value": "180 7% 60%",  "type": "dimension", "comment": "base1 — disabled / barely-there text" },
+
+  "border":        { "value": "44 20% 82%", "type": "dimension", "comment": "Warm border matching bg hue" },
+  "border-strong": { "value": "44 14% 72%", "type": "dimension" },
+  "border-bright": { "value": "44 10% 62%", "type": "dimension" },
+
+  "accent": { "value": "205 69% 49%", "type": "dimension", "comment": "Solarized blue (#268bd2)" },
+
+  "status-info": { "value": "175 59% 40%", "type": "dimension", "comment": "Solarized cyan (#2aa198)" },
+  "status-warn": { "value": "45 100% 35%", "type": "dimension", "comment": "Solarized yellow (#b58900)" },
+  "status-err":  { "value": "1 71% 52%",   "type": "dimension", "comment": "Solarized red (#dc322f)" },
+  "destructive": { "value": "1 75% 48%",   "type": "dimension", "comment": "Destructive action accent" },
+  "status-ok":   { "value": "68 100% 30%", "type": "dimension", "comment": "Solarized green (#859900)" },
+
+  "tab-group-pink":   { "value": "331 64% 52%", "type": "dimension", "comment": "Solarized magenta (#d33682)" },
+  "tab-group-purple": { "value": "237 45% 60%", "type": "dimension", "comment": "Solarized violet (#6c71c4)" },
+  "tab-group-cyan":   { "value": "175 59% 40%", "type": "dimension", "comment": "Solarized cyan (#2aa198)" }
+}

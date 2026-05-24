@@ -22,8 +22,8 @@ body,
 .showcase-palette-input {
   width: 100%;
   padding: 0.5rem 0.75rem;
-  border: 1px solid var(--shell-border-subtle, rgba(255, 255, 255, 0.1));
-  background: var(--shell-bg-elevated, rgba(0, 0, 0, 0.4));
+  border: 1px solid var(--shell-border-color, rgba(255, 255, 255, 0.1));
+  background: var(--shell-bg-2-color, rgba(0, 0, 0, 0.4));
   color: inherit;
   font: inherit;
   border-radius: 4px;
@@ -55,7 +55,7 @@ body,
 
 .showcase-palette-row:hover,
 .showcase-palette-row:focus-visible {
-  background: var(--shell-bg-hover, rgba(255, 255, 255, 0.08));
+  background: var(--shell-bg-2-color, rgba(255, 255, 255, 0.08));
 }
 
 .showcase-palette-row[data-gated='true'] {

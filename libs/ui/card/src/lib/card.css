@@ -1,0 +1,153 @@
+/* Card — composable surface primitive */
+
+.shell-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--shell-card-radius);
+  background: var(--shell-bg-2-color);
+  color: var(--shell-fg-color);
+  font-family: var(--shell-font-sans);
+  font-size: var(--shell-text-md);
+  line-height: var(--shell-leading-base);
+  overflow: hidden;
+  transition:
+    box-shadow var(--shell-dur-fast) var(--shell-ease),
+    border-color var(--shell-dur-fast) var(--shell-ease),
+    background var(--shell-dur-fast) var(--shell-ease);
+}
+
+/* Variant: default — flat, border only */
+.shell-card[data-variant='default'] {
+  border: var(--shell-card-border) solid var(--shell-border-color);
+  box-shadow: var(--shell-card-shadow-0);
+}
+
+/* Variant: outlined — stronger border, subtle shadow */
+.shell-card[data-variant='outlined'] {
+  border: var(--shell-card-border) solid var(--shell-border-strong-color);
+  box-shadow: var(--shell-card-shadow-0);
+}
+
+/* Variant: elevated — no visible border, shadow lift */
+.shell-card[data-variant='elevated'] {
+  border: var(--shell-card-border) solid transparent;
+  box-shadow: var(--shell-card-shadow-2);
+}
+
+/* Size: padding scale */
+.shell-card[data-size='sm'] {
+  --_card-padding: var(--shell-card-padding-sm);
+}
+
+.shell-card[data-size='default'] {
+  --_card-padding: var(--shell-card-padding);
+}
+
+.shell-card[data-size='lg'] {
+  --_card-padding: var(--shell-card-padding-lg);
+}
+
+/* Interactive: hover / focus / active */
+.shell-card[data-interactive='true'] {
+  cursor: pointer;
+}
+
+.shell-card[data-interactive='true']:hover {
+  background: var(--shell-bg-3-color);
+  border-color: var(--shell-border-bright-color);
+}
+
+.shell-card[data-interactive='true'][data-variant='default']:hover,
+.shell-card[data-interactive='true'][data-variant='outlined']:hover {
+  box-shadow: var(--shell-card-shadow-1);
+}
+
+.shell-card[data-interactive='true'][data-variant='elevated']:hover {
+  box-shadow: var(--shell-card-shadow-2);
+}
+
+.shell-card[data-interactive='true']:focus-visible {
+  outline: 2px solid hsl(var(--shell-accent));
+  outline-offset: 1px;
+}
+
+.shell-card[data-interactive='true']:active {
+  background: var(--shell-bg-4-color);
+}
+
+/* Selected state — accent ring, preserves elevation */
+.shell-card[data-selected='true'] {
+  border-color: hsl(var(--shell-accent));
+}
+
+.shell-card[data-selected='true'][data-variant='default'],
+.shell-card[data-selected='true'][data-variant='outlined'] {
+  box-shadow: 0 0 0 1px hsl(var(--shell-accent));
+}
+
+.shell-card[data-selected='true'][data-variant='elevated'] {
+  box-shadow:
+    var(--shell-card-shadow-2),
+    0 0 0 1px hsl(var(--shell-accent));
+}
+
+/* --- Sub-components --- */
+
+.shell-card-header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--shell-card-gap);
+  padding: var(--_card-padding) var(--_card-padding) 0;
+}
+
+.shell-card-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--shell-text-md);
+  font-weight: 600;
+  line-height: var(--shell-leading-tight);
+  color: var(--shell-fg-color);
+}
+
+.shell-card-description {
+  margin: 0;
+  padding: var(--shell-space-4) var(--_card-padding) 0;
+  font-size: var(--shell-text-sm);
+  color: var(--shell-fg-muted-color);
+  line-height: var(--shell-leading-base);
+}
+
+.shell-card-action {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.shell-card-content {
+  flex: 1;
+  padding: var(--_card-padding);
+}
+
+.shell-card-footer {
+  display: flex;
+  align-items: center;
+  gap: var(--shell-card-gap);
+  padding: 0 var(--_card-padding) var(--_card-padding);
+  font-size: var(--shell-text-sm);
+  color: var(--shell-fg-muted-color);
+}
+
+.shell-card-cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell-card {
+    transition: none;
+  }
+}

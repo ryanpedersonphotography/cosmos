@@ -62,9 +62,9 @@ export function MarkdownPreviewComponent({
                 outline: 'none',
                 resize: 'none',
                 background: 'transparent',
-                color: 'var(--shell-text-1-color)',
+                color: 'var(--shell-fg-color)',
                 fontFamily: 'var(--shell-font-mono, monospace)',
-                padding: 'var(--shell-space-sm, 8px)',
+                padding: 'var(--shell-space-4)',
                 boxSizing: 'border-box',
               }}
             />
@@ -76,9 +76,9 @@ export function MarkdownPreviewComponent({
                 width: '100%',
                 height: '100%',
                 overflow: 'auto',
-                padding: 'var(--shell-space-sm, 8px)',
+                padding: 'var(--shell-space-4)',
                 boxSizing: 'border-box',
-                color: 'var(--shell-text-1-color)',
+                color: 'var(--shell-fg-color)',
                 fontFamily: 'var(--shell-font-sans, sans-serif)',
               }}
             >

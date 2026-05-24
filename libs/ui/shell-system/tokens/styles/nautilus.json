@@ -3,6 +3,7 @@
 
   "radius-input":   { "value": "0", "type": "dimension", "comment": "Sharp inputs/buttons" },
   "radius-chip":    { "value": "0", "type": "dimension", "comment": "Sharp chips" },
+  "radius-popup":   { "value": "2px", "type": "dimension", "comment": "Sharp popup surfaces — minimal rounding even on overlays" },
 
   "size-header":         { "value": "{space-24}", "type": "dimension" },
   "size-toolbar":        { "value": "{space-28}", "type": "dimension" },

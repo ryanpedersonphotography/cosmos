@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import { PanelAction } from '../panel/panel-action';
+import { PanelAction } from '../panel';
 import { ChevronDown, ChevronRight } from '../icons';
 import { useShell, type ShellRegion } from '../shell';
 
@@ -9,11 +9,10 @@ import { useShell, type ShellRegion } from '../shell';
  *
  * @public
  */
-export interface ShellRegionToggleProps
-  extends Omit<
-    React.ButtonHTMLAttributes<HTMLButtonElement>,
-    'aria-label' | 'aria-pressed' | 'onClick' | 'children'
-  > {
+export interface ShellRegionToggleProps extends Omit<
+  React.ButtonHTMLAttributes<HTMLButtonElement>,
+  'aria-label' | 'aria-pressed' | 'onClick' | 'children'
+> {
   /** Which Shell region the toggle controls. */
   region: ShellRegion;
   /**
@@ -52,7 +51,11 @@ export interface ShellRegionToggleProps
  * `ChevronDown` while visible. The two icons share the same 16x16 viewBox so
  * the swap is purely a glyph change.
  */
-function DefaultChevron({ collapsed }: { collapsed: boolean }): React.ReactElement {
+function DefaultChevron({
+  collapsed,
+}: {
+  collapsed: boolean;
+}): React.ReactElement {
   return collapsed ? <ChevronRight /> : <ChevronDown />;
 }
 
@@ -83,48 +86,51 @@ function DefaultChevron({ collapsed }: { collapsed: boolean }): React.ReactEleme
  *
  * @public
  */
-export const ShellRegionToggle = React.forwardRef<HTMLButtonElement, ShellRegionToggleProps>(
-  function ShellRegionToggle(
-    { region, label, icon, collapsedIcon, onClick, ...rest },
-    ref,
-  ): React.ReactElement {
-    const { collapsed, toggle } = useShell();
-    const isCollapsed = collapsed[region];
-    const pressed = !isCollapsed;
+export const ShellRegionToggle = React.forwardRef<
+  HTMLButtonElement,
+  ShellRegionToggleProps
+>(function ShellRegionToggle(
+  { region, label, icon, collapsedIcon, onClick, ...rest },
+  ref,
+): React.ReactElement {
+  const { collapsed, toggle } = useShell();
+  const isCollapsed = collapsed[region];
+  const pressed = !isCollapsed;
 
-    // Icon selection rules:
-    //   - If both `icon` and `collapsedIcon` are supplied → state-dependent pair.
-    //   - If only `icon` is supplied → render it in both states (consumer chose a single icon).
-    //   - If only `collapsedIcon` is supplied → render it in both states (mirrored).
-    //   - If neither → fall back to the default chevron pair.
-    let resolvedIcon: React.ReactNode;
-    if (icon !== undefined && collapsedIcon !== undefined) {
-      resolvedIcon = isCollapsed ? collapsedIcon : icon;
-    } else if (icon !== undefined) {
-      resolvedIcon = icon;
-    } else if (collapsedIcon !== undefined) {
-      resolvedIcon = collapsedIcon;
-    } else {
-      resolvedIcon = <DefaultChevron collapsed={isCollapsed} />;
-    }
+  // Icon selection rules:
+  //   - If both `icon` and `collapsedIcon` are supplied → state-dependent pair.
+  //   - If only `icon` is supplied → render it in both states (consumer chose a single icon).
+  //   - If only `collapsedIcon` is supplied → render it in both states (mirrored).
+  //   - If neither → fall back to the default chevron pair.
+  let resolvedIcon: React.ReactNode;
+  if (icon !== undefined && collapsedIcon !== undefined) {
+    resolvedIcon = isCollapsed ? collapsedIcon : icon;
+  } else if (icon !== undefined) {
+    resolvedIcon = icon;
+  } else if (collapsedIcon !== undefined) {
+    resolvedIcon = collapsedIcon;
+  } else {
+    resolvedIcon = <DefaultChevron collapsed={isCollapsed} />;
+  }
 
-    const handleClick = React.useCallback<React.MouseEventHandler<HTMLButtonElement>>(
-      (event) => {
-        toggle(region);
-        onClick?.(event);
-      },
-      [toggle, region, onClick],
-    );
+  const handleClick = React.useCallback<
+    React.MouseEventHandler<HTMLButtonElement>
+  >(
+    (event) => {
+      toggle(region);
+      onClick?.(event);
+    },
+    [toggle, region, onClick],
+  );
 
-    return (
-      <PanelAction
-        ref={ref}
-        aria-label={label}
-        aria-pressed={pressed}
-        icon={resolvedIcon}
-        onClick={handleClick}
-        {...rest}
-      />
-    );
-  },
-);
+  return (
+    <PanelAction
+      ref={ref}
+      aria-label={label}
+      aria-pressed={pressed}
+      icon={resolvedIcon}
+      onClick={handleClick}
+      {...rest}
+    />
+  );
+});

@@ -1,210 +1,241 @@
-# AGENTS.md — Cosmos NX monorepo operating contract
+# AGENTS.md — Cosmos NX monorepo
 
-**Status:** Pre-staged by Phase 0 of the cosmos execution plan. Auto-copied here by the `orchestrate-cosmos` overnight harness on the very first run.
-**Last updated:** 2026-05-20
+**Status:** Phases 0–6 completed. Storybook platform baseline deployed with legacy quarantine.
+**Last updated:** 2026-05-24
 
-> Read this file at the start of every Claude Code session that touches this workspace. It is the prose contract — the structural enforcement lives in `eslint.config.js` (`@nx/enforce-module-boundaries`). The two MUST stay in sync; the linter is authoritative.
+> Structural enforcement lives in `eslint.config.js` (`@nx/enforce-module-boundaries`). This file and the linter MUST stay in sync; the linter is authoritative.
 
-## Six foundation decisions (resolved)
+## Agent operating rules
 
-### Decision 1 — Monorepo scope
+- Prefer small, reviewable changes.
+- Before editing, inspect the relevant project config, exports, stories, and tests.
+- Do not introduce new dependencies without explaining the failing case.
+- After changing code, run the narrowest relevant command first, then `pnpm ready` when appropriate.
+- Keep public APIs represented in Storybook.
+- When uncertain, follow `eslint.config.js`, `project.json`, and existing neighboring code over this document.
+- When docs and config diverge, config is authoritative. This document is guidance; the linter, lockfile, and project.json are enforcement.
 
-**Cosmos-wide.** This monorepo (`cosmos/`) is the home for all Cosmos projects: World Builder Edition, Book Creator Edition (future), shared lib lego, and the API backend (future). Sibling projects in `/Users/ryanpederson/Cosmos/` (cosmos-creator, cosmos-figma-design-system, my-ladle) run their own stacks and remain external.
+## Commands
 
-### Decision 2 — shell-system relationship
-
-**Vendored workspace package.** `shell-system` (the React 19 IDE-shell primitive library) lives at `libs/ui/shell-system/` as a copy of `/Users/ryanpederson/Cosmos/shell-system/src/`. Iteration happens inside cosmos; the original repo at `/Users/ryanpederson/Cosmos/shell-system/` is the source of truth for the lib's identity but is no longer the editing surface for cosmos work. If shell-system changes meaningfully outside cosmos, re-port via a refresh script (write one when needed).
-
-### Decision 3 — Frontend build tool
-
-**Vite.** All React apps use the `@nx/react:app` generator with `--bundler=vite`. No webpack, no rsbuild, no turbopack.
-
-### Decision 4 — Tool persistence strategy
-
-**`useVersionedStorage` per panel instance.** All tool libraries (in `libs/tool/<name>/`) that retain state across reloads use shell-system's `useVersionedStorage` primitive with the keying convention:
-
+```sh
+pnpm ready                                  # Green-gate: lint + test + build (all projects)
+pnpm nx serve world-builder-edition          # Dev server
+pnpm nx run <project>:<target>               # Run any target
+pnpm nx graph                                # Visualize project graph
+pnpm nx storybook storybook-host             # Launch Storybook at http://localhost:6006
+pnpm nx build-storybook storybook-host       # Static build
+pnpm nx test-storybook storybook-host        # Run Storybook Vitest (play functions)
+pnpm verify-storybook-ai-contract            # Manifest quality gate
+pnpm nx g @nx/react:library <name>           # Scaffold a new lib (always use generators)
+pnpm tokens                                         # Regen CSS tokens after editing tokens/*.json
 ```
-cosmos.tool.<toolId>.<panelInstanceId>
-```
 
-The `panelInstanceId` is injected by the tool's descriptor from the dock context (`panel.id`). The `toolId` is the descriptor's `id`. Two simultaneous instances of the same tool MUST have isolated state — this is verified by the per-phase smoke tests.
+## Foundation decisions
 
-### Decision 5 — Tag taxonomy
+| # | Decision | Resolution |
+|---|----------|------------|
+| 1 | Monorepo scope | Cosmos-wide: World Builder Edition, future editions, shared libs, future API. Sibling repos (cosmos-creator, cosmos-figma-design-system, my-ladle) remain external. |
+| 2 | shell-system | Imported via `nx import` at `libs/ui/shell-system/` (full repo with git history from `/Users/ryanpederson/Cosmos/shell-system/`). Upstream sync: re-run `nx import`. |
+| 3 | Build tool | Vite. `@nx/react:app --bundler=vite`. No webpack, rsbuild, or turbopack. |
+| 4 | Tool state | `useVersionedStorage` keyed `cosmos.tool.<toolId>.<panelInstanceId>`. Two instances of the same tool MUST have isolated state. |
+| 5 | Tags | Two axes (type + scope) enforced by `@nx/enforce-module-boundaries`. See below. |
+| 6 | NX Cloud | Opted in via `nxCloudId` + `nxCloudAccessToken` in `nx.json`. Dashboard: [https://nx.app](https://nx.app). Repo: `ryanpedersonphotography/cosmos` (private). |
 
-Two axes, enforced via `@nx/enforce-module-boundaries`:
+## Tag taxonomy and module boundaries
 
-**Axis 1 — Type** (every project MUST carry exactly one):
+Maps 1:1 to `eslint.config.js` `depConstraints`. Update both together.
 
-- `type:app` — Vite-served React app (in `apps/`)
-- `type:tool` — Single-tool workspace lib (in `libs/tool/<name>/`), exports a `ToolDescriptor`
-- `type:ui` — UI primitive library, no business logic (shell-system + future shared UI libs)
-- `type:util` — Pure helper functions, no React, no domain knowledge
-- `type:feature` — Coordinated multi-tool view (DEFERRED until Phase 9+ — not used in Phases 0-6)
-- `type:data-access` — Adapters + schema (DEFERRED — not used in Phases 0-6)
-- `type:domain` — Pure business logic (DEFERRED — not used in Phases 0-6)
+**Type** (exactly one per project):
 
-**Axis 2 — Scope** (every project MUST carry exactly one):
+| Tag | Location | Can depend on |
+|-----|----------|---------------|
+| `type:app` | `apps/` | feature, tool, ui, util |
+| `type:tool` | `libs/tool/<name>/` | ui, domain, util, data-access |
+| `type:ui` | `libs/ui/<name>/` | ui, util |
+| `type:util` | `libs/util/<name>/` | util |
+| `type:feature` | `libs/feature/<name>/` (deferred) | tool, ui, data-access, domain, util |
+| `type:data-access` | `libs/data-access/<name>/` (deferred) | data-access, domain, util |
+| `type:domain` | `libs/domain/<name>/` (deferred) | domain, util |
 
-- `scope:shared` — Used by 2+ consumers (e.g., shell-system)
-- `scope:<entity-or-tool-name>` — Single-purpose, e.g., `scope:node-map`, `scope:notes-scratchpad`, `scope:world-builder`
+**Scope** (exactly one per project): `scope:shared` (multi-consumer) or `scope:<name>` (e.g. `scope:node-map`, `scope:beat-board`, `scope:storybook`).
 
-### Decision 6 — NX Cloud
-
-**Opted in.** Remote caching and CI analytics enabled via `nxCloudAccessToken` in `nx.json`. Dashboard at [https://nx.app](https://nx.app). GitHub repo: `ryanpedersonphotography/cosmos` (private).
-
-## Module boundary rules
-
-These map 1:1 to `eslint.config.js`'s `@nx/enforce-module-boundaries` `depConstraints`. Update both together.
-
-| Source (`sourceTag`) | Can import (`onlyDependOnLibsWithTags`)                                | Cannot import (implied)                     |
-| -------------------- | ---------------------------------------------------------------------- | ------------------------------------------- |
-| `type:app`           | `type:feature`, `type:tool`, `type:ui`, `type:util`                    | `type:domain`, `type:data-access` directly  |
-| `type:feature`       | `type:tool`, `type:ui`, `type:data-access`, `type:domain`, `type:util` | Other `feature` libs                        |
-| `type:tool`          | `type:ui`, `type:domain`, `type:util`, `type:data-access`              | Other `tool` libs, `feature` libs, app code |
-| `type:ui`            | `type:ui`, `type:util`                                                 | All else                                    |
-| `type:data-access`   | `type:data-access`, `type:domain`, `type:util`                         | UI, features, tools                         |
-| `type:domain`        | `type:domain`, `type:util`                                             | All else                                    |
-| `type:util`          | `type:util`                                                            | All else                                    |
-
-## Directory convention
+## Project structure
 
 ```
 cosmos/
 ├── apps/
-│   └── world-builder-edition/      ← type:app, scope:world-builder
+│   ├── world-builder-edition/      type:app, scope:world-builder
+│   └── storybook-host/             type:app, scope:storybook
 ├── libs/
 │   ├── ui/
-│   │   └── shell-system/            ← type:ui, scope:shared
+│   │   ├── shell-system/            type:ui, scope:shared (IDE-shell primitives)
+│   │   ├── card/                    type:ui, scope:shared
+│   │   ├── drop-slot/               type:ui, scope:shared (drag-and-drop)
+│   │   ├── kanban-board/            type:ui, scope:shared
+│   │   └── tree-view/               type:ui, scope:shared
 │   └── tool/
-│       ├── notes-scratchpad/        ← type:tool, scope:notes-scratchpad
-│       ├── node-map/                ← type:tool, scope:node-map
-│       └── markdown-preview/        ← type:tool, scope:markdown-preview (Phase 6)
+│       ├── notes-scratchpad/        type:tool, scope:notes-scratchpad
+│       ├── node-map/                type:tool, scope:node-map (React Flow)
+│       ├── markdown-preview/        type:tool, scope:markdown-preview
+│       ├── beat-board/              type:tool, scope:beat-board
+│       ├── command-console/         type:tool, scope:command-console
+│       └── prose-editor/            type:tool, scope:prose-editor (Tiptap)
 ├── tools/
-│   └── mcp-orchestrator/            ← CMAO MCP server (@cosmos/mcp-orchestrator)
-│       ├── src/                     ← TypeScript source (server, enforcer, registries, schemas)
-│       ├── skill-cards/             ← 21 JSON agent profiles
-│       ├── docs/                    ← Version-pinned technology reference docs
-│       ├── semantic-registry.json   ← Searchable catalog of skills/tools/docs/recipes/teams
-│       └── gateway.py              ← FastMCP 3.x Python gateway (mounts orchestrator + nx-mcp)
+│   └── mcp-orchestrator/            @cosmos/mcp-orchestrator
 ```
 
-Future libs (`type:feature`, `type:data-access`, `type:domain`) follow the same pattern: `libs/<type-bare>/<name>/`.
+Shell-system also contains internal projects (`examples/starter-workspace`, `examples/showcase`, `tests/e2e-app`) tagged `npm:private` — development fixtures, not workspace projects.
+
+## Package aliases
+
+`tsconfig.base.json` paths — use these import specifiers:
+
+| Alias | Source |
+|-------|--------|
+| `@cosmos/shell-system` | `libs/ui/shell-system/src/index.ts` |
+| `@cosmos/shell-system/*` | `libs/ui/shell-system/src/*` |
+| `@cosmos/card` | `libs/ui/card/src/index.ts` |
+| `@cosmos/drop-slot` | `libs/ui/drop-slot/src/index.ts` |
+| `@cosmos/kanban-board` | `libs/ui/kanban-board/src/index.ts` |
+| `@cosmos/tree-view` | `libs/ui/tree-view/src/index.ts` |
+| `@cosmos/tool-notes-scratchpad` | `libs/tool/notes-scratchpad/src/index.ts` |
+| `@cosmos/tool-node-map` | `libs/tool/node-map/src/index.ts` |
+| `@cosmos/tool-markdown-preview` | `libs/tool/markdown-preview/src/index.ts` |
+| `@cosmos/tool-beat-board` | `libs/tool/beat-board/src/index.ts` |
+| `@cosmos/tool-command-console` | `libs/tool/command-console/src/index.ts` |
+| `@cosmos/tool-prose-editor` | `libs/tool/prose-editor/src/index.ts` |
+
+## Tool registry (World Builder Edition)
+
+Registered in `apps/world-builder-edition/src/app/tools.ts`. All export a `ToolDescriptor` from their index barrel. New tools must be added here after scaffolding.
+
+| Tool | Import |
+|------|--------|
+| Notes Scratchpad | `@cosmos/tool-notes-scratchpad` |
+| Node Map | `@cosmos/tool-node-map` |
+| Markdown Preview | `@cosmos/tool-markdown-preview` |
+| Beat Board | `@cosmos/tool-beat-board` |
+| Command Console | `@cosmos/tool-command-console` |
+| Prose Editor | `@cosmos/tool-prose-editor` |
 
 ## Where new code goes
 
-| Need                        | Goes in                                                | Tags                               |
-| --------------------------- | ------------------------------------------------------ | ---------------------------------- |
-| New dockable tool           | `libs/tool/<name>/`                                    | `type:tool`, `scope:<name>`        |
-| Shared UI helper            | `libs/ui/<name>/`                                      | `type:ui`, `scope:shared`          |
-| App-level wiring            | `apps/<edition>/src/app/`                              | —                                  |
-| Workspace script/tool       | `tools/<name>/`                                        | —                                  |
-| Coordinated multi-tool view | `libs/feature/<name>/` (FUTURE — Phase 9+)             | `type:feature`, `scope:<name>`     |
-| Entity schema               | `libs/data-access/schema/` (FUTURE — Phase 7+)         | `type:data-access`, `scope:shared` |
-| Adapter                     | `libs/data-access/adapter-<name>/` (FUTURE — Phase 8+) | `type:data-access`, `scope:shared` |
+| Need | Location | Tags |
+|------|----------|------|
+| Dockable tool | `libs/tool/<name>/` | `type:tool`, `scope:<name>` |
+| Shared UI primitive | `libs/ui/<name>/` | `type:ui`, `scope:shared` |
+| Component stories | `apps/storybook-host/` | — |
+| App-level wiring | `apps/<edition>/src/app/` | — |
+| Workspace script | `tools/<name>/` | — |
 
 ## Forbidden patterns
 
-- **No UI library beyond what shell-system already pulls in.** No Radix, Headless UI, Ariakit, react-aria, MUI, Mantine, Ant Design. Shell-system's primitives are the building blocks.
-- **No Ladle or React Cosmos.** Storybook (`@nx/storybook`) is available for component development. No other workshop tools.
-- **No hand-edits to `libs/ui/shell-system/src/tokens/**`.** Generated by `node libs/ui/shell-system/scripts/build-tokens.mjs`(Style Dictionary). If a new token is needed, edit`libs/ui/shell-system/tokens/\*.json` and regenerate.
-- **No cross-tool imports.** Two `type:tool` libs never import each other. If coordination is needed, lift to a `type:feature` lib (Phase 9+).
-- **No libraries added before a concrete problem.** Tanstack Query, Zustand, Jotai, Redux-Toolkit, immer, lodash — all banned until a specific failing-without-them case appears. The fewer libraries, the fewer divergent patterns the AI can invent.
-- **No hand-creation of NX projects.** Always use `npx nx g @nx/<type>:<gen>`. Hand-created projects bypass the tag system and the project graph.
-- **No hex color literals in component styling.** Use `--shell-*` CSS variables. Hex/rgb/hsl in component code = linter error in future iterations.
-- **No `@ts-ignore` or `eslint-disable` without a reason comment.** Each disable line MUST be paired with a comment naming why. ADR-0002's `<any>` at the registry boundary is the load-bearing exception and has its own justification.
+| Don't | Instead |
+|-------|---------|
+| Import UI libs (Radix, MUI, Mantine, Ariakit, react-aria) | Use shell-system primitives |
+| Use Ladle or React Cosmos | Use Storybook 10 at `apps/storybook-host/` |
+| Hand-edit `libs/ui/shell-system/src/tokens/**` | Edit `tokens/*.json`, run `build-tokens.mjs` |
+| Import between `type:tool` libs | Lift shared logic to a `type:feature` lib. Tools can still import `type:ui`, `type:util`, `type:domain`, and `type:data-access` per the tag table above. |
+| Add libraries preemptively (Zustand, Jotai, lodash, etc.) | Wait for a concrete failing-without-it case |
+| Hand-create NX projects | Use `pnpm nx g @nx/<plugin>:<generator>` |
+| Use hex/rgb/hsl color literals in components | Use `--shell-*` CSS variables |
+| Use `@ts-ignore` / `eslint-disable` without a reason | Add a comment naming why |
 
-## Style Dictionary token pipeline
+## Style Dictionary tokens
 
-Shell-system uses **Style Dictionary** for the design-token system. Three orthogonal axes:
+Three orthogonal axes: **Theme** (color identity) x **Mode** (light/dark) x **Style** (density/sharpness).
 
-- **Theme** — color identity (`shell-theme-default`, `shell-theme-ocean`)
-- **Mode** — light/dark variant (`shell-mode-dark`, `shell-mode-light`)
-- **Style** — component density/sharpness matrix (`shell-style-voyager` baseline + four variants)
+- **Source:** `libs/ui/shell-system/tokens/{foundation,color-aliases}.json`, `themes/*.json`, `styles/*.json`
+- **Output:** `libs/ui/shell-system/src/tokens/{themes,styles}/*.css` (generated — never hand-edit)
+- **Build:** `node libs/ui/shell-system/scripts/build-tokens.mjs`
+- App CSS consumes `--shell-*` variables. No separate app-level token system.
 
-Source JSON: `libs/ui/shell-system/tokens/{foundation,color-aliases}.json`, `themes/<name>.json`, `styles/<name>.json`. Generated CSS: `libs/ui/shell-system/src/tokens/{themes,styles}/*.css`. Build: `node libs/ui/shell-system/scripts/build-tokens.mjs`.
+## Key versions
 
-App-level CSS in `apps/<edition>/src/` consumes the same `--shell-*` variables. **One pipeline, many consumers** — there is no separate app-level token system, and Phase 0–6 does not introduce one.
+Pinned in `package.json`. Do not assume APIs from other versions. These versions are informational — `package.json` and the lockfile are authoritative.
 
-## Reading order for the shell-system-expert skill
+| Dependency | Version |
+|------------|---------|
+| React | ^19.0.0 (automatic JSX runtime) |
+| Nx | 22.7.2 |
+| Vite | ^6.0.0 |
+| Vitest | ^4.1.7 |
+| TypeScript | ~5.9.2 |
+| ESLint | ^9.0.0 (flat config) |
+| Storybook | 10.4.1 |
+| Playwright | ^1.60.0 |
+| dockview-react | ^6.3.0 |
+| @xyflow/react | ^12.10.2 |
+| @tiptap/react | ^3.23.5 |
 
-When working on shell-system primitives or composing them in app code, consult the skill bundle in this order:
+## Component change checklist
 
-1. **Before any work:** `primitive-cheatsheet.md` for the relevant module
-2. **Before composing primitives:** `composition-recipes.md` (paste-ready snippets from shipped code)
-3. **Before building a new tool lib:** `tool-as-lib.md` (the canonical contract for `libs/tool/<name>/` packaging)
-4. **Before building a multi-tool view (FUTURE):** `composition-patterns.md`
-5. **As needed:** `forbidden-patterns.md`, `conventions-a17-a18.md`
+For public UI/tool changes:
+1. Update component code.
+2. Update exports/barrels if needed.
+3. Add/update Storybook story with `parameters.docs.description` and `'!autodocs'` tag.
+4. Add/update MDX docs page (`ComponentName.mdx`) with problem statement, usage example, related components.
+5. Add JSDoc `@summary` for public API.
+6. Add play tests for interaction/focus behavior.
+7. Run `pnpm nx build-storybook storybook-host`, `pnpm nx test-storybook storybook-host`, `pnpm verify-storybook-ai-contract`.
 
-All files at: `/Users/ryanpederson/Cosmos/shell-system-expert-plugin/skills/shell-system-expert/references/`.
+## Storybook contract
 
-## Operating rhythm
+One canonical Storybook at `apps/storybook-host/`. Globals-based theming (appContext, theme, mode, style). Existing components quarantined under `Legacy/` sidebar — visible but excluded from manifests, tests, and autodocs. New components go under `Primitives vNext/`, `Tools vNext/`, or `Compositions vNext/`.
 
-- **Every phase has a ship gate.** Defined in `docs/cosmos-monorepo-execution-plan.md` per phase. The orchestrator's Smoke-Tester runs the bash verification.
-- **`pnpm ready` is the green-gate** for all phases. Currently expands to: `nx run-many -t lint,test,build`. After vault-sync wiring (Phase 6 polish): `… && nx run vault-sync:build`.
-- **Friction notes are first-class artifacts.** `.claude/orchestrate-cosmos/friction-notes.md` accumulates surprises. Review at the start of any session.
+Storybook addons: addon-docs, addon-a11y, addon-vitest, addon-mcp, @chromatic-com/storybook, msw-storybook-addon. The `.storybook/**` directory is exempt from `@nx/enforce-module-boundaries` (configured in `eslint.config.js`).
 
-## What this contract does NOT cover
+When changing any public UI component, shell-system primitive, or tool component:
 
-Deferred to future-phase planning:
+1. Update or create the corresponding `.stories.tsx`.
+2. Add `parameters.docs.description.story` explaining *why* the variant exists.
+3. Add JSDoc with `@summary` above the component export and every public prop.
+4. Keep story code simple and copy-pasteable — no opaque demo wrappers.
+5. Use the sidebar hierarchy: `Primitives vNext/...`, `Tools vNext/...`, `Legacy/...`.
+6. Use tags: `stable`, `candidate`, `legacy`, `ai-generated`, `!manifest`, `!test`.
+7. Add `parameters.cosmos.status` metadata (`legacy`, `candidate`, `stable`, `deprecated`).
+8. Add play functions for interactive behavior using `storybook/test` utilities.
+9. Add `subcomponents` metadata for compound components.
+10. Run and pass: `pnpm nx build-storybook storybook-host`, `pnpm nx test-storybook storybook-host`, `pnpm verify-storybook-ai-contract`.
 
-- Multi-user collaboration
-- Authentication / authorization
-- Production hosting
+### Storybook Definition of Done (vNext only)
+
+- Component has a story
+- Component has an MDX docs page (`ComponentName.mdx`) with: problem statement, usage example, current usage, related components. Title pattern: `Primitives vNext/Shell System/<Name>/Docs`
+- Story meta includes `'!autodocs'` tag (the MDX page is the canonical doc; autodocs would create a duplicate)
+- Public props have JSDoc with `@summary`
+- Stories explain why/when to use the pattern
+- Args/argTypes exist for meaningful controls
+- Interactive behavior has play-function coverage
+- A11y-relevant behavior has keyboard/focus assertions in play functions
+- Story tagged `stable` or `candidate`
+- `ai-generated` tag removed before merge
+- Build, tests, and manifest verification pass
+
+### vNext story spec
+
+See `docs/vnext-storybook-contract.md` for the full spec: required stories per component family, fixture pattern, composition stories, shell vs tool distinction, and the vNext readiness checklist.
+
+### Legacy components
+
+- Tagged `legacy`, `!manifest`, `!test`, `!autodocs`
+- `parameters.cosmos.status = 'legacy'` with optional `replacement` field
+- Do not invest in JSDoc, MDX docs, play functions, or args for legacy APIs
+
+### MCP workflow
+
+Before modifying a component: query Storybook MCP for existing docs/stories. After changes: run Storybook MCP story tests. Do not create component APIs not represented in Storybook docs/manifests.
+
+## Deferred scope
+
+Not covered by Phases 0–6. Plugins/skill cards partially staged where noted:
+
+- Multi-user collaboration, auth, production hosting
 - Multi-edition lib mixes (Book Creator Edition)
 - Real-time sync / CRDT
-- Module federation (plugin installed: `@nx/module-federation` — ready for micro-frontend tool loading when tool count grows)
-
-**Partially staged** (plugins + skill cards ready, no code yet):
-- Backend API — `@nx/nest` installed, `NestJSDeveloper` skill card + `new-nest-module` recipe ready
-- Database — `PostgresSpecialist` skill card + `postgres-ref.md` reference ready
-
-When any of these become real concerns, plan an extension to this AGENTS.md alongside the relevant phase.
-
-## MCP integration
-
-### NX MCP server
-
-Registered as `nx-mcp` via the NX Claude Code plugin. Provides project-graph queries, workspace structure, NX documentation, CI monitoring, and Nx Cloud analytics.
-
-- **Package:** Built-in `nx mcp` command (Nx >= 21.4), plus `nx@nx-claude-plugins` skill plugin
-- **Transport:** stdio, `npx nx mcp`
-- **Nx Cloud:** Connected. Remote caching and CI analytics active. Dashboard: [https://nx.app](https://nx.app)
-
-### Cosmos MCP Orchestrator (CMAO)
-
-Registered as `cosmos-orchestrator` in `.mcp.json`. Provides agent lifecycle, phase management, dynamic tool loading, and semantic registry search.
-
-- **Package:** `@cosmos/mcp-orchestrator` at `tools/mcp-orchestrator/`
-- **Transport:** stdio, `node tools/mcp-orchestrator/dist/server.js`
-- **16 tools:** registry/discovery (4), dynamic tool lifecycle (4), agent lifecycle (4), phase/gate management (4)
-- **21 skill cards:** 12 generic dev-team + 9 technology-specific (NestJS, Vite 6, React 19, dockview 6.3, @xyflow/react 12.10, Style Dictionary, NX 22.7, Playwright 1.60, PostgreSQL)
-- **13 doc topics:** 5 governance + 8 version-pinned technology references
-- **8 recipes:** full-phase-check, new-tool-lib, visual-regression, new-nest-module, new-dockview-tool, token-theme-build, feature-slice-setup, e2e-smoke-test
-- **7 team composites:** code-review, feature-build, release-gate, full-audit, fullstack-feature, ui-engineering, data-layer
-- **FastMCP 3.x gateway:** `gateway.py` mounts orchestrator + nx-mcp, adds Python tools (action plan executor, ephemeral server spawner, workspace command runner). Generated CLI: `cmao-cli.py`
-
-Both servers complement each other: NX MCP answers structural questions (project graph, tags, targets); CMAO answers orchestration questions (skill cards, phase gates, agent teams, technology docs).
-
-<!-- nx configuration start-->
-<!-- Leave the start & end comments to automatically receive updates. -->
-
-## General Guidelines for working with Nx
-
-- For navigating/exploring the workspace, invoke the `nx-workspace` skill first - it has patterns for querying projects, targets, and dependencies
-- When running tasks (for example build, lint, test, e2e, etc.), always prefer running the task through `nx` (i.e. `nx run`, `nx run-many`, `nx affected`) instead of using the underlying tooling directly
-- Prefix nx commands with the workspace's package manager (e.g., `pnpm nx build`, `npm exec nx test`) - avoids using globally installed CLI
-- You have access to the Nx MCP server and its tools, use them to help the user
-- For Nx plugin best practices, check `node_modules/@nx/<plugin>/PLUGIN.md`. Not all plugins have this file - proceed without it if unavailable.
-- NEVER guess CLI flags - always check nx_docs or `--help` first when unsure
-
-## Scaffolding & Generators
-
-- For scaffolding tasks (creating apps, libs, project structure, setup), ALWAYS invoke the `nx-generate` skill FIRST before exploring or calling MCP tools
-
-## When to use nx_docs
-
-- USE for: advanced config options, unfamiliar flags, migration guides, plugin configuration, edge cases
-- DON'T USE for: basic generator syntax (`nx g @nx/react:app`), standard commands, things you already know
-- The `nx-generate` skill handles generator discovery internally - don't call nx_docs just to look up generator syntax
-
-<!-- nx configuration end-->
+- Module federation (`@nx/module-federation` installed)
+- Backend API (`@nx/nest` + `@nx/node` installed, skill card ready)
+- Database (`PostgresSpecialist` skill card + `postgres-ref.md` ready)
+- Next.js (`@nx/next` installed, `nextjs-ref.md` ready)
+- Docker (`@nx/docker` plugin active)
+- Vault-sync (skill card exists, no project yet)

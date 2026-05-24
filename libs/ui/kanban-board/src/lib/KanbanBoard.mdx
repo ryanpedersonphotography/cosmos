@@ -1,0 +1,48 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Tools vNext/KanbanBoard/Docs" />
+
+# KanbanBoard
+
+Drag-and-drop kanban board for column-based workflows.
+
+## What problem does it solve?
+
+Story planning, task tracking, and status-based workflows need a kanban board with draggable cards, reorderable columns, and drop indicators. KanbanBoard wraps @atlaskit/pragmatic-drag-and-drop behind a compound component API so consumers don't interact with the drag-and-drop library directly.
+
+## When and how to use it
+
+Use the `useKanban` hook for state management and the compound `KanbanBoard` component for rendering.
+
+```tsx
+const kanban = useKanban({ columns, onReorder, onMove });
+
+<KanbanBoard onItemDragStart={...} onItemDrop={...} onItemDragEnd={...}>
+  {kanban.columns.map((col) => (
+    <KanbanBoard.Column key={col.id} columnId={col.id}>
+      <KanbanBoard.ColumnHeader>{col.title}</KanbanBoard.ColumnHeader>
+      {col.items.map((item, i) => (
+        <KanbanBoard.Card key={item.id} itemId={item.id} columnId={col.id} index={i}>
+          <Card size="sm"><Card.Title>{item.title}</Card.Title></Card>
+        </KanbanBoard.Card>
+      ))}
+      {col.items.length === 0 && <KanbanBoard.EmptyState>No items</KanbanBoard.EmptyState>}
+    </KanbanBoard.Column>
+  ))}
+</KanbanBoard>
+```
+
+**Compound parts:** `KanbanBoard`, `KanbanBoard.Column`, `KanbanBoard.ColumnHeader`, `KanbanBoard.Card`, `KanbanBoard.EmptyState`
+
+**Callbacks:** `onItemDragStart`, `onItemDrop(itemId, fromCol, toCol, index)`, `onItemDragEnd`
+
+## Current usage
+
+BeatBoard tool uses KanbanBoard for story beat planning with 4 status columns (outline, drafting, revision, done).
+
+## Related components
+
+- **Card** — renders card content inside KanbanBoard.Card
+- **DropSlot / DropIndicator** — used internally for drop targets
+- **useKanban** — hook managing column/card state
+- **BeatBoard** — domain-specific wrapper around KanbanBoard for story beats

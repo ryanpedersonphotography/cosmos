@@ -22,9 +22,9 @@
   background: var(--shell-bg-1-color);
   color: var(--shell-fg-color);
   border: 1px solid var(--shell-border-color);
-  border-radius: var(--shell-space-6);
+  border-radius: var(--shell-radius-popup);
   box-shadow: var(--shell-tooltip-elevation);
-  font-size: 12px;
+  font-size: var(--shell-text-xs);
   line-height: var(--shell-leading-tight);
   pointer-events: none;
   transition-property: opacity;

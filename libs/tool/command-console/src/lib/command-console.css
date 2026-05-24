@@ -1,0 +1,109 @@
+/* CommandConsole — slash command terminal */
+
+.shell-console {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  font-family: var(--shell-font-mono, monospace);
+  font-size: var(--shell-text-sm);
+  background: var(--shell-bg-1-color);
+  color: var(--shell-fg-color);
+}
+
+.shell-console-output {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--shell-space-8);
+}
+
+.shell-console-entry {
+  padding: 1px 0;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.shell-console-entry[data-kind='input'] {
+  color: var(--shell-fg-muted-color);
+}
+
+.shell-console-entry[data-kind='input']::before {
+  content: '> ';
+  color: hsl(var(--shell-accent));
+}
+
+.shell-console-entry[data-kind='output'] {
+  color: var(--shell-fg-color);
+}
+
+.shell-console-entry[data-kind='error'] {
+  color: var(--shell-destructive-color);
+}
+
+.shell-console-entry[data-kind='system'] {
+  color: var(--shell-fg-dim-color);
+  font-style: italic;
+}
+
+.shell-console-input-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: var(--shell-space-4) var(--shell-space-8);
+  border-top: 1px solid var(--shell-border-color);
+  flex-shrink: 0;
+}
+
+.shell-console-prompt {
+  color: hsl(var(--shell-accent));
+  font-weight: 600;
+  user-select: none;
+}
+
+.shell-console-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--shell-fg-color);
+  font-family: inherit;
+  font-size: inherit;
+  line-height: 1.5;
+  padding: 0;
+}
+
+.shell-console-input::placeholder {
+  color: var(--shell-fg-dim-color);
+}
+
+.shell-console-autocomplete {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  background: var(--shell-bg-2-color);
+  border: 1px solid var(--shell-border-color);
+  border-bottom: none;
+  max-height: 150px;
+  overflow-y: auto;
+  z-index: 10;
+}
+
+.shell-console-autocomplete-item {
+  padding: 2px 8px;
+  cursor: pointer;
+  font-family: var(--shell-font-mono, monospace);
+  font-size: var(--shell-text-sm);
+}
+
+.shell-console-autocomplete-item[data-selected='true'] {
+  background: hsl(var(--shell-accent) / 0.15);
+  color: var(--shell-fg-color);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell-console,
+  .shell-console-autocomplete {
+    transition: none;
+  }
+}

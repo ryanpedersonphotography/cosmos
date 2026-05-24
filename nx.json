@@ -14,7 +14,10 @@
       "cache": true,
       "inputs": ["default", "{workspaceRoot}/eslint.config.js"]
     },
-    "e2e": { "cache": false, "inputs": ["default", "^production"] }
+    "e2e": {
+      "cache": false,
+      "inputs": ["default", "^production"]
+    }
   },
   "namedInputs": {
     "default": ["{projectRoot}/**/*", "sharedGlobals"],
@@ -27,7 +30,10 @@
       "!{projectRoot}/vitest.config.ts",
       "!{projectRoot}/src/test-setup.[jt]s",
       "!{projectRoot}/test-setup.[jt]s",
-      "!{projectRoot}/playwright/**/*"
+      "!{projectRoot}/playwright/**/*",
+      "!{projectRoot}/**/*.stories.@(js|jsx|ts|tsx|mdx)",
+      "!{projectRoot}/.storybook/**/*",
+      "!{projectRoot}/tsconfig.storybook.json"
     ],
     "sharedGlobals": [
       "{workspaceRoot}/tsconfig.base.json",
@@ -39,7 +45,9 @@
     {
       "plugin": "@nx/js/typescript",
       "options": {
-        "typecheck": { "targetName": "typecheck" },
+        "typecheck": {
+          "targetName": "typecheck"
+        },
         "build": {
           "targetName": "build",
           "configName": "tsconfig.lib.json",
@@ -48,7 +56,12 @@
         }
       }
     },
-    { "plugin": "@nx/eslint/plugin", "options": { "targetName": "lint" } },
+    {
+      "plugin": "@nx/eslint/plugin",
+      "options": {
+        "targetName": "lint"
+      }
+    },
     {
       "plugin": "@nx/vite/plugin",
       "options": {
@@ -124,10 +137,14 @@
         "linter": "eslint",
         "unitTestRunner": "vitest"
       },
-      "component": { "style": "css" }
+      "component": {
+        "style": "css"
+      }
     }
   },
-  "sync": { "applyChanges": true },
+  "sync": {
+    "applyChanges": true
+  },
   "useInferencePlugins": true,
   "defaultBase": "master",
   "parallel": 3,

@@ -1,0 +1,114 @@
+/* KanbanBoard — drag-and-drop column layout */
+
+.shell-kanban-board {
+  display: flex;
+  gap: var(--shell-kanban-column-gap);
+  overflow-x: auto;
+  padding: var(--shell-kanban-column-padding);
+  min-height: 200px;
+}
+
+/* Column */
+
+.shell-kanban-column {
+  display: flex;
+  flex-direction: column;
+  width: var(--shell-kanban-column-width);
+  min-width: var(--shell-kanban-column-width);
+  flex-shrink: 0;
+  border-radius: var(--shell-kanban-column-radius);
+  background: var(--shell-bg-1-color);
+  border: 1px solid var(--shell-border-color);
+  overflow: hidden;
+}
+
+.shell-kanban-column[data-over='true'] {
+  border-color: var(--shell-border-bright-color);
+  background: var(--shell-bg-2-color);
+}
+
+/* Column header */
+
+.shell-kanban-column-header {
+  display: flex;
+  align-items: center;
+  gap: var(--shell-space-6);
+  min-height: var(--shell-kanban-header-height);
+  padding: 0 var(--shell-kanban-column-padding);
+  font-size: var(--shell-text-sm);
+  font-weight: 600;
+  color: var(--shell-fg-muted-color);
+  border-bottom: 1px solid var(--shell-border-color);
+  flex-shrink: 0;
+}
+
+/* Column body (scrollable card container) */
+
+.shell-kanban-column-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--shell-kanban-card-gap);
+  padding: var(--shell-kanban-column-padding);
+  flex: 1;
+  overflow-y: auto;
+  min-height: 60px;
+}
+
+/* Card wrapper (drag source + drop target) */
+
+.shell-kanban-card {
+  position: relative;
+  transition: opacity var(--shell-dur-fast) var(--shell-ease);
+}
+
+.shell-kanban-card[data-dragging='true'] {
+  opacity: 0.4;
+}
+
+/* Drop indicator lines via pseudo-elements */
+
+.shell-kanban-card[data-closest-edge='top']::before {
+  content: '';
+  position: absolute;
+  top: var(--shell-drop-indicator-offset);
+  left: 0;
+  right: 0;
+  height: var(--shell-drop-indicator-thickness);
+  background: hsl(var(--shell-accent));
+  border-radius: 1px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.shell-kanban-card[data-closest-edge='bottom']::after {
+  content: '';
+  position: absolute;
+  bottom: var(--shell-drop-indicator-offset);
+  left: 0;
+  right: 0;
+  height: var(--shell-drop-indicator-thickness);
+  background: hsl(var(--shell-accent));
+  border-radius: 1px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Empty state */
+
+@media (prefers-reduced-motion: reduce) {
+  .shell-kanban-card {
+    transition: none;
+  }
+}
+
+.shell-kanban-empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 80px;
+  padding: var(--shell-kanban-column-padding);
+  border: 1px dashed var(--shell-border-color);
+  border-radius: var(--shell-card-radius);
+  color: var(--shell-fg-dim-color);
+  font-size: var(--shell-text-sm);
+}

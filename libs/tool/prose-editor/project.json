@@ -1,0 +1,9 @@
+{
+  "name": "prose-editor",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/tool/prose-editor/src",
+  "projectType": "library",
+  "tags": ["type:tool", "scope:prose-editor"],
+  "// targets": "to see all targets run: nx show project prose-editor --web",
+  "targets": {}
+}

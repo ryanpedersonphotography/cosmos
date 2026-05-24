@@ -1,0 +1,46 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Primitives vNext/Shell System/Active View/Docs" />
+
+# Active View
+
+Tracks which panel currently owns focus in a dockview-based workspace.
+
+## What problem does it solve?
+
+When multiple panels are visible (editor, inspector, terminal), keybindings, command palette filters, and context menus need to know which panel the user considers "active." Without a shared active-view signal, every consumer has to independently track focus — leading to duplicate listeners, stale state, and conflicting focus claims.
+
+## When and how to use it
+
+Wrap your DockSurface (or the entire Shell) in `<ActiveViewProvider>` and pass the live dockview API. Any descendant can read the active panel via `useActiveView()`.
+
+```tsx
+import { ActiveViewProvider, useActiveView, DockSurface } from '@cosmos/shell-system';
+
+function App() {
+  const [api, setApi] = useState<DockviewApi | null>(null);
+  return (
+    <ActiveViewProvider dockviewApi={api}>
+      <DockSurface tools={tools} onReady={setApi} />
+      <StatusIndicator />
+    </ActiveViewProvider>
+  );
+}
+
+function StatusIndicator() {
+  const { activeViewId } = useActiveView();
+  return <span>Active: {activeViewId ?? 'none'}</span>;
+}
+```
+
+For panels outside DockSurface, use the imperative `setActiveView(id)` setter.
+
+## Current usage
+
+World Builder Edition wraps DockSurface in `ActiveViewProvider` to scope keybindings to the active editor tab.
+
+## Related components
+
+- **DockSurface** — fires `onDidActivePanelChange` events that the provider bridges
+- **useKeybinding** — uses `when` predicates gated on `activeViewId`
+- **useCommandRegistry** — commands can filter based on which view is active

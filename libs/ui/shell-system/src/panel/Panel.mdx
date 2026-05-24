@@ -1,0 +1,42 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Primitives vNext/Shell System/Panel/Docs" />
+
+# Panel
+
+Chrome container for shell regions and standalone surfaces.
+
+## What problem does it solve?
+
+UI regions need consistent visual chrome: a header with title, optional icon, and action buttons; a scrollable body area; and visual tone differentiation (default, muted, accent). Panel provides this compound structure so every region looks and behaves the same without per-region CSS.
+
+## When and how to use it
+
+Use Panel inside Shell regions, SplitSurface panes, or standalone. The compound API is `Panel > Panel.Header + Panel.Body`.
+
+```tsx
+<Panel tone="default">
+  <Panel.Header title="Explorer" icon={<Folder />} actions={<PanelAction icon={<Gear />} aria-label="Settings" />} />
+  <Panel.Body>Content here</Panel.Body>
+</Panel>
+```
+
+**Tones:**
+- `default` — standard surface
+- `muted` — recessed/secondary (terminals, output)
+- `accent` — emphasis/attention
+
+**Body options:**
+- `flush` — removes padding for edge-to-edge content (canvases, maps)
+- `noScroll` — disables overflow for fixed-size content
+
+## Current usage
+
+Used in every Shell region across the World Builder Edition. Also used inside DockSurface panels, SplitSurface panes, and standalone inspector/settings surfaces.
+
+## Related components
+
+- **Shell** — Panel fills Shell regions
+- **PanelAction** — icon-only button for header actions
+- **Toolbar** — can be embedded in the Panel.Header actions slot
+- **DockSurface** — tool panels typically contain a Panel

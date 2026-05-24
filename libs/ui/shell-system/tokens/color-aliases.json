@@ -25,6 +25,8 @@
   "tone-accent-bg":  { "value": "{bg-2-color}", "type": "color" },
   "tone-accent-fg":  { "value": "{accent-color}", "type": "color" },
 
+  "destructive-color": { "value": "hsl(var(--shell-destructive))", "type": "color", "comment": "Destructive action color — delete, remove, discard. Distinct from status-err (system error state)." },
+
   "status-info-color": { "value": "hsl(var(--shell-status-info))", "type": "color" },
   "status-warn-color": { "value": "hsl(var(--shell-status-warn))", "type": "color" },
   "status-err-color":  { "value": "hsl(var(--shell-status-err))", "type": "color" },

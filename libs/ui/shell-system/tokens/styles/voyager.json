@@ -4,6 +4,7 @@
   "radius-surface": { "value": "0",   "type": "dimension", "comment": "Outer surfaces — Shell + Region edges stay sharp" },
   "radius-input":   { "value": "3px", "type": "dimension", "comment": "Input/button rounding" },
   "radius-chip":    { "value": "4px", "type": "dimension", "comment": "Chip / tab-group / badge rounding" },
+  "radius-popup":   { "value": "6px", "type": "dimension", "comment": "Popup surface rounding — dialog, toast, tooltip, sheet" },
 
   "pad-2xs": { "value": "{space-2}",  "type": "dimension", "comment": "Backward-compat alias; prefer --shell-space-2 (deprecated in v0.2)" },
   "pad-xs":  { "value": "{space-4}",  "type": "dimension", "comment": "Backward-compat alias; prefer --shell-space-4" },

@@ -3,6 +3,15 @@
     "cosmos-orchestrator": {
       "command": "node",
       "args": ["tools/mcp-orchestrator/dist/server.js"]
+    },
+    "nx-mcp": {
+      "command": "npx",
+      "args": ["nx", "mcp"]
+    },
+    "storybook-mcp": {
+      "type": "http",
+      "url": "http://localhost:6006/mcp",
+      "note": "Only available when Storybook is running: pnpm nx storybook storybook-host"
     }
   }
 }

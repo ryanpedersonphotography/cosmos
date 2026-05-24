@@ -1,0 +1,40 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Primitives vNext/Shell System/Shell/Docs" />
+
+# Shell
+
+The 6-region IDE-style layout container for the Cosmos workspace.
+
+## What problem does it solve?
+
+Applications need a consistent structural layout with resizable regions (top bar, left sidebar, center editor, right inspector, bottom panel, footer status bar) that can be collapsed, resized, and persisted. Shell provides this as a single compound component without requiring manual CSS grid management.
+
+## When and how to use it
+
+Use Shell as the outermost layout container in any Cosmos app. It wraps the entire viewport and provides named region slots. Each region is optional — omit slots you don't need.
+
+```tsx
+<Shell sizes={sizes} collapsed={collapsed} onSizesChange={setSizes} onCollapsedChange={setCollapsed}>
+  <Shell.Top><Toolbar>...</Toolbar></Shell.Top>
+  <Shell.Left><Panel>...</Panel></Shell.Left>
+  <Shell.Center><DockSurface>...</DockSurface></Shell.Center>
+  <Shell.Right><Panel>...</Panel></Shell.Right>
+  <Shell.Bottom><Panel tone="muted">...</Panel></Shell.Bottom>
+  <Shell.Footer><Toolbar>...</Toolbar></Shell.Footer>
+</Shell>
+```
+
+Persist layout with `useLocalStorageLayout`. Apply theme classes directly on the Shell element: `shell-theme-default shell-mode-dark shell-style-voyager`.
+
+## Current usage
+
+World Builder Edition uses Shell as the app root in `apps/world-builder-edition/src/app/app.tsx`.
+
+## Related components
+
+- **Panel** — fills Shell regions with chrome (header, body, actions)
+- **DockSurface** — tabbed/floating panels inside Shell.Center
+- **SplitSurface** — multi-pane splits inside any Shell region
+- **Toolbar** — top bar and footer bar content
+- **useLocalStorageLayout** — persists Shell sizes and collapsed state

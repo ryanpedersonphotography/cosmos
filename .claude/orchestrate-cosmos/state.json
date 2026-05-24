@@ -1,116 +1,61 @@
 {
-  "_comment": "Initial orchestrator state for the Cosmos NX monorepo execution plan. Copy to /Users/ryanpederson/Cosmos/cosmos/.claude/orchestrate-cosmos/state.json on first run. Phase 0's Executor handles this copy.",
   "schema_version": 1,
   "harness": "orchestrate-cosmos",
   "harness_version": "v1",
-  "spec_path": "/Users/ryanpederson/Cosmos/shell-system/docs/cosmos-monorepo-execution-plan.md",
   "workspace_path": "/Users/ryanpederson/Cosmos/cosmos",
-  "prestaged_path": "/Users/ryanpederson/Cosmos/shell-system/docs/cosmos-prestaged",
-  "started_at": null,
-  "last_updated": null,
-  "template_versions": {
-    "executor": "v1",
-    "smoke-tester": "v1",
-    "critic": "v1",
-    "troubleshooter": "v1",
-    "integrator": "v1",
-    "reflection": "v1",
-    "probe": "v1",
-    "amender": "v1"
-  },
-  "policy": {
-    "auto_amend_threshold": 3,
-    "max_troubleshooter_invocations_per_phase": 3,
-    "smoke_test_retry_on_flake": 2
-  },
+  "started_at": "2026-05-20T03:30:00Z",
+  "last_updated": "2026-05-20T06:30:00Z",
+  "finished_at": "2026-05-20T06:30:00Z",
   "phases": [
     {
       "id": "0",
-      "title": "Foundation decisions + AGENTS.md commit",
-      "status": "pending",
-      "deps": [],
-      "probes": [],
-      "log": [],
-      "smoke_test_path": "/Users/ryanpederson/Cosmos/shell-system/docs/cosmos-prestaged/smoke-tests/phase-0.sh"
+      "status": "completed",
+      "commit": "d5d619a",
+      "troubleshooter_invocations": 1
     },
     {
       "id": "1",
-      "title": "NX workspace bootstrap + shell-system port",
-      "status": "pending",
-      "deps": ["0"],
-      "probes": [
-        {
-          "id": "shell-system-source-state",
-          "prompt": "Verify /Users/ryanpederson/Cosmos/shell-system/src/index.ts exists and lists shell-system's public exports. Return the count of top-level exports and confirm the file is in a buildable state (no obvious in-progress refactor markers)."
-        }
-      ],
-      "log": [],
-      "smoke_test_path": "/Users/ryanpederson/Cosmos/shell-system/docs/cosmos-prestaged/smoke-tests/phase-1.sh"
+      "status": "completed",
+      "commit": "fe3dddc",
+      "troubleshooter_invocations": 3
     },
     {
       "id": "2",
-      "title": "NX MCP install + AGENTS.md refresh (partial — verification gate is manual)",
-      "status": "pending",
-      "deps": ["1"],
-      "probes": [
-        {
-          "id": "nx-mcp-package-name",
-          "prompt": "Check what npm package provides the NX MCP server in 2026. Try in this order: (a) `pnpm view @nx/mcp version` (b) `pnpm view @nx/mcp-server version` (c) search npm registry for 'nx mcp'. Return the canonical package name + latest version. If none found, return 'NOT_FOUND' and the orchestrator will fall back to documentation-only Phase 2."
-        }
-      ],
-      "autonomous_boundary": "halt_after_install",
-      "log": [],
-      "smoke_test_path": "/Users/ryanpederson/Cosmos/shell-system/docs/cosmos-prestaged/smoke-tests/phase-2.sh"
+      "status": "pending-manual-verification",
+      "commit": "c80c3e0",
+      "troubleshooter_invocations": 0
     },
     {
       "id": "3",
-      "title": "App skeleton + tool registry mounted",
-      "status": "pending",
-      "deps": ["1"],
-      "probes": [],
-      "log": [],
-      "smoke_test_path": "/Users/ryanpederson/Cosmos/cosmos/.claude/orchestrate-cosmos/smoke-tests/phase-3.sh"
+      "status": "completed",
+      "commit": "cae8cc0",
+      "troubleshooter_invocations": 0
     },
     {
       "id": "4",
-      "title": "First tool lib (notes-scratchpad)",
-      "status": "pending",
-      "deps": ["3"],
-      "probes": [],
-      "log": [],
-      "smoke_test_path": "/Users/ryanpederson/Cosmos/cosmos/.claude/orchestrate-cosmos/smoke-tests/phase-4.sh"
+      "status": "completed",
+      "commit": "418cc08",
+      "troubleshooter_invocations": 1
     },
     {
       "id": "5",
-      "title": "React Flow node map tool",
-      "status": "pending",
-      "deps": ["3"],
-      "probes": [
-        {
-          "id": "react-flow-version",
-          "prompt": "Check the latest @xyflow/react version available on npm. Return version string. We expect v12+; if older only, return version with note about API differences."
-        }
-      ],
-      "log": [],
-      "smoke_test_path": "/Users/ryanpederson/Cosmos/cosmos/.claude/orchestrate-cosmos/smoke-tests/phase-5.sh"
+      "status": "completed",
+      "commit": "6369e35",
+      "troubleshooter_invocations": 0
     },
     {
       "id": "6",
-      "title": "Tool ecosystem polish (third tool + layout persistence + vault sync)",
-      "status": "pending",
-      "deps": ["4", "5"],
-      "probes": [],
-      "log": [],
-      "smoke_test_path": "/Users/ryanpederson/Cosmos/cosmos/.claude/orchestrate-cosmos/smoke-tests/phase-6.sh"
+      "status": "completed",
+      "commit": "eea0240",
+      "troubleshooter_invocations": 0
     }
   ],
-  "failure_patterns": [],
   "summary": {
-    "completed": 0,
+    "completed": 6,
     "needs_attention": 0,
     "blocked": 0,
-    "pending_manual_verification": 0,
+    "pending_manual_verification": 1,
     "in_progress": 0,
-    "pending": 7
+    "pending": 0
   }
 }

@@ -16,7 +16,7 @@
   bottom: 0;
   left: 0;
   z-index: var(--shell-z-modal);
-  background: rgba(0, 0, 0, var(--shell-dialog-backdrop-alpha));
+  background: var(--shell-scrim-color);
   transition-property: opacity;
 }
 
@@ -31,7 +31,7 @@
   background: var(--shell-bg-1-color);
   color: var(--shell-fg-color);
   border: 1px solid var(--shell-border-color);
-  border-radius: var(--shell-space-6);
+  border-radius: var(--shell-radius-popup);
   box-shadow: var(--shell-dialog-elevation);
   transition-property: transform, opacity;
   outline: none;

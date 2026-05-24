@@ -1,0 +1,270 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Foundations/Tokens/Components" />
+
+# Component Tokens
+
+Component geometry tokens define structural dimensions, spacing, and visual effects for
+shell-system primitives. These are **foundation** tokens defined at `:root` in `foundation.css`.
+They provide sensible defaults that consumers can override via the `style` prop.
+
+## Dialog
+
+<table>
+  <thead>
+    <tr>
+      <th>Token</th>
+      <th>Value</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--shell-dialog-backdrop-alpha</code></td>
+      <td><code>0.5</code></td>
+      <td>Backdrop dimming alpha (0--1). Midpoint between barely-there and opaque-feeling.</td>
+    </tr>
+    <tr>
+      <td><code>--shell-dialog-max-width</code></td>
+      <td><code>480px</code></td>
+      <td>Container max-width. Sized for typical confirm/alert content.</td>
+    </tr>
+    <tr>
+      <td><code>--shell-dialog-padding</code></td>
+      <td><code>24px</code></td>
+      <td>Container inner padding (matches <code>--shell-space-24</code>).</td>
+    </tr>
+    <tr>
+      <td><code>--shell-dialog-elevation</code></td>
+      <td><code>0 16px 48px rgba(0, 0, 0, 0.32)</code></td>
+      <td>Drop-shadow. Stronger than toast since the dialog floats above a backdrop.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Toast
+
+<table>
+  <thead>
+    <tr>
+      <th>Token</th>
+      <th>Value</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--shell-toast-width</code></td>
+      <td><code>320px</code></td>
+      <td>Toaster container width.</td>
+    </tr>
+    <tr>
+      <td><code>--shell-toast-gap</code></td>
+      <td><code>8px</code></td>
+      <td>Vertical gap between stacked toasts.</td>
+    </tr>
+    <tr>
+      <td><code>--shell-toast-slide-distance</code></td>
+      <td><code>16px</code></td>
+      <td>Slide-in offset for enter/exit transform (Y axis).</td>
+    </tr>
+    <tr>
+      <td><code>--shell-toast-stack-max</code></td>
+      <td><code>3</code></td>
+      <td>Maximum visible toasts in the queue.</td>
+    </tr>
+    <tr>
+      <td><code>--shell-toast-duration</code></td>
+      <td><code>5000ms</code></td>
+      <td>Auto-dismiss timeout. WCAG 2.1 timing-adjustable threshold.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Tooltip
+
+<table>
+  <thead>
+    <tr>
+      <th>Token</th>
+      <th>Value</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--shell-tooltip-offset</code></td>
+      <td><code>8px</code></td>
+      <td>Gap between trigger and tooltip along the placement axis.</td>
+    </tr>
+    <tr>
+      <td><code>--shell-tooltip-max-width</code></td>
+      <td><code>240px</code></td>
+      <td>Tooltip container max-width. Sized for short helper text.</td>
+    </tr>
+    <tr>
+      <td><code>--shell-tooltip-padding</code></td>
+      <td><code>6px 8px</code></td>
+      <td>Tooltip inner padding (vertical 6 / horizontal 8).</td>
+    </tr>
+    <tr>
+      <td><code>--shell-tooltip-elevation</code></td>
+      <td><code>0 2px 8px rgba(0, 0, 0, 0.24)</code></td>
+      <td>Drop-shadow. Lighter than dialog and toast.</td>
+    </tr>
+    <tr>
+      <td><code>--shell-tooltip-show-delay</code></td>
+      <td><code>400ms</code></td>
+      <td>Hover show-delay. Dampens accidental-hover flicker.</td>
+    </tr>
+    <tr>
+      <td><code>--shell-tooltip-hide-delay</code></td>
+      <td><code>100ms</code></td>
+      <td>Hover hide-delay. Window for cursor slide-across without re-trigger.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Card
+
+<table>
+  <thead>
+    <tr>
+      <th>Token</th>
+      <th>Value</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--shell-card-radius</code></td>
+      <td><code>6px</code></td>
+      <td>Corner radius. Slightly larger than input radius for visual weight.</td>
+    </tr>
+    <tr>
+      <td><code>--shell-card-padding-sm</code></td>
+      <td><code>8px</code></td>
+      <td>Inner padding -- small variant (compact info cards, dense lists).</td>
+    </tr>
+    <tr>
+      <td><code>--shell-card-padding</code></td>
+      <td><code>12px</code></td>
+      <td>Inner padding -- default variant.</td>
+    </tr>
+    <tr>
+      <td><code>--shell-card-padding-lg</code></td>
+      <td><code>16px</code></td>
+      <td>Inner padding -- large variant (feature cards, hero content).</td>
+    </tr>
+    <tr>
+      <td><code>--shell-card-shadow-0</code></td>
+      <td><code>none</code></td>
+      <td>Elevation level 0 -- flat, no shadow (default variant).</td>
+    </tr>
+    <tr>
+      <td><code>--shell-card-shadow-1</code></td>
+      <td><code>0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.08)</code></td>
+      <td>Elevation level 1 -- subtle lift (outlined variant hover).</td>
+    </tr>
+    <tr>
+      <td><code>--shell-card-shadow-2</code></td>
+      <td><code>0 4px 12px rgba(0,0,0,0.15), 0 2px 4px rgba(0,0,0,0.1)</code></td>
+      <td>Elevation level 2 -- elevated variant.</td>
+    </tr>
+    <tr>
+      <td><code>--shell-card-border</code></td>
+      <td><code>1px</code></td>
+      <td>Card border width.</td>
+    </tr>
+    <tr>
+      <td><code>--shell-card-gap</code></td>
+      <td><code>8px</code></td>
+      <td>Internal gap between card sub-components (header, content, footer).</td>
+    </tr>
+  </tbody>
+</table>
+
+## Kanban
+
+<table>
+  <thead>
+    <tr>
+      <th>Token</th>
+      <th>Value</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--shell-kanban-column-width</code></td>
+      <td><code>280px</code></td>
+      <td>Column default width.</td>
+    </tr>
+    <tr>
+      <td><code>--shell-kanban-column-gap</code></td>
+      <td><code>12px</code></td>
+      <td>Gap between kanban columns.</td>
+    </tr>
+    <tr>
+      <td><code>--shell-kanban-card-gap</code></td>
+      <td><code>8px</code></td>
+      <td>Vertical gap between cards within a column.</td>
+    </tr>
+    <tr>
+      <td><code>--shell-kanban-column-radius</code></td>
+      <td><code>6px</code></td>
+      <td>Column container corner radius.</td>
+    </tr>
+    <tr>
+      <td><code>--shell-kanban-column-padding</code></td>
+      <td><code>8px</code></td>
+      <td>Column container inner padding.</td>
+    </tr>
+    <tr>
+      <td><code>--shell-kanban-header-height</code></td>
+      <td><code>36px</code></td>
+      <td>Column header min-height.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Drop Indicator
+
+<table>
+  <thead>
+    <tr>
+      <th>Token</th>
+      <th>Value</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--shell-drop-indicator-thickness</code></td>
+      <td><code>2px</code></td>
+      <td>Drop indicator line thickness.</td>
+    </tr>
+    <tr>
+      <td><code>--shell-drop-indicator-offset</code></td>
+      <td><code>-1px</code></td>
+      <td>Drop indicator offset from edge.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Usage
+
+Component tokens are consumed internally by their respective primitives but can be
+overridden at the consumer level:
+
+```css
+/* Override dialog width for a wide-content dialog */
+.my-wide-dialog {
+  --shell-dialog-max-width: 720px;
+}
+
+/* Tighter card padding for a dense layout */
+.dense-grid .card {
+  --shell-card-padding: var(--shell-card-padding-sm);
+}
+```

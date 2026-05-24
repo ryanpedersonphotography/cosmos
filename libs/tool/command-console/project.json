@@ -1,0 +1,9 @@
+{
+  "name": "command-console",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/tool/command-console/src",
+  "projectType": "library",
+  "tags": ["type:tool", "scope:command-console"],
+  "// targets": "to see all targets run: nx show project command-console --web",
+  "targets": {}
+}

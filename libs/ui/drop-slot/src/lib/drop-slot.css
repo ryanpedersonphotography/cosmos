@@ -1,0 +1,30 @@
+/* DropSlot — typed drop target */
+
+.shell-drop-slot {
+  position: relative;
+  min-height: 48px;
+  border: 1px dashed var(--shell-border-color);
+  border-radius: var(--shell-card-radius);
+  padding: var(--shell-space-8);
+  transition:
+    border-color var(--shell-dur-fast) var(--shell-ease),
+    background-color var(--shell-dur-fast) var(--shell-ease);
+}
+
+.shell-drop-slot[data-over='true'][data-can-drop='true'] {
+  border-color: hsl(var(--shell-accent));
+  border-style: solid;
+  background: hsl(var(--shell-accent) / 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell-drop-slot {
+    transition: none;
+  }
+}
+
+.shell-drop-slot[data-over='true'][data-rejected='true'] {
+  border-color: var(--shell-destructive-color);
+  border-style: solid;
+  background: color-mix(in srgb, var(--shell-destructive-color) 8%, transparent);
+}

@@ -28,7 +28,16 @@
         "libs/tool/notes-scratchpad/src/index.ts"
       ],
       "@cosmos/tool-node-map": ["libs/tool/node-map/src/index.ts"],
-      "@cosmos/tool-markdown-preview": ["libs/tool/markdown-preview/src/index.ts"]
+      "@cosmos/tool-markdown-preview": [
+        "libs/tool/markdown-preview/src/index.ts"
+      ],
+      "@cosmos/tree-view": ["./libs/ui/tree-view/src/index.ts"],
+      "@cosmos/card": ["./libs/ui/card/src/index.ts"],
+      "@cosmos/kanban-board": ["./libs/ui/kanban-board/src/index.ts"],
+      "@cosmos/drop-slot": ["./libs/ui/drop-slot/src/index.ts"],
+      "@cosmos/tool-beat-board": ["./libs/tool/beat-board/src/index.ts"],
+      "@cosmos/tool-command-console": ["./libs/tool/command-console/src/index.ts"],
+      "@cosmos/tool-prose-editor": ["./libs/tool/prose-editor/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp", ".nx", "dist"]

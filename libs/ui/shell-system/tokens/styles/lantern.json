@@ -3,6 +3,7 @@
 
   "radius-input": { "value": "4px", "type": "dimension", "comment": "Softer than Voyager (3px), less than Meadow (6px)" },
   "radius-chip":  { "value": "5px", "type": "dimension", "comment": "Slightly soft chips" },
+  "radius-popup": { "value": "6px", "type": "dimension", "comment": "Popup surface rounding — matches Voyager baseline" },
 
   "size-header":       { "value": "{space-24}", "type": "dimension" },
   "size-toolbar":      { "value": "{space-28}", "type": "dimension" },

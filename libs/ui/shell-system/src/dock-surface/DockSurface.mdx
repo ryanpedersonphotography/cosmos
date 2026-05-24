@@ -1,0 +1,49 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Primitives vNext/Shell System/DockSurface/Docs" />
+
+# DockSurface
+
+Tabbed, split, and floating panel layout for the workspace center.
+
+## What problem does it solve?
+
+IDE-style applications need a docking panel system where users can arrange tool panels in tabs, split groups, and floating windows — with layout serialization so the workspace persists across sessions. DockSurface wraps dockview-react behind a Cosmos-native API and manages the tool registry, instanceId injection, layout dedup, and token-based theming.
+
+## When and how to use it
+
+Mount DockSurface inside `Shell.Center`. Pass a tools registry (flat `Record<string, DockTool>`) and either a declarative `initialLayout` (array of `DockPanelSpec`) or a controlled `layout` (serialized dockview JSON).
+
+```tsx
+<DockSurface
+  tools={tools.tools}
+  initialLayout={[
+    { id: 'editor-1', toolId: 'prose-editor', title: 'Chapter 1' },
+    { id: 'map-1', toolId: 'node-map', title: 'World Map', position: { referencePanel: 'editor-1', direction: 'right' } },
+  ]}
+  onLayoutChange={saveLayout}
+  onReady={setDockApi}
+/>
+```
+
+**Key concepts:**
+- **instanceId injection** — DockSurface auto-injects `instanceId` (panel's unique ID) into each tool's `params` for storage isolation
+- **Layout serialization** — `layout` prop accepts `DockviewApi.toJSON()` output; structural dedup prevents infinite loops
+- **Token bridge** — `dockviewTokenBridge` (default true) applies `.shell-dockview-theme` class mapping `--dv-*` vars to `--shell-*` tokens
+- **Imperative API** — `addDockPanel()` and `replaceDockPanel()` helpers for runtime panel management
+
+## Known gap
+
+DockSurface does not currently catch corrupt persisted layouts. If `fromJSON` receives invalid data, dockview throws "root must be of type branch". The component needs a try/catch fallback to empty layout before graduating to `stable`. See the CorruptLayoutFallback story.
+
+## Current usage
+
+World Builder Edition mounts DockSurface in Shell.Center with 6 registered tools. Layout persists via `useLocalStorageLayout`.
+
+## Related components
+
+- **Shell** — DockSurface lives inside Shell.Center
+- **Panel** — tool panels typically render a Panel inside their component
+- **AddToolMenu** — picker for adding panels via `addDockPanel()`
+- **ToolHost** — standalone tool renderer (outside DockSurface)
+- **createToolRegistry / defineTool** — factory functions for building the tools registry

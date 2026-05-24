@@ -1,0 +1,40 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Tools vNext/NodeMap/Docs" />
+
+# NodeMap
+
+Visual entity graph editor for world-building.
+
+## What problem does it solve?
+
+World-building requires a spatial canvas for connecting scenes, characters, and locations. NodeMap wraps @xyflow/react (React Flow) behind a Cosmos-native component that provides typed entity nodes, a drag-from-palette creation flow, edge connections, and per-instance state persistence via `useVersionedStorage`.
+
+## When and how to use it
+
+Mount as a tool panel inside DockSurface or standalone.
+
+```tsx
+<NodeMapComponent params={{
+  instanceId: 'world-map-1',
+  initialNodes: [...],
+  initialEdges: [...],
+}} />
+```
+
+**Entity types:** `scene`, `character`, `location` — each renders a typed entity node with drop slots for relationships.
+
+**State:** Managed internally via `useVersionedStorage` keyed by `instanceId`. Two instances of NodeMap have fully isolated state.
+
+**Palette:** Sidebar palette provides drag sources for each entity type. Drop on the canvas to create nodes at the drop position.
+
+## Current usage
+
+World Builder Edition registers NodeMap as a tool via `nodeMapTool` descriptor. Mounted in DockSurface panels.
+
+## Related components
+
+- **DockSurface** — hosts NodeMap as a docked/tabbed panel
+- **DropSlot** — entity nodes use drop slots for relationship fields
+- **CommandConsole** — can execute graph-related commands
+- **useVersionedStorage** — persists graph state per instance

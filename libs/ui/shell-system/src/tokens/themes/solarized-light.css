@@ -1,0 +1,115 @@
+/**
+ * shell-system tokens — generated from tokens/*.json by style-dictionary.
+ * Do NOT hand-edit. Run `pnpm tokens` to regenerate after changing JSON sources.
+ * 
+ * Solarized theme — light mode. Based on Ethan Schoonover's palette.
+ */
+
+.shell-theme-solarized.shell-mode-light {
+  --shell-system-shadow-float: 0 6px 24px hsl(0 0% 0% / 0.5);
+  --shell-system-shadow-scrim-color: hsl(0 0% 0% / 0.4);
+  --shell-system-status-destructive-color: hsl(var(--shell-system-status-destructive));
+  --shell-system-status-destructive: 1 75% 48%;
+  --shell-system-status-err-color: hsl(var(--shell-system-status-err));
+  --shell-system-status-err: 1 71% 52%;
+  --shell-system-status-info-color: hsl(var(--shell-system-status-info));
+  --shell-system-status-info: 175 59% 40%;
+  --shell-system-status-ok-color: hsl(var(--shell-system-status-ok));
+  --shell-system-status-ok: 68 100% 30%;
+  --shell-system-status-warn-color: hsl(var(--shell-system-status-warn));
+  --shell-system-status-warn: 45 100% 35%;
+  --shell-system-surface-accent-color: hsl(var(--shell-system-surface-accent));
+  --shell-system-surface-accent-line: hsl(var(--shell-system-surface-accent) / 0.45);
+  --shell-system-surface-accent-soft: hsl(var(--shell-system-surface-accent) / 0.14);
+  --shell-system-surface-accent: 205 69% 49%;
+  --shell-system-surface-bg-0: 44 87% 94%;
+  --shell-system-surface-bg-1: 44 44% 88%;
+  --shell-system-surface-bg-2: 44 30% 83%;
+  --shell-system-surface-bg-3: 44 22% 78%;
+  --shell-system-surface-bg-4: 44 16% 72%;
+  --shell-system-surface-bg-color-0: hsl(var(--shell-system-surface-bg-0));
+  --shell-system-surface-bg-color-1: hsl(var(--shell-system-surface-bg-1));
+  --shell-system-surface-bg-color-2: hsl(var(--shell-system-surface-bg-2));
+  --shell-system-surface-bg-color-3: hsl(var(--shell-system-surface-bg-3));
+  --shell-system-surface-bg-color-4: hsl(var(--shell-system-surface-bg-4));
+  --shell-system-surface-border-bright: 44 10% 62%;
+  --shell-system-surface-border-color-bright: hsl(var(--shell-system-surface-border-bright));
+  --shell-system-surface-border-color-strong: hsl(var(--shell-system-surface-border-strong));
+  --shell-system-surface-border-color: hsl(var(--shell-system-surface-border));
+  --shell-system-surface-border-strong: 44 14% 72%;
+  --shell-system-surface-border: 44 20% 82%;
+  --shell-system-surface-fg-color-dim: hsl(var(--shell-system-surface-fg-dim));
+  --shell-system-surface-fg-color-faint: hsl(var(--shell-system-surface-fg-faint));
+  --shell-system-surface-fg-color-muted: hsl(var(--shell-system-surface-fg-muted));
+  --shell-system-surface-fg-color: hsl(var(--shell-system-surface-fg));
+  --shell-system-surface-fg-dim: 186 8% 55%;
+  --shell-system-surface-fg-faint: 180 7% 60%;
+  --shell-system-surface-fg-muted: 195 12% 46%;
+  --shell-system-surface-fg: 194 14% 40%;
+  --shell-system-surface-tab-color-cyan: hsl(var(--shell-system-surface-tab-cyan));
+  --shell-system-surface-tab-color-pink: hsl(var(--shell-system-surface-tab-pink));
+  --shell-system-surface-tab-color-purple: hsl(var(--shell-system-surface-tab-purple));
+  --shell-system-surface-tab-cyan: 175 59% 40%;
+  --shell-system-surface-tab-pink: 331 64% 52%;
+  --shell-system-surface-tab-purple: 237 45% 60%;
+  --shell-system-tone-bg-accent: var(--shell-system-surface-bg-color-2);
+  --shell-system-tone-bg-default: var(--shell-system-surface-bg-color-2);
+  --shell-system-tone-bg-muted: var(--shell-system-surface-bg-color-1);
+  --shell-system-tone-fg-accent: var(--shell-system-surface-accent-color);
+  --shell-system-tone-fg-default: var(--shell-system-surface-fg-color);
+  --shell-system-tone-fg-muted: var(--shell-system-surface-fg-color-muted);
+
+  /* v1 backward-compatible aliases */
+  --shell-accent-color: var(--shell-system-surface-accent-color);
+  --shell-accent-line: var(--shell-system-surface-accent-line);
+  --shell-accent-soft: var(--shell-system-surface-accent-soft);
+  --shell-accent: var(--shell-system-surface-accent);
+  --shell-bg-0-color: var(--shell-system-surface-bg-color-0);
+  --shell-bg-0: var(--shell-system-surface-bg-0);
+  --shell-bg-1-color: var(--shell-system-surface-bg-color-1);
+  --shell-bg-1: var(--shell-system-surface-bg-1);
+  --shell-bg-2-color: var(--shell-system-surface-bg-color-2);
+  --shell-bg-2: var(--shell-system-surface-bg-2);
+  --shell-bg-3-color: var(--shell-system-surface-bg-color-3);
+  --shell-bg-3: var(--shell-system-surface-bg-3);
+  --shell-bg-4-color: var(--shell-system-surface-bg-color-4);
+  --shell-bg-4: var(--shell-system-surface-bg-4);
+  --shell-border-bright-color: var(--shell-system-surface-border-color-bright);
+  --shell-border-bright: var(--shell-system-surface-border-bright);
+  --shell-border-color: var(--shell-system-surface-border-color);
+  --shell-border-strong-color: var(--shell-system-surface-border-color-strong);
+  --shell-border-strong: var(--shell-system-surface-border-strong);
+  --shell-border: var(--shell-system-surface-border);
+  --shell-destructive-color: var(--shell-system-status-destructive-color);
+  --shell-destructive: var(--shell-system-status-destructive);
+  --shell-fg-color: var(--shell-system-surface-fg-color);
+  --shell-fg-dim-color: var(--shell-system-surface-fg-color-dim);
+  --shell-fg-dim: var(--shell-system-surface-fg-dim);
+  --shell-fg-faint-color: var(--shell-system-surface-fg-color-faint);
+  --shell-fg-faint: var(--shell-system-surface-fg-faint);
+  --shell-fg-muted-color: var(--shell-system-surface-fg-color-muted);
+  --shell-fg-muted: var(--shell-system-surface-fg-muted);
+  --shell-fg: var(--shell-system-surface-fg);
+  --shell-scrim-color: var(--shell-system-shadow-scrim-color);
+  --shell-shadow-float: var(--shell-system-shadow-float);
+  --shell-status-err-color: var(--shell-system-status-err-color);
+  --shell-status-err: var(--shell-system-status-err);
+  --shell-status-info-color: var(--shell-system-status-info-color);
+  --shell-status-info: var(--shell-system-status-info);
+  --shell-status-ok-color: var(--shell-system-status-ok-color);
+  --shell-status-ok: var(--shell-system-status-ok);
+  --shell-status-warn-color: var(--shell-system-status-warn-color);
+  --shell-status-warn: var(--shell-system-status-warn);
+  --shell-tab-group-cyan-color: var(--shell-system-surface-tab-color-cyan);
+  --shell-tab-group-cyan: var(--shell-system-surface-tab-cyan);
+  --shell-tab-group-pink-color: var(--shell-system-surface-tab-color-pink);
+  --shell-tab-group-pink: var(--shell-system-surface-tab-pink);
+  --shell-tab-group-purple-color: var(--shell-system-surface-tab-color-purple);
+  --shell-tab-group-purple: var(--shell-system-surface-tab-purple);
+  --shell-tone-accent-bg: var(--shell-system-tone-bg-accent);
+  --shell-tone-accent-fg: var(--shell-system-tone-fg-accent);
+  --shell-tone-default-bg: var(--shell-system-tone-bg-default);
+  --shell-tone-default-fg: var(--shell-system-tone-fg-default);
+  --shell-tone-muted-bg: var(--shell-system-tone-bg-muted);
+  --shell-tone-muted-fg: var(--shell-system-tone-fg-muted);
+}

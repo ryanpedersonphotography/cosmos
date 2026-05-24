@@ -1,24 +1,33 @@
 import type { Node, Edge } from '@xyflow/react';
 
+export type EntityKind = 'scene' | 'character' | 'location';
+
+export interface Entity {
+  id: string;
+  name: string;
+  kind: EntityKind;
+}
+
+export type NodeMapNodeData =
+  | { nodeKind: 'default'; label: string }
+  | {
+      nodeKind: 'entity';
+      entityKind: EntityKind;
+      label: string;
+      scene: Entity | null;
+      characters: Entity[];
+      location: Entity | null;
+    };
+
+export type NodeMapNode = Node<NodeMapNodeData>;
+
 export interface NodeMapParams {
-  /**
-   * Initial nodes seed. Once the user modifies the graph, the persisted
-   * state (per-instance via useVersionedStorage) takes precedence.
-   */
-  initialNodes?: Node[];
-
-  /** Initial edges seed. Same precedence semantics as initialNodes. */
+  initialNodes?: NodeMapNode[];
   initialEdges?: Edge[];
-
-  /**
-   * Per-panel-instance id. Provided by the dock. Used as the
-   * useVersionedStorage key suffix so two NodeMap instances don't stomp.
-   */
   instanceId: string;
 }
 
-/** State persisted to localStorage. Versioned so future schema changes can migrate cleanly. */
 export interface NodeMapState {
-  nodes: Node[];
+  nodes: NodeMapNode[];
   edges: Edge[];
 }

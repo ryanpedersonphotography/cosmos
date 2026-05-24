@@ -1,0 +1,26 @@
+{
+  "name": "storybook-host",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/storybook-host/src",
+  "projectType": "application",
+  "tags": ["type:app", "scope:storybook"],
+  "// targets": "to see all targets run: nx show project storybook-host --web",
+  "targets": {
+    "storybook": {
+      "continuous": true,
+      "options": {
+        "cwd": "apps/storybook-host",
+        "command": "storybook dev -p 6006"
+      },
+      "executor": "nx:run-commands"
+    },
+    "test-storybook": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "vitest --config apps/storybook-host/vitest.storybook.config.ts --project=storybook",
+        "cwd": "{workspaceRoot}"
+      }
+    }
+  },
+  "implicitDependencies": ["shell-system", "tree-view", "card", "kanban-board", "drop-slot", "node-map", "beat-board", "command-console", "prose-editor", "markdown-preview", "notes-scratchpad"]
+}

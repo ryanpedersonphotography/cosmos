@@ -1,0 +1,23 @@
+{
+  "name": "shell-system",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/ui/shell-system/src",
+  "projectType": "library",
+  "tags": ["type:ui", "scope:shared"],
+  "targets": {
+    "check-tokens": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node libs/ui/shell-system/scripts/check-shell-tokens.mjs",
+        "cwd": "{workspaceRoot}"
+      }
+    },
+    "check-tokens-strict": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node libs/ui/shell-system/scripts/check-token-strict.mjs",
+        "cwd": "{workspaceRoot}"
+      }
+    }
+  }
+}

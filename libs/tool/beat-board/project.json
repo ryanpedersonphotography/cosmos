@@ -1,0 +1,9 @@
+{
+  "name": "beat-board",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/tool/beat-board/src",
+  "projectType": "library",
+  "tags": ["type:tool", "scope:beat-board"],
+  "// targets": "to see all targets run: nx show project beat-board --web",
+  "targets": {}
+}

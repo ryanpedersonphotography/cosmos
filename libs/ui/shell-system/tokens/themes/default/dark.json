@@ -19,6 +19,7 @@
   "status-info": { "value": "202 45% 61%", "type": "dimension" },
   "status-warn": { "value": "41 64% 53%",  "type": "dimension" },
   "status-err":  { "value": "0 45% 61%",   "type": "dimension" },
+  "destructive": { "value": "0 72% 51%",   "type": "dimension", "comment": "Destructive action accent — delete, remove, discard" },
   "status-ok":   { "value": "102 25% 54%", "type": "dimension" },
 
   "tab-group-pink":   { "value": "326 41% 64%", "type": "dimension" },

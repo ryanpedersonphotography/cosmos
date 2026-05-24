@@ -1,0 +1,49 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Primitives vNext/UI/TreeView/Docs" />
+
+# TreeView
+
+A headless, accessible tree component for hierarchical data — file explorers, outlines, world-building entity trees.
+
+## What problem does it solve?
+
+Hierarchical data (file trees, document outlines, entity graphs) needs expand/collapse, keyboard navigation (arrow keys, Home, End), multi-select, and ARIA tree semantics. Implementing this from scratch is error-prone. TreeView provides the state management and accessibility primitives as a render-prop, leaving visual rendering to the consumer.
+
+## When and how to use it
+
+TreeView is headless — it manages state and a11y, you render the nodes. Pass `nodes` as `TreeNode[]` and render via the children render-prop.
+
+```tsx
+import { TreeView, type TreeNode } from '@cosmos/tree-view';
+
+const files: TreeNode[] = [
+  { id: 'src', label: 'src', children: [
+    { id: 'app', label: 'App.tsx' },
+    { id: 'index', label: 'index.ts' },
+  ]},
+  { id: 'readme', label: 'README.md' },
+];
+
+<TreeView nodes={files} aria-label="File explorer">
+  {({ getRootProps, visibleNodes }) => (
+    <ul {...getRootProps()}>
+      {visibleNodes.map((flat) => (
+        <li key={flat.node.id} {...flat.getItemProps()} style={{ paddingLeft: flat.level * 16 }}>
+          {flat.isBranch ? (flat.isExpanded ? '▾' : '▸') : ' '} {flat.node.label}
+        </li>
+      ))}
+    </ul>
+  )}
+</TreeView>
+```
+
+## Current usage
+
+Used as the file explorer / entity navigator in Shell.Left regions across Cosmos apps.
+
+## Related components
+
+- **Panel** — TreeView typically renders inside a Panel in Shell.Left
+- **Shell** — the left sidebar region is the canonical home for a TreeView navigator
+- **useDisclosure** — TreeView's expand/collapse is conceptually the same pattern

@@ -3,6 +3,7 @@
 
   "radius-input": { "value": "0", "type": "dimension", "comment": "Sharp inputs/buttons — instrument-precise" },
   "radius-chip":  { "value": "0", "type": "dimension", "comment": "Sharp chips" },
+  "radius-popup": { "value": "2px", "type": "dimension", "comment": "Sharp popup surfaces — minimal rounding" },
 
   "size-header":       { "value": "{space-32}", "type": "dimension" },
   "size-toolbar":      { "value": "36px",       "type": "dimension", "comment": "Off-scale — between space-32 and space-40, matches Meadow" },

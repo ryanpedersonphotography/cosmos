@@ -1,0 +1,66 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Foundations/Tokens/Spacing" />
+
+# Spacing
+
+The shell-system spacing scale is a 20-step token set defined in `foundation.css` at `:root`.
+All spacing tokens follow the pattern `--shell-space-{n}` where `n` is the pixel value (except `0` which resolves to `0`).
+These tokens are consumed by style files, component tokens, and direct consumer overrides.
+
+export const SpacingBar = ({ token, value }) => (
+  <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 6 }}>
+    <code style={{ width: 180, flexShrink: 0, fontSize: 12, fontFamily: 'var(--shell-font-mono, monospace)' }}>
+      {token}
+    </code>
+    <span style={{ width: 48, flexShrink: 0, fontSize: 12, color: 'var(--shell-fg-muted-color, #999)', textAlign: 'right' }}>
+      {value}
+    </span>
+    <div
+      style={{
+        width: `var(${token})`,
+        minWidth: value === '0' ? 2 : undefined,
+        height: 16,
+        backgroundColor: 'var(--shell-accent-color, hsl(25 71% 58%))',
+        borderRadius: 2,
+      }}
+    />
+  </div>
+);
+
+## Scale
+
+<div style={{ padding: 16 }}>
+  <SpacingBar token="--shell-space-0" value="0" />
+  <SpacingBar token="--shell-space-1" value="1px" />
+  <SpacingBar token="--shell-space-2" value="2px" />
+  <SpacingBar token="--shell-space-4" value="4px" />
+  <SpacingBar token="--shell-space-6" value="6px" />
+  <SpacingBar token="--shell-space-8" value="8px" />
+  <SpacingBar token="--shell-space-10" value="10px" />
+  <SpacingBar token="--shell-space-12" value="12px" />
+  <SpacingBar token="--shell-space-14" value="14px" />
+  <SpacingBar token="--shell-space-16" value="16px" />
+  <SpacingBar token="--shell-space-20" value="20px" />
+  <SpacingBar token="--shell-space-24" value="24px" />
+  <SpacingBar token="--shell-space-28" value="28px" />
+  <SpacingBar token="--shell-space-32" value="32px" />
+  <SpacingBar token="--shell-space-40" value="40px" />
+  <SpacingBar token="--shell-space-48" value="48px" />
+  <SpacingBar token="--shell-space-56" value="56px" />
+  <SpacingBar token="--shell-space-64" value="64px" />
+  <SpacingBar token="--shell-space-80" value="80px" />
+  <SpacingBar token="--shell-space-96" value="96px" />
+</div>
+
+## Usage
+
+```css
+/* Direct usage */
+padding: var(--shell-space-8);
+gap: var(--shell-space-12);
+margin-block: var(--shell-space-16);
+```
+
+Spacing tokens are raw design scales defined at `:root` in `foundation.css`.
+They are generated from `tokens/foundation.json` by Style Dictionary -- do not hand-edit the CSS output.

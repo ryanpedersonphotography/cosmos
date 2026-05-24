@@ -1,0 +1,43 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Primitives vNext/UI/Card/Docs" />
+
+# Card
+
+Compound surface component for content containers.
+
+## What problem does it solve?
+
+Applications need consistent card-style containers for items in lists, grids, and kanban boards. Card provides a compound structure (Header, Title, Description, Content, Footer, Cover, Action) with three visual variants, three sizes, and visual-only interactive/selected states — all themed through shell tokens.
+
+## When and how to use it
+
+```tsx
+<Card variant="outlined" size="default" interactive selected>
+  <Card.Header>
+    <Card.Title>Scene: Sky Harbor</Card.Title>
+    <Card.Action>...</Card.Action>
+  </Card.Header>
+  <Card.Description>The arrival at the floating city.</Card.Description>
+  <Card.Content>...</Card.Content>
+  <Card.Footer>Act 1, Scene 3</Card.Footer>
+</Card>
+```
+
+**Variants:** `default` (flat), `outlined` (border), `elevated` (shadow)
+
+**Sizes:** `sm`, `default`, `lg`
+
+**Interactive/Selected:** Visual-only. `interactive` adds hover/focus/active styles. `selected` adds accent ring. Neither adds ARIA — wrap in a `<button>`, `<a>`, or use `role="option"` + `aria-selected` for accessible selectable lists.
+
+## Current usage
+
+Used in KanbanBoard cards, beat detail views, character/location lists, and empty state placeholders.
+
+## Related components
+
+- **KanbanBoard** — uses Card for kanban items
+- **DropSlot / DropIndicator** — cards can be drag sources/drop targets
+- **Panel** — structural chrome for shell regions (use Panel for regions, Card for content items)
+- **Dialog** — cards can trigger detail dialogs on click
+- **Tooltip** — cards can have tooltips on hover

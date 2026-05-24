@@ -293,7 +293,15 @@ export function replaceDockPanel(
       },
     },
   };
-  api.fromJSON(nextSnap);
+  try {
+    api.fromJSON(nextSnap);
+  } catch (err) {
+    if (process.env.NODE_ENV !== 'production') {
+      console.warn('[shell-system] DockSurface.replaceDockPanel: fromJSON failed, clearing layout.', err);
+    }
+    api.clear();
+    return false;
+  }
   if (wasActive) {
     api.getPanel(id)?.api.setActive();
   }
@@ -378,8 +386,16 @@ export function DockSurface({
     const currentLayout = layoutRef.current;
     const currentTools = toolsRef.current;
     if (currentLayout !== undefined) {
-      lastSyncedJsonRef.current = JSON.stringify(currentLayout);
-      nextApi.fromJSON(currentLayout);
+      try {
+        lastSyncedJsonRef.current = JSON.stringify(currentLayout);
+        nextApi.fromJSON(currentLayout);
+      } catch (err) {
+        if (process.env.NODE_ENV !== 'production') {
+          console.warn('[shell-system] DockSurface: controlled layout fromJSON failed, falling back to empty layout.', err);
+        }
+        lastSyncedJsonRef.current = undefined;
+        nextApi.clear();
+      }
     } else if (initialLayoutRef.current) {
       const warnedToolIds = new Set<string>();
       for (const spec of initialLayoutRef.current) {
@@ -399,7 +415,15 @@ export function DockSurface({
     const next = JSON.stringify(layout);
     if (next === lastSyncedJsonRef.current) return;
     lastSyncedJsonRef.current = next;
-    api.fromJSON(layout);
+    try {
+      api.fromJSON(layout);
+    } catch (err) {
+      if (process.env.NODE_ENV !== 'production') {
+        console.warn('[shell-system] DockSurface: layout update fromJSON failed, clearing layout.', err);
+      }
+      lastSyncedJsonRef.current = undefined;
+      api.clear();
+    }
   }, [api, layout]);
 
   // Forward layout deltas. Suppress emissions whose snapshot matches the
@@ -448,7 +472,8 @@ function toDockviewPanelOptions(spec: DockPanelSpec): Parameters<DockviewApi['ad
 
 function createToolAdapter(Tool: DockTool<unknown>): React.FunctionComponent<IDockviewPanelProps> {
   function DockSurfaceToolAdapter(props: IDockviewPanelProps) {
-    return <Tool params={props.params as unknown} />;
+    const params = { instanceId: props.api.id, ...(props.params as Record<string, unknown> | undefined) };
+    return <Tool params={params as unknown} />;
   }
   DockSurfaceToolAdapter.displayName = `DockSurfaceToolAdapter(${Tool.displayName ?? Tool.name})`;
   return DockSurfaceToolAdapter;

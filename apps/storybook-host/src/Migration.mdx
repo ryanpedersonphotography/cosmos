@@ -1,0 +1,49 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Migration/Legacy Component Audit" />
+
+# Legacy Component Audit
+
+These components are quarantined under `Legacy/` in the sidebar. They are visible for comparison during the vNext rebuild but are excluded from AI manifests, automated tests, and autodocs.
+
+## Shell System Primitives
+
+| Legacy component | Lib path | Primary issues | Replacement target |
+|---|---|---|---|
+| Shell | `libs/ui/shell-system` | Monolithic 6-region layout | Primitives vNext/Shell/ |
+| Panel | `libs/ui/shell-system` | Coupled to shell chrome | Primitives vNext/Surfaces/ |
+| Dialog | `libs/ui/shell-system` | useDialog hook API | Primitives vNext/Overlays/ |
+| Toast / Toaster | `libs/ui/shell-system` | useToast hook API | Primitives vNext/Overlays/ |
+| Toolbar | `libs/ui/shell-system` | Compound component | Primitives vNext/Navigation/ |
+| Tooltip | `libs/ui/shell-system` | useTooltip hook API | Primitives vNext/Overlays/ |
+| Disclosure / Reveal | `libs/ui/shell-system` | useDisclosure hook API | Primitives vNext/Overlays/ |
+| Splitter | `libs/ui/shell-system` | 2-pane only | Primitives vNext/Shell/ |
+| SplitSurface | `libs/ui/shell-system` | react-resizable-panels wrapper | Primitives vNext/Shell/ |
+| DockSurface | `libs/ui/shell-system` | dockview wrapper (no story) | Primitives vNext/Shell/ |
+| AddToolMenu | `libs/ui/shell-system` | Tool catalog UI | Primitives vNext/Navigation/ |
+| Icons | `libs/ui/shell-system` | 11 inline SVGs | Primitives vNext/Data Display/ |
+
+## UI Components
+
+| Legacy component | Lib path | Primary issues | Replacement target |
+|---|---|---|---|
+| Card | `libs/ui/card` | Custom compound component | Primitives vNext/Surfaces/ |
+| KanbanBoard | `libs/ui/kanban-board` | Custom DnD implementation | Primitives vNext/Data Display/ |
+| DropSlot | `libs/ui/drop-slot` | Custom drop indicator | Primitives vNext/Inputs/ |
+| TreeView | `libs/ui/tree-view` | Headless render-prop | Primitives vNext/Data Display/ |
+
+## Tools
+
+| Legacy component | Lib path | Primary issues | Replacement target |
+|---|---|---|---|
+| NodeMap | `libs/tool/node-map` | React Flow wrapper | Tools vNext/Node Map |
+| BeatBoard | `libs/tool/beat-board` | Kanban-based beat planner | Tools vNext/Beat Board |
+| ProseEditor | `libs/tool/prose-editor` | TipTap wrapper | Tools vNext/Prose Editor |
+| CommandConsole | `libs/tool/command-console` | Custom console | Tools vNext/Command Console |
+
+## Convention
+
+All legacy stories use:
+- `title: 'Legacy/...'`
+- `tags: ['legacy', '!manifest', '!test', '!autodocs']`
+- `parameters.cosmos.status = 'legacy'`

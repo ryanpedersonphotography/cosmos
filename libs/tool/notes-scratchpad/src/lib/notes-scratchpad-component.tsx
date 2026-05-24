@@ -57,9 +57,9 @@ export function NotesScratchpadComponent({
             outline: 'none',
             resize: 'none',
             background: 'transparent',
-            color: 'var(--shell-text-1-color)',
+            color: 'var(--shell-fg-color)',
             fontFamily: 'var(--shell-font-mono, monospace)',
-            padding: 'var(--shell-space-sm, 8px)',
+            padding: 'var(--shell-space-4)',
             boxSizing: 'border-box',
           }}
         />

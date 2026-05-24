@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import { useDisclosure } from '../disclosure/use-disclosure';
+import { useDisclosure } from '../disclosure';
 import type {
   UseDialogBackdropProps,
   UseDialogOptions,
@@ -103,7 +103,11 @@ export function useDialog(options: UseDialogOptions = {}): UseDialogResult {
   const onOpenChangeRef = React.useRef(onOpenChange);
   onOpenChangeRef.current = onOpenChange;
   const captureRestoreTargetIfOpening = React.useCallback((next: boolean) => {
-    if (next && restoreFocusRef.current === null && typeof document !== 'undefined') {
+    if (
+      next &&
+      restoreFocusRef.current === null &&
+      typeof document !== 'undefined'
+    ) {
       const active = document.activeElement;
       if (active instanceof HTMLElement) {
         restoreFocusRef.current = active;
@@ -136,7 +140,11 @@ export function useDialog(options: UseDialogOptions = {}): UseDialogResult {
     if (open) return;
     const target = restoreFocusRef.current;
     restoreFocusRef.current = null;
-    if (target && typeof document !== 'undefined' && document.contains(target)) {
+    if (
+      target &&
+      typeof document !== 'undefined' &&
+      document.contains(target)
+    ) {
       // Defer to a microtask so `<Dialog>`'s unmount cleanup (which clears
       // the `inert` attribute on sibling elements including the trigger)
       // commits before the focus call. In React 19 the cleanup of an
@@ -154,26 +162,32 @@ export function useDialog(options: UseDialogOptions = {}): UseDialogResult {
   // Stable keydown handler for Escape. Bound on the dialog container by
   // `<Dialog>` via getDialogProps().onKeyDown — NOT on window, per the
   // useKeybinding-isolation rationale documented above.
-  const handleKeyDown = React.useCallback((event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== 'Escape') return;
-    if (!closeOnEscapeRef.current) return;
-    event.preventDefault();
-    event.stopPropagation();
-    hideRef.current();
-  }, []);
+  const handleKeyDown = React.useCallback(
+    (event: React.KeyboardEvent<HTMLDivElement>) => {
+      if (event.key !== 'Escape') return;
+      if (!closeOnEscapeRef.current) return;
+      event.preventDefault();
+      event.stopPropagation();
+      hideRef.current();
+    },
+    [],
+  );
 
   // Stable backdrop click handler.
-  const handleBackdropClick = React.useCallback((event: React.MouseEvent<HTMLDivElement>) => {
-    if (!closeOnBackdropClickRef.current) return;
-    // Only react when the click landed on the backdrop itself, not on a
-    // bubbled child. Backdrop elements are siblings of the dialog
-    // container in `<Dialog>`, so a bubbled click from the dialog content
-    // never reaches the backdrop's onClick anyway — but the currentTarget
-    // === target check is cheap defensive insurance for consumer-supplied
-    // backdrop layouts.
-    if (event.target !== event.currentTarget) return;
-    hideRef.current();
-  }, []);
+  const handleBackdropClick = React.useCallback(
+    (event: React.MouseEvent<HTMLDivElement>) => {
+      if (!closeOnBackdropClickRef.current) return;
+      // Only react when the click landed on the backdrop itself, not on a
+      // bubbled child. Backdrop elements are siblings of the dialog
+      // container in `<Dialog>`, so a bubbled click from the dialog content
+      // never reaches the backdrop's onClick anyway — but the currentTarget
+      // === target check is cheap defensive insurance for consumer-supplied
+      // backdrop layouts.
+      if (event.target !== event.currentTarget) return;
+      hideRef.current();
+    },
+    [],
+  );
 
   const triggerProps = disclosure.getTriggerProps();
   const contentProps = disclosure.getContentProps();

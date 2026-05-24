@@ -7,41 +7,82 @@
  */
 
 .shell-style-voyager {
-  --shell-radius-surface: 0; /** Outer surfaces — Shell + Region edges stay sharp */
-  --shell-radius-input: 3px; /** Input/button rounding */
-  --shell-radius-chip: 4px; /** Chip / tab-group / badge rounding */
-  --shell-pad-chip: 2px 8px; /** Tab-group chip padding (composite) */
-  --shell-size-handle: 1px;
-  --shell-size-handle-hit: 7px;
-  --shell-divider-size: 1px; /** Toolbar/menu divider cross-axis dimension */
-  --shell-size-header: 28px;
-  --shell-size-toolbar: 32px;
-  --shell-size-toolbar-thin: 24px;
-  --shell-size-toolbar-item: 28px;
-  --shell-size-toolbar-icon: 26px;
-  --shell-size-tab-height: 26px;
-  --shell-size-status: 22px;
-  --shell-size-action: 22px;
-  --shell-size-icon: 14px;
-  --shell-size-icon-sm: 12px;
-  --shell-size-menu-min: 220px; /** AddToolMenu (and future menu primitives) minimum width */
-  --shell-text-xs: 10.5px;
-  --shell-text-sm: 11.5px;
-  --shell-text-md: 12.5px;
-  --shell-text-lg: 13.5px;
-  --shell-weight-header: 500; /** Panel/menu header font-weight */
-  --shell-weight-label: 600; /** Toolbar/menu label font-weight */
-  --shell-letter-spacing-header: 0.02em; /** Panel header tracking */
-  --shell-letter-spacing-label: 0.06em; /** Toolbar/menu label tracking */
-  --shell-opacity-muted: 0.85; /** Idle icon opacity */
-  --shell-opacity-disabled: 0.4; /** Disabled state opacity */
-  --shell-pad-2xs: var(--shell-space-2); /** Backward-compat alias; prefer --shell-space-2 (deprecated in v0.2) */
-  --shell-pad-xs: var(--shell-space-4); /** Backward-compat alias; prefer --shell-space-4 */
-  --shell-pad-sm: var(--shell-space-6); /** Backward-compat alias; prefer --shell-space-6 */
-  --shell-pad-md: var(--shell-space-10); /** Backward-compat alias; prefer --shell-space-10 */
-  --shell-pad-lg: var(--shell-space-14); /** Backward-compat alias; prefer --shell-space-14 */
-  --shell-pad-xl: var(--shell-space-20); /** Backward-compat alias; prefer --shell-space-20 */
-  --shell-pad-divider-cross: var(--shell-space-8); /** Cross-axis margin of a 1px divider */
-  --shell-pad-panel-header: var(--shell-space-10); /** Panel.Header padding */
-  --shell-pad-toolbar-item: var(--shell-space-6); /** Toolbar.Item horizontal padding */
+  --shell-domain-icon-size-sm: 12px;
+  --shell-domain-icon-size: 14px;
+  --shell-domain-spacing-pad-2xs: var(--shell-ref-spacing-2);
+  --shell-domain-spacing-pad-chip: 2px 8px;
+  --shell-domain-spacing-pad-lg: var(--shell-ref-spacing-14);
+  --shell-domain-spacing-pad-md: var(--shell-ref-spacing-10);
+  --shell-domain-spacing-pad-sm: var(--shell-ref-spacing-6);
+  --shell-domain-spacing-pad-xl: var(--shell-ref-spacing-20);
+  --shell-domain-spacing-pad-xs: var(--shell-ref-spacing-4);
+  --shell-domain-splitter-divider-size: 1px;
+  --shell-domain-splitter-pad-cross: var(--shell-ref-spacing-8);
+  --shell-domain-splitter-size-handle-hit: 7px;
+  --shell-domain-splitter-size-handle: 1px;
+  --shell-domain-toolbar-pad-item: var(--shell-ref-spacing-6);
+  --shell-domain-toolbar-size-icon: 26px;
+  --shell-domain-toolbar-size-item: 28px;
+  --shell-domain-toolbar-size-thin: 24px;
+  --shell-domain-toolbar-size: 32px;
+  --shell-domain-typography-letter-spacing-header: 0.02em;
+  --shell-domain-typography-letter-spacing-label: 0.06em;
+  --shell-domain-typography-text-lg: 13.5px;
+  --shell-domain-typography-text-md: 12.5px;
+  --shell-domain-typography-text-sm: 11.5px;
+  --shell-domain-typography-text-xs: 10.5px;
+  --shell-domain-typography-weight-header: 500;
+  --shell-domain-typography-weight-label: 600;
+  --shell-domain-workbench-pad-panel-header: var(--shell-ref-spacing-10);
+  --shell-domain-workbench-radius-chip: 4px;
+  --shell-domain-workbench-radius-input: 3px;
+  --shell-domain-workbench-radius-popup: 6px;
+  --shell-domain-workbench-radius-surface: 0;
+  --shell-domain-workbench-size-action: 22px;
+  --shell-domain-workbench-size-header: 28px;
+  --shell-domain-workbench-size-menu-min: 220px;
+  --shell-domain-workbench-size-status: 22px;
+  --shell-domain-workbench-size-tab: 26px;
+  --shell-system-surface-opacity-disabled: 0.4;
+  --shell-system-surface-opacity-muted: 0.85;
+
+  /* v1 backward-compatible aliases */
+  --shell-divider-size: var(--shell-domain-splitter-divider-size);
+  --shell-letter-spacing-header: var(--shell-domain-typography-letter-spacing-header);
+  --shell-letter-spacing-label: var(--shell-domain-typography-letter-spacing-label);
+  --shell-opacity-disabled: var(--shell-system-surface-opacity-disabled);
+  --shell-opacity-muted: var(--shell-system-surface-opacity-muted);
+  --shell-pad-2xs: var(--shell-domain-spacing-pad-2xs);
+  --shell-pad-chip: var(--shell-domain-spacing-pad-chip);
+  --shell-pad-divider-cross: var(--shell-domain-splitter-pad-cross);
+  --shell-pad-lg: var(--shell-domain-spacing-pad-lg);
+  --shell-pad-md: var(--shell-domain-spacing-pad-md);
+  --shell-pad-panel-header: var(--shell-domain-workbench-pad-panel-header);
+  --shell-pad-sm: var(--shell-domain-spacing-pad-sm);
+  --shell-pad-toolbar-item: var(--shell-domain-toolbar-pad-item);
+  --shell-pad-xl: var(--shell-domain-spacing-pad-xl);
+  --shell-pad-xs: var(--shell-domain-spacing-pad-xs);
+  --shell-radius-chip: var(--shell-domain-workbench-radius-chip);
+  --shell-radius-input: var(--shell-domain-workbench-radius-input);
+  --shell-radius-popup: var(--shell-domain-workbench-radius-popup);
+  --shell-radius-surface: var(--shell-domain-workbench-radius-surface);
+  --shell-size-action: var(--shell-domain-workbench-size-action);
+  --shell-size-handle-hit: var(--shell-domain-splitter-size-handle-hit);
+  --shell-size-handle: var(--shell-domain-splitter-size-handle);
+  --shell-size-header: var(--shell-domain-workbench-size-header);
+  --shell-size-icon-sm: var(--shell-domain-icon-size-sm);
+  --shell-size-icon: var(--shell-domain-icon-size);
+  --shell-size-menu-min: var(--shell-domain-workbench-size-menu-min);
+  --shell-size-status: var(--shell-domain-workbench-size-status);
+  --shell-size-tab-height: var(--shell-domain-workbench-size-tab);
+  --shell-size-toolbar-icon: var(--shell-domain-toolbar-size-icon);
+  --shell-size-toolbar-item: var(--shell-domain-toolbar-size-item);
+  --shell-size-toolbar-thin: var(--shell-domain-toolbar-size-thin);
+  --shell-size-toolbar: var(--shell-domain-toolbar-size);
+  --shell-text-lg: var(--shell-domain-typography-text-lg);
+  --shell-text-md: var(--shell-domain-typography-text-md);
+  --shell-text-sm: var(--shell-domain-typography-text-sm);
+  --shell-text-xs: var(--shell-domain-typography-text-xs);
+  --shell-weight-header: var(--shell-domain-typography-weight-header);
+  --shell-weight-label: var(--shell-domain-typography-weight-label);
 }

@@ -35,7 +35,7 @@ function PolicySection({ policy }: { policy: RevealMountPolicy }) {
       style={{
         flex: '1 1 12rem',
         minWidth: '12rem',
-        border: '1px solid var(--shell-border-subtle, rgba(255,255,255,0.1))',
+        border: '1px solid var(--shell-border-color, rgba(255,255,255,0.1))',
         borderRadius: 4,
         padding: '0.5rem',
       }}
@@ -74,7 +74,7 @@ function PolicyBody({ policy }: { policy: RevealMountPolicy }) {
     <div
       style={{
         fontSize: '0.85em',
-        background: 'var(--shell-bg-elevated, rgba(0,0,0,0.2))',
+        background: 'var(--shell-bg-2-color, rgba(0,0,0,0.2))',
         padding: '0.4rem',
         borderRadius: 3,
       }}

@@ -1,0 +1,119 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Foundations/Tokens/Motion" />
+
+# Motion
+
+Motion tokens define duration and easing for transitions throughout the shell.
+They are **foundation** tokens defined at `:root` in `foundation.css`.
+
+| Token | Value | Description |
+|---|---|---|
+| `--shell-dur-fast` | `0.12s` | Quick micro-interactions -- hover, focus, toggle |
+| `--shell-dur-med` | `0.18s` | Standard transitions -- panel open, slide, expand |
+| `--shell-ease` | `cubic-bezier(0.2, 0.7, 0.3, 1)` | Default easing curve -- fast entry, gentle settle |
+
+## Easing Curve
+
+The `--shell-ease` curve (`cubic-bezier(0.2, 0.7, 0.3, 1)`) is designed for UI that feels
+responsive on entry and smooth on settle. It accelerates quickly out of the start position
+and decelerates gently into the final state.
+
+## Interactive Demo
+
+Hover over each box to see the transition in action. The left box uses `dur-fast` (0.12s)
+and the right box uses `dur-med` (0.18s). Both use the `--shell-ease` curve.
+
+export const MotionDemo = ({ token, label, duration }) => (
+  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+    <div
+      style={{
+        width: 80,
+        height: 80,
+        backgroundColor: 'var(--shell-accent-color, hsl(25 71% 58%))',
+        borderRadius: 4,
+        transition: `transform var(${duration}) var(--shell-ease), background-color var(${duration}) var(--shell-ease)`,
+        cursor: 'pointer',
+      }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.transform = 'scale(1.2)';
+        e.currentTarget.style.backgroundColor = 'var(--shell-status-info-color, hsl(202 45% 61%))';
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.transform = 'scale(1)';
+        e.currentTarget.style.backgroundColor = 'var(--shell-accent-color, hsl(25 71% 58%))';
+      }}
+    />
+    <code style={{ fontSize: 12, fontFamily: 'var(--shell-font-mono, monospace)' }}>{token}</code>
+    <span style={{ fontSize: 12, color: 'var(--shell-fg-muted-color, #999)' }}>{label}</span>
+  </div>
+);
+
+<div style={{ display: 'flex', gap: 48, padding: 32, justifyContent: 'center' }}>
+  <MotionDemo token="--shell-dur-fast" label="0.12s -- micro-interactions" duration="--shell-dur-fast" />
+  <MotionDemo token="--shell-dur-med" label="0.18s -- standard transitions" duration="--shell-dur-med" />
+</div>
+
+## Slide Demo
+
+These boxes slide horizontally on hover, demonstrating the easing curve at each duration.
+
+export const SlideDemo = ({ duration, label }) => (
+  <div style={{ marginBottom: 16 }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 4 }}>
+      <code style={{ width: 160, flexShrink: 0, fontSize: 12, fontFamily: 'var(--shell-font-mono, monospace)' }}>
+        {label}
+      </code>
+    </div>
+    <div
+      style={{
+        width: '100%',
+        height: 32,
+        backgroundColor: 'var(--shell-bg-1-color, #1a1a1a)',
+        borderRadius: 4,
+        overflow: 'hidden',
+        cursor: 'pointer',
+      }}
+      onMouseEnter={(e) => {
+        const bar = e.currentTarget.querySelector('[data-bar]');
+        if (bar) bar.style.transform = 'translateX(0)';
+      }}
+      onMouseLeave={(e) => {
+        const bar = e.currentTarget.querySelector('[data-bar]');
+        if (bar) bar.style.transform = 'translateX(-100%)';
+      }}
+    >
+      <div
+        data-bar=""
+        style={{
+          width: '100%',
+          height: '100%',
+          backgroundColor: 'var(--shell-accent-color, hsl(25 71% 58%))',
+          borderRadius: 4,
+          transform: 'translateX(-100%)',
+          transition: `transform var(${duration}) var(--shell-ease)`,
+        }}
+      />
+    </div>
+  </div>
+);
+
+<div style={{ padding: 16 }}>
+  <SlideDemo duration="--shell-dur-fast" label="--shell-dur-fast (0.12s)" />
+  <SlideDemo duration="--shell-dur-med" label="--shell-dur-med (0.18s)" />
+</div>
+
+## Usage
+
+```css
+/* Hover state */
+transition: background-color var(--shell-dur-fast) var(--shell-ease);
+
+/* Panel expand/collapse */
+transition: height var(--shell-dur-med) var(--shell-ease);
+
+/* Compose for multi-property transitions */
+transition:
+  transform var(--shell-dur-med) var(--shell-ease),
+  opacity var(--shell-dur-fast) var(--shell-ease);
+```

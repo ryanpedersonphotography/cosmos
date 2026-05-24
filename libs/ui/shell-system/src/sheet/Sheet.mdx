@@ -1,0 +1,55 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Primitives vNext/Shell System/Sheet/Docs" />
+
+# Sheet
+
+An edge-anchored slide-in overlay panel — like Dialog, but pinned to a viewport edge instead of centered.
+
+## What problem does it solve?
+
+Shell regions (Shell.Left, Shell.Right, Shell.Bottom) are structural — they take space in the grid and push other regions when they expand. Sometimes you need an overlay that slides over content without affecting layout: a configuration drawer, an inspector flyout, a tool picker. Sheet provides this as a focus-trapped, backdrop-dismissible, keyboard-accessible overlay.
+
+## When to use Sheet vs Dialog vs Shell regions
+
+| Primitive | Use when |
+|-----------|----------|
+| **Sheet** | Content should slide in from an edge, overlay existing content, and dismiss on backdrop click or Escape. Settings drawers, tool pickers, inspector flyouts. |
+| **Dialog** | Content is centered, modal, requires a decision. Confirm/cancel, alert, form. |
+| **Shell.Right / Shell.Bottom** | Content is structural — it takes permanent space in the layout grid. Navigation, terminal, inspector that's always visible. |
+
+## How to use it
+
+```tsx
+import { useSheet, Sheet } from '@cosmos/shell-system';
+
+function ConfigureDrawer() {
+  const sheet = useSheet();
+  return (
+    <>
+      <button {...sheet.getTriggerProps()}>Configure</button>
+      {sheet.open && (
+        <Sheet
+          {...sheet.getSheetProps()}
+          placement="right"
+          backdropProps={sheet.getBackdropProps()}
+          aria-label="Configure panel"
+        >
+          <h2>Configure</h2>
+          <p>Pick a tool for this slot.</p>
+          <button onClick={sheet.hide}>Done</button>
+        </Sheet>
+      )}
+    </>
+  );
+}
+```
+
+Placement options: `'right'` (default), `'left'`, `'top'`, `'bottom'`.
+
+## Related components
+
+- **Dialog** — centered modal, same headless hook pattern
+- **useDisclosure** — shared open/close state machine used by both Sheet and Dialog
+- **Panel** — structural content chrome, often used inside Sheet for header/body/actions
+- **AddToolMenu** — tool picker UI, canonical content for a ConfigurableSlot sheet
